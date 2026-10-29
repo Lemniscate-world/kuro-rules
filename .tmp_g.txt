@@ -1,0 +1,21 @@
+400     return subject[0].upper() + subject[1:]
+401 
+402 
+403 def strategy_for(name):
+404     return POSTING_STRATEGIES.get((name or "").lower(), DEFAULT_STRATEGY)
+405 
+406 
+407 def lint_post(name, text):
+408     """Couche 1 universelle + couche 2 stratégie projet. Liste des problèmes (vide = OK)."""
+409     found = []
+410     for label, pattern in UNIVERSAL_PATTERNS:
+411         if re.search(pattern, text or ""):
+412             found.append(label)
+413     for term in strategy_for(name).get("never", []):
+414         if re.search(rf"(?i)(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text or ""):
+415             if term not in found:
+416                 found.append(term)
+417     return found
+418 
+419 
+420 def generic_type_word(msg):

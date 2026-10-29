@@ -1,0 +1,110 @@
+551         if o > 0xFFFF:
+552             continue
+553         out.append(c)
+554     return "".join(out)
+555 
+556 
+557 def classify_ownership(remote_text):
+558     """OWNED > EXTERNAL > UNKNOWN (miroir KuroUtils.psm1 Get-KuroProjectOwnership)."""
+559     low = (remote_text or "").lower()
+560     for m in OWNED_MARKERS:
+561         if m.lower() in low:
+562             return "OWNED"
+563     for m in EXTERNAL_MARKERS:
+564         if m.lower() in low:
+565             return "EXTERNAL"
+566     return "UNKNOWN"
+567 
+568 
+569 def get_ownership(project_path):
+570     if not (project_path / ".git").is_dir():
+571         return "UNKNOWN"
+572     remotes = run("git remote -v", cwd=project_path)
+573     if not remotes:
+574         return "UNKNOWN"
+575     return classify_ownership(remotes)
+576 
+577 
+578 def _to_int(value):
+579     try:
+580         v = (value or "").strip()
+581         return int(v) if v.isdigit() else 0
+582     except Exception:
+583         return 0
+584 
+585 
+586 def collect_velocity(project_path):
+587     """Faits git : dernier commit, commits 7j/30j, branche, dirty. None si pas de git."""
+588     if not (project_path / ".git").is_dir():
+589         return None
+590     last = run('git log -1 --format="%h|%ad|%s" --date=short', cwd=project_path)
+591     if not last:
+592         return None
+593     parts = last.strip('"').split("|", 2)
+594     h, d, msg = (parts + ["", "", ""])[:3]
+595     c30 = _to_int(run('git rev-list --count --since="30 days ago" HEAD', cwd=project_path))
+596     c7 = _to_int(run('git rev-list --count --since="7 days ago" HEAD', cwd=project_path))
+597     branch = run("git branch --show-current", cwd=project_path) or "-"
+598     dirty = bool(run("git status --porcelain", cwd=project_path))
+599     return {"hash": h, "date": d, "msg": msg[:80], "c30": c30, "c7": c7,
+600             "branch": branch, "dirty": dirty}
+601 
+602 
+603 def days_since(date_str):
+604     try:
+605         if date_str and len(date_str) >= 10:
+606             return (date.today() - date.fromisoformat(date_str[:10])).days
+607     except Exception:
+608         pass
+609     return 999
+610 
+611 
+612 def velocity_score(facts):
+613     """Score Kuro : c30*3 (cap 30) + recence 7j/30j/60j/90j. Meme base que compute_progress.py."""
+614     if not facts:
+615         return -999
+616     score = min(30, facts.get("c30", 0) * 3)
+617     days = days_since(facts.get("date", ""))
+618     if days <= 7:
+619         score += 10
+620     elif days <= 30:
+621         score += 7
+622     elif days <= 60:
+623         score += 3
+624     elif days <= 90:
+625         score -= 5
+626     else:
+627         score -= 15
+628     return score
+629 
+630 
+631 def is_eligible(status, ownership):
+632     """Compte dedie : statut Actif/Validation + OWNED uniquement (R87 + R94-v2)."""
+633     if ownership != "OWNED":
+634         return False
+635     return (status or "").lower() in ELIGIBLE_STATUS
+636 
+637 
+638 def build_repo_index(docs_dir):
+639     """Index {nom_minuscule: Path} construit UNE fois. Dir absent -> {} (jamais de crash)."""
+640     index = {}
+641     try:
+642         base = Path(docs_dir)
+643         if not base.is_dir():
+644             return index
+645         for d in base.iterdir():
+646             if d.is_dir() and (d / ".git").is_dir():
+647                 index.setdefault(d.name.lower(), d)
+648     except Exception:
+649         return index
+650     return index
+651 
+652 
+653 def find_repo(name, index):
+654     """Resolu via l'index (+ alias R116). None si absent (ex: CI partiel)."""
+655     if not name or not index:
+656         return None
+657     hit = index.get(name.lower())
+658     if hit is not None and hit.is_dir():
+659         return hit
+660     for alias in REPO_ALIASES.get((name or "").lower(), []):

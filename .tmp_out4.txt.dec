@@ -1,0 +1,3 @@
+strategy keys: ['forma', 'helium', 'horcruxe labs', 'lifetrack', 'neuraldbg-engine', 'openquant']
+Helium in strategies: True
+hub strategy: {'reveal': ['commits', 'tests', 'livrables'], 'never': [], 'generic_fallback': True}

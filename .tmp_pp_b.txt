@@ -1,0 +1,291 @@
+100     p = creds_prefix(account)
+101     return bool(os.environ.get(p + "API_KEY") and os.environ.get(p + "API_SECRET")
+102                 and os.environ.get(p + "ACCESS_TOKEN") and os.environ.get(p + "ACCESS_SECRET"))
+103 
+104 
+105 def buffer_channel_for(account):
+106     if (account or "hub").lower() == "hub":
+107         return os.environ.get("BUFFER_CHANNEL_HUB", "")
+108     return os.environ.get("BUFFER_CHANNEL_" + account.upper().replace("-", "_"), "")
+109 
+110 
+111 def publish_via_buffer(text, account, lang="fr"):
+112     """Poste via Buffer avec heure fixee par Kuro. Si le texte porte un lien,
+113     thread auto : post nu + reply avec le lien (pas de penalite reach).
+114     Retourne l'id ou leve BufferError."""
+115     sys.path.insert(0, str(Path(__file__).resolve().parent))
+116     import buffer_post as bp
+117     import gen_x_posts as _gx
+118     api_key = os.environ.get("BUFFER_API_KEY", "")
+119     if not api_key:
+120         raise bp.BufferError("BUFFER_API_KEY absent")
+121     channel = buffer_channel_for(account)
+122     if not channel:
+123         raise bp.BufferError(f"canal Buffer non configure (BUFFER_CHANNEL_{account.upper()})")
+124     urls = _gx.URL_RE.findall(text or "")
+125     if urls and (lang or "fr").lower() == "en":
+126         reply = f"Code & details here: {urls[0]}"
+127     elif urls:
+128         reply = f"Code et détails ici : {urls[0]}"
+129     else:
+130         reply = ""
+131     if reply:
+132         main = _gx.URL_RE.sub("", text or "").strip()
+133         main = re.sub(r"\n{3,}", "\n\n", main).strip()
+134         return bp.create_thread(main, reply, channel, api_key,
+135                                 mode="customScheduled", due_at=bp.next_slot_utc())["id"]
+136     return bp.create_post(text, channel, api_key,
+137                            mode="customScheduled", due_at=bp.next_slot_utc())["id"]
+138 
+139 
+140 def numbers_and_links(text):
+141     """Tokens factuels inviolables : nombres + URLs (anti-hallucination)."""
+142     import re as _re
+143     nums = set(_re.findall(r"\d+(?:[.,]\d+)?", text or ""))
+144     urls = set(_re.findall(r"https?://\S+", text or ""))
+145     return nums | urls
+146 
+147 
+148 def maybe_rewrite(project, text, themes=(), lang="fr"):
+149     """Rewrite LLM auto si STRICTEMENT meilleur et sûr. Sinon texte d'origine.
+150     Retourne (texte, True/False). Ne leve jamais."""
+151     try:
+152         sys.path.insert(0, str(Path(__file__).resolve().parent))
+153         import gen_x_posts as _gx
+154         import post_brain as _brain
+155         rep = _brain.review_draft(project, text, themes, lang=lang)
+156         new = (rep.get("rewrite") or "").strip()
+157         if not new or rep.get("score_llm") is None:
+158             return text, False
+159         if _gx.x_len(new) > 280 or _gx.lint_post(project, new):
+160             return text, False
+161         det0, _ = _brain.deterministic_score(project, text, themes, lang=lang)
+162         det1, _ = _brain.deterministic_score(project, new, themes, lang=lang)
+163         if det1 < det0:
+164             return text, False
+165         if not numbers_and_links(text) <= numbers_and_links(new):
+166             return text, False  # chiffre ou lien perdu/halluciné
+167         return new, True
+168     except Exception:
+169         return text, False
+170 
+171 
+172 def discord_notify(project, long_path):
+173     """Poste la version longue dans le salon Discord du projet. True si poste."""
+174     try:
+175         sys.path.insert(0, str(Path(__file__).resolve().parent))
+176         import kuro_discord as kd
+177         body = Path(long_path).read_text(encoding="utf-8").strip()
+178         if not body:
+179             return False
+180         url = kd.webhook_for(project, kd.load_channel_map())
+181         if not url:
+182             return False
+183         kd.post_webhook(url, f"Update {project}", body)
+184         return True
+185     except Exception:
+186         return False
+187 
+188 
+189 def decide(projs_selected, state, hub="hub", annex_accounts=(),
+190            min_score=ANNEX_MIN_SCORE, cooldown_h=COOLDOWN_H, today=None):
+191     """Logique pure et testable. Retourne (plan, raisons).
+192     plan = [{"account","project","entry","reason"}]."""
+193     today = today or now_utc().date().isoformat()
+194     plan, raisons = [], []
+195     hub_done_today = sum(1 for e in state.get(hub, [])
+196                          if str(e.get("date", ""))[:10] == today)
+197     picked_hub = None
+198     for r in projs_selected:
+199         name = r["project"]["name"]
+200         slug = name.lower().replace(" ", "-")
+201         h = r["facts"].get("hash", "")
+202         worthy = bool(r["facts"].get("themes"))
+203         # Hub : top eligible non poste avec un vrai sujet, 1/jour
+204         if picked_hub is None and hub_done_today < HUB_MAX_PER_DAY:
+205             if h and h not in posted_hashes(state, hub) and worthy:
+206                 picked_hub = r
+207                 plan.append({"account": hub, "project": name, "entry": r,
+208                              "reason": "top-velocite hub"})
+209             else:
+210                 raisons.append((name, "hub-deja-poste" if h in posted_hashes(state, hub)
+211                                 else "hub-rien-de-publiable"))
+212         # Annexes : compte configure pour ce projet ?
+213         if slug in [a.lower() for a in annex_accounts]:
+214             if r["score"] < min_score:
+215                 raisons.append((name, "annexe-score-%d<%d" % (r["score"], min_score)))
+216                 continue
+217             if not worthy:
+218                 raisons.append((name, "annexe-rien-de-publiable"))
+219                 continue
+220             if h in posted_hashes(state, slug):
+221                 raisons.append((name, "annexe-deja-poste"))
+222                 continue
+223             last = last_post_time(state, slug)
+224             if last is not None and now_utc() - last < timedelta(hours=cooldown_h):
+225                 raisons.append((name, "annexe-cooldown"))
+226                 continue
+227             plan.append({"account": slug, "project": name, "entry": r,
+228                          "reason": "annexe score=%d" % r["score"]})
+229     return plan, raisons
+230 
+231 
+232 def record_post(state, account, project, commit_hash, tweet_id=""):
+233     state.setdefault(account, []).append({
+234         "date": now_utc().isoformat(timespec="seconds"),
+235         "projet": project, "hash": commit_hash, "id": tweet_id})
+236     return state
+237 
+238 
+239 def append_posts_log(account, project, text, tweet_id="", path=POSTS_LOG):
+240     line = "| {} | {} | {} | {:.60} | {} |\n".format(
+241         now_utc().date().isoformat(), account, project,
+242         (text or "").replace("\n", " ").replace("|", "/"), tweet_id)
+243     p = Path(path)
+244     if not p.exists():
+245         p.parent.mkdir(parents=True, exist_ok=True)
+246         p.write_text("| date | compte | projet | texte | id |\n|---|---|---|---|---|\n",
+247                      encoding="utf-8")
+248     with open(p, "a", encoding="utf-8") as fh:
+249         fh.write(line)
+250 
+251 
+252 def main(argv=None):
+253     import argparse
+254     ap = argparse.ArgumentParser(description="Politique full-auto principal vs annexes (R94-v2)")
+255     ap.add_argument("--dry-run", action="store_true")
+256     ap.add_argument("--apply", action="store_true")
+257     ap.add_argument("--top", type=int, default=5)
+258     ap.add_argument("--hub", default="hub")
+259     ap.add_argument("--annex", action="append", default=[],
+260                     help="Projet avec compte annexe (repetable, ex: --annex Helium).")
+261     ap.add_argument("--min-score", type=int, default=ANNEX_MIN_SCORE)
+262     ap.add_argument("--cooldown-h", type=int, default=COOLDOWN_H)
+263     ap.add_argument("--discord", action="store_true",
+264                     help="Poste aussi la version longue dans le salon Discord du projet (webhooks, gratuit).")
+265     ap.add_argument("--via", choices=["x", "buffer"], default=os.environ.get("X_VIA", "x"),
+266                     help="Canal de publication X : direct API (payant) ou Buffer gratuit.")
+267     ap.add_argument("--no-rewrite", action="store_true",
+268                     help="Desactive la reecriture LLM (draft deterministe seul).")
+269     ap.add_argument("--epingle", default=str(EPINGLE))
+270     ap.add_argument("--docs", default=str(DOCS))
+271     ap.add_argument("--outputs", default=str(OUTPUTS))
+272     args = ap.parse_args(argv)
+273     dry = not args.apply
+274 
+275     sys.path.insert(0, str(Path(__file__).resolve().parent))
+276     try:
+277         import gen_x_posts as gx
+278         import x_post as xp
+279     except Exception as exc:
+280         print(f"[ERR] imports: {exc}")
+281         return 2
+282     try:
+283         projs = gx.load_projects(args.epingle)
+284     except RuntimeError as exc:
+285         print(f"[ERR] {exc}")
+286         return 2
+287     selected, skipped = gx.select_top(projs, max(1, args.top or 5), docs_dir=args.docs)
+288     if args.annex:
+289         # Les annexes sont toujours evaluees, meme hors top-N.
+290         forced, skipped_only = gx.select_only(projs, args.annex, docs_dir=args.docs)
+291         have = set(r["project"]["name"].lower() for r in selected)
+292         for r in forced:
+293             if r["project"]["name"].lower() not in have:
+294                 selected.append(r)
+295         skipped.extend(skipped_only)
+296         selected.sort(key=lambda r: (r["score"], r["facts"]["c7"]), reverse=True)
+297     state = load_state()
+298     plan, raisons = decide(selected, state, hub=args.hub, annex_accounts=args.annex,
+299                            min_score=args.min_score, cooldown_h=args.cooldown_h)
+300 
+301     print("=== post_policy (hub={}, annexes={}, via={}) ===".format(
+302         args.hub, args.annex or "aucune", args.via))
+303     for item in plan:
+304         r = item["entry"]
+305         if args.via == "buffer":
+306             ready = bool(os.environ.get("BUFFER_API_KEY") and buffer_channel_for(item["account"]))
+307         else:
+308             ready = has_creds(item["account"])
+309         tag = "OK-cles" if ready else "SANS-CLES"
+310         print(gx.ascii_log("  [PLAN] @%-10s %-16s score=%d %s (%s) [%s]" % (
+311             item["account"], item["project"], r["score"],
+312             r["facts"].get("hash", ""), item["reason"], tag)))
+313     for name, reason in raisons:
+314         print(gx.ascii_log("  [SKIP] %-16s %s" % (name, reason)))
+315     if dry:
+316         print("  [DRY] rien poste. --apply pour executer (cles requises par compte).")
+317         return 0
+318 
+319     ok, ko = 0, 0
+320     need_x_credits = (args.via == "x")
+321     can_post = (not need_x_credits) or x_posting_enabled()
+322     if need_x_credits and not can_post:
+323         print("  [SKIP] X_PLAN={} : pas de credits API -> drafts + Discord seuls (voir R94-v2).".format(os.environ.get("X_PLAN", "free")))
+324     # Batches par langue (hub EN, annexes FR) : le menage stale ne doit pas
+325     # effacer les picks d'une autre langue. Discord recoit les tops actifs FR.
+326     by_lang = {}
+327     for it in plan:
+328         by_lang.setdefault(account_lang(it["account"]), []).append(it["entry"])
+329     fr_extra = []
+330     if args.discord:
+331         in_plan = set(it["project"] for it in plan)
+332         for r in selected:
+333             if r["project"]["name"] not in in_plan:
+334                 fr_extra.append(r)
+335     by_project = {}
+336     hub_projects = set(it["project"] for it in plan if it["account"] == args.hub)
+337     for lang, entries in [("en", by_lang.get("en", [])), ("fr", by_lang.get("fr", []) + fr_extra)]:
+338         if not entries:
+339             continue
+340         for proj_name, ppath, ptext in gx.write_drafts(
+341                 entries, Path(args.outputs),
+342                 write_hub=any(e["project"]["name"] in hub_projects for e in entries)):
+343             if proj_name == "HUB":
+344                 by_project["HUB:" + lang] = (ppath, ptext)
+345             elif proj_name not in by_project:
+346                 by_project[proj_name] = (ppath, ptext)
+347     if args.discord:
+348         for proj_name in sorted(by_project):
+349             last = None
+350             for e in state.get("discord", []):
+351                 if e.get("projet") == proj_name:
+352                     try:
+353                         dt = datetime.fromisoformat(e.get("date", ""))
+354                         if dt.tzinfo is None:
+355                             dt = dt.replace(tzinfo=timezone.utc)
+356                         if last is None or dt > last:
+357                             last = dt
+358                     except Exception:
+359                         continue
+360             if last is not None and now_utc() - last < timedelta(hours=args.cooldown_h):
+361                 print(f"  [SKIP] discord #{proj_name} : cooldown.")
+362                 continue
+363             ppath = by_project[proj_name][0]
+364             long_path = str(Path(ppath).with_name(
+365                 Path(ppath).stem.replace("x_post_", "x_long_", 1) + ".md"))
+366             if Path(long_path).exists() and discord_notify(proj_name, long_path):
+367                 print(gx.ascii_log(f"  [OK] discord #{proj_name}"))
+368                 record_post(state, "discord", proj_name, "")
+369             else:
+370                 print(f"  [SKIP] discord #{proj_name} : pas de webhook.")
+371     for item in plan:
+372         slug = item["account"]
+373         r = item["entry"]
+374         path, text = by_project.get(item["project"], ("", ""))
+375         if not path:
+376             print("  [SKIP] @{} {} : draft bloque au lint, rien a poster.".format(slug, item["project"]))
+377             continue
+378         if not can_post:
+379             print("  [SKIP] @{} {} : plan X free, pas de post X.".format(slug, item["project"]))
+380             continue
+381         if not has_creds(slug):
+382             print(f"  [SKIP] @{slug} sans cles {creds_prefix(slug)}* — draft seul.")
+383             continue
+384         if not text:
+385             print("  [ERR] draft vide pour {}".format(item["project"]))
+386             ko += 1
+387             continue
+388         leaks = gx.lint_post(item["project"], text)
+389         if leaks:
+390             print("  [LINT-BLOCK] @{} {} : termes sensibles {} — post refuse.".format(slug, item["project"], leaks))

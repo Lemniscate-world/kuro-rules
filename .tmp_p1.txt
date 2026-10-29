@@ -1,0 +1,120 @@
+1 #!/usr/bin/env python3
+2 """post_policy.py — Decide QUOI poster sur QUEL compte X, sans humain (R94-v2 full-auto).
+3 
+4 Politique :
+5   PRINCIPAL (hub, ex: LambdaSection) : 1 post/jour max = top velocite du jour.
+6   ANNEXE (ex: Helium) : uniquement si le projet depasse ANNEX_MIN_SCORE,
+7     cooldown COOLDOWN_H respecte, et commit jamais poste sur ce compte.
+8   Securite : memes gates que gen_x_posts (OWNED, statut, fraicheur, sanitize),
+9     + dedupe par hash de commit (outputs/x_posted.json) : jamais 2x le meme.
+10 
+11 Comptes : hub = cles X_* ; annexe <slug> = cles X_<SLUG>_*
+12   (ex: X_HELIUM_API_KEY). Sans cles : le compte est propose en DRY, saute en apply.
+13 
+14 Etat : outputs/x_posted.json {"hub": [{"hash","date","id","projet"}], ...}
+15 + outputs/x_posts_log.md (ligne par post, tracabilite R99).
+16 
+17 Zero dependance, cross-platform (R93). Sans cles ni reseau : plan seul, exit 0.
+18 
+19 Usage :
+20   python scripts/post_policy.py --dry-run [--top 3]
+21   python scripts/post_policy.py --apply [--hub helium] [--min-score 15] [--cooldown-h 48]
+22 """
+23 import json
+24 import os
+25 import re
+26 import sys
+27 from datetime import datetime, timedelta, timezone
+28 from pathlib import Path
+29 
+30 if hasattr(sys.stdout, "reconfigure"):
+31     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+32 
+33 HOME = Path.home()
+34 DOCS = Path(os.environ.get("DOCS_DIR", str(HOME / "Documents")))
+35 KURORULES = Path(os.environ.get("KURO_RULES_DIR", str(DOCS / "kuro-rules")))
+36 EPINGLE = KURORULES / "Epingle_Projets.md"
+37 OUTPUTS = KURORULES / "outputs"
+38 STATE_FILE = OUTPUTS / "x_posted.json"
+39 POSTS_LOG = OUTPUTS / "x_posts_log.md"
+40 
+41 ANNEX_MIN_SCORE = 15
+42 COOLDOWN_H = 48
+43 HUB_MAX_PER_DAY = 1
+44 
+45 # Langue par compte : hub LambdaSection en anglais (audience tech), annexes en français.
+46 ACCOUNT_LANG = {"hub": "en"}
+47 
+48 
+49 def account_lang(account):
+50     return ACCOUNT_LANG.get((account or "hub").lower(), "fr")
+51 
+52 
+53 def x_posting_enabled():
+54     """Plan X payant requis pour poster (le Free repond 402 credits-depleted).
+55     X_PLAN=basic|pro|paid -> poste ; toute autre valeur (defaut free) -> drafts seuls."""
+56     return os.environ.get("X_PLAN", "free").strip().lower() in ("basic", "pro", "paid")
+57 
+58 
+59 def now_utc():
+60     return datetime.now(timezone.utc)
+61 
+62 
+63 def load_state(path=STATE_FILE):
+64     try:
+65         data = json.loads(Path(path).read_text(encoding="utf-8"))
+66         return data if isinstance(data, dict) else {}
+67     except Exception:
+68         return {}
+69 
+70 
+71 def save_state(state, path=STATE_FILE):
+72     Path(path).parent.mkdir(parents=True, exist_ok=True)
+73     Path(path).write_text(json.dumps(state, indent=1, ensure_ascii=False),
+74                           encoding="utf-8")
+75 
+76 
+77 def posted_hashes(state, account):
+78     return set(e.get("hash", "") for e in state.get(account, []) if e.get("hash"))
+79 
+80 
+81 def last_post_time(state, account):
+82     latest = None
+83     for e in state.get(account, []):
+84         try:
+85             dt = datetime.fromisoformat(e.get("date", ""))
+86             if dt.tzinfo is None:
+87                 dt = dt.replace(tzinfo=timezone.utc)
+88             if latest is None or dt > latest:
+89                 latest = dt
+90         except Exception:
+91             continue
+92     return latest
+93 
+94 
+95 def creds_prefix(account):
+96     return "X_" if account == "hub" else "X_{}_".format(account.upper().replace("-", "_"))
+97 
+98 
+99 def has_creds(account):
+100     p = creds_prefix(account)
+101     return bool(os.environ.get(p + "API_KEY") and os.environ.get(p + "API_SECRET")
+102                 and os.environ.get(p + "ACCESS_TOKEN") and os.environ.get(p + "ACCESS_SECRET"))
+103 
+104 
+105 def buffer_channel_for(account):
+106     if (account or "hub").lower() == "hub":
+107         return os.environ.get("BUFFER_CHANNEL_HUB", "")
+108     return os.environ.get("BUFFER_CHANNEL_" + account.upper().replace("-", "_"), "")
+109 
+110 
+111 def publish_via_buffer(text, account, lang="fr"):
+112     """Poste via Buffer avec heure fixee par Kuro. Si le texte porte un lien,
+113     thread auto : post nu + reply avec le lien (pas de penalite reach).
+114     Retourne l'id ou leve BufferError."""
+115     sys.path.insert(0, str(Path(__file__).resolve().parent))
+116     import buffer_post as bp
+117     import gen_x_posts as _gx
+118     api_key = os.environ.get("BUFFER_API_KEY", "")
+119     if not api_key:
+120         raise bp.BufferError("BUFFER_API_KEY absent")

@@ -1,0 +1,76 @@
+381         if not has_creds(slug):
+382             print(f"  [SKIP] @{slug} sans cles {creds_prefix(slug)}* — draft seul.")
+383             continue
+384         if not text:
+385             print("  [ERR] draft vide pour {}".format(item["project"]))
+386             ko += 1
+387             continue
+388         leaks = gx.lint_post(item["project"], text)
+389         if leaks:
+390             print("  [LINT-BLOCK] @{} {} : termes sensibles {} — post refuse.".format(slug, item["project"], leaks))
+391             ko += 1
+392             continue
+393         if not args.no_rewrite:
+394             new_text, rewritten = maybe_rewrite(
+395                 item["project"], text, r["facts"].get("themes", []),
+396                 lang=account_lang(slug))
+397             if rewritten:
+398                 text = new_text
+399                 print(gx.ascii_log(f"  [BRAIN-REWRITE] @{slug} version LLM garde-fous OK"))
+400         try:
+401             sys.path.insert(0, str(Path(__file__).resolve().parent))
+402             from post_brain import append_history as _hist
+403             from post_brain import deterministic_score as _score
+404             det, det_issues = _score(item["project"], text, r["facts"].get("themes", []),
+405                                      lang=account_lang(slug))
+406             print("  [BRAIN] @%s score %d/100%s" % (
+407                 slug, det, (" (" + "; ".join(det_issues[:2]) + ")") if det_issues else ""))
+408             _hist({"date": now_utc().date().isoformat(), "projet": item["project"],
+409                    "score_det": det, "issues": det_issues, "score_llm": None,
+410                    "rewrite": None, "score": det})
+411         except Exception as exc:
+412             print(f"  [WARN] brain indisponible: {str(exc)[:100]}")
+413         if args.via == "buffer":
+414             try:
+415                 tid = publish_via_buffer(text, slug, lang=account_lang(slug))
+416                 record_post(state, slug, item["project"], r["facts"].get("hash", ""), tid)
+417                 append_posts_log(slug, item["project"], text, tid)
+418                 print(gx.ascii_log("  [OK] buffer @{} {} id={}".format(slug, item["project"], tid)))
+419                 ok += 1
+420             except Exception as exc:
+421                 print("  [ERR] buffer @{} {}: {}".format(slug, item["project"], str(exc)[:200]))
+422                 ko += 1
+423             continue
+424         if not has_creds(slug):
+425             print(f"  [SKIP] @{slug} sans cles {creds_prefix(slug)}* — draft seul.")
+426             continue
+427         creds = {"api_key": os.environ[creds_prefix(slug) + "API_KEY"],
+428                  "api_secret": os.environ[creds_prefix(slug) + "API_SECRET"],
+429                  "access_token": os.environ[creds_prefix(slug) + "ACCESS_TOKEN"],
+430                  "access_secret": os.environ[creds_prefix(slug) + "ACCESS_SECRET"]}
+431         try:
+432             status, data = xp.post_tweet(text, creds)
+433             tid = (data.get("data") or {}).get("id", "")
+434             record_post(state, slug, item["project"], r["facts"].get("hash", ""), tid)
+435             append_posts_log(slug, item["project"], text, tid)
+436             print(gx.ascii_log("  [OK] @{} {} HTTP {} id={}".format(
+437                 slug, item["project"], status, tid)))
+438             ok += 1
+439         except Exception as exc:
+440             detail = str(exc)[:200]
+441             try:
+442                 import urllib.error as _ue
+443                 if isinstance(exc, _ue.HTTPError):
+444                     detail = "HTTP {} {}".format(exc.code, exc.read().decode("utf-8", errors="replace")[:300])
+445             except Exception:
+446                 pass
+447             print("  [ERR] @{} {}: {}".format(slug, item["project"], detail))
+448             ko += 1
+449     save_state(state)
+450     print("  [OK] postes=%d echecs=%d. R99 : reporter dans acquisition_tracker.md." % (ok, ko))
+451     return 0 if ko == 0 else 1
+452 
+453 
+454 if __name__ == "__main__":
+455     sys.exit(main())
+456 

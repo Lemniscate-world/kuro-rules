@@ -1,7 +1,1 @@
-Forma : 13 commits en 30 jours — Scan-pc synchrone propage inclure_hors_sujet.
-
-13 commits 30j, 3 à 7j, 65% Actif.
-
-https://github.com/Lemniscate-world/forma
-
-#Forma #InsurTech #AI
+Forma : 13 commits en 30 jours (3-7 jours d'activité active, 65% engagement utilisateur). Mise à jour du système de scan synchronisé. https://github.com/Lemniscate-world/forma #Forma #AI

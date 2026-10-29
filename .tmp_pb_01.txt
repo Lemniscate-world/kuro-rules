@@ -1,0 +1,110 @@
+1 #!/usr/bin/env python3
+2 """post_brain.py — Moteur qui raisonne et auto-ameliore les posts (R94-v2).
+3 
+4 Boucle memoire :
+5   review  : note un draft (score deterministe + critique LLM best-effort).
+6   flag    : 'museler <terme>' -> ajoute aux overrides (applique des demain).
+7   ingest  : statut de diffusion des posts (file Buffer / envoye / disparu).
+8   learn   : agrege historique -> constats + propositions (auto : rien de destructif).
+9 
+10 Le LLM (kuro_llm : OpenRouter -> DeepSeek -> Ollama cloud) ne bloque JAMAIS :
+11 indisponible -> score deterministe seul. Aucune reecriture silencieuse :
+12 --rewrite n'ecrit que si le nouveau draft passe le lint ET ameliore le score.
+13 
+14 Zero dependance hors kuro_llm (optionnel). Fichiers :
+15   outputs/post_history.jsonl      (1 ligne JSON par review)
+16   outputs/post_delivery.json      (statut file/envoye/disparu par id)
+17   outputs/post_metrics.json       (metriques d'engagement quand dispo)
+18   config/posting_overrides.json   (termes museles par projet)
+19 """
+20 import json
+21 import os
+22 import re
+23 import sys
+24 from datetime import date
+25 from pathlib import Path
+26 
+27 if hasattr(sys.stdout, "reconfigure"):
+28     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+29 
+30 HOME = Path.home()
+31 DOCS = Path(os.environ.get("DOCS_DIR", str(HOME / "Documents")))
+32 KURORULES = Path(os.environ.get("KURO_RULES_DIR", str(DOCS / "kuro-rules")))
+33 OUTPUTS = KURORULES / "outputs"
+34 HISTORY = OUTPUTS / "post_history.jsonl"
+35 DELIVERY = OUTPUTS / "post_delivery.json"
+36 METRICS = OUTPUTS / "post_metrics.json"
+37 OVERRIDES = KURORULES / "config" / "posting_overrides.json"
+38 XLOG = OUTPUTS / "x_posts_log.md"
+39 
+40 
+41 def global_context(max_posts=5, max_learn=4):
+42     """Contexte global pour le raisonnement LLM. Pur (lecture seule).
+43 
+44     Rassemble : derniers posts publies (anti-redondance), constats `learn`
+45     (memoire strategies) et termes museles (overrides) — pour que la critique
+46     ne raisonne jamais sur un draft isole.
+47     """
+48     ctx = {"recent": [], "learn": [], "muted": {}}
+49     try:
+50         lines = XLOG.read_text(encoding="utf-8", errors="replace").splitlines()
+51         for ln in reversed(lines[-40:]):
+52             # "| date | compte | projet | texte | id |" -> cellule 0 vide (pipe de tete)
+53             parts = [p.strip() for p in ln.split("|")]
+54             if parts and parts[0] == "":
+55                 parts = parts[1:]
+56             if len(parts) >= 4 and parts[0].startswith("20"):
+57                 ctx["recent"].append({"date": parts[0][:10], "compte": parts[1],
+58                                       "projet": parts[2], "texte": parts[3][:140]})
+59                 if len(ctx["recent"]) >= max_posts:
+60                     break
+61     except Exception:
+62         pass
+63     try:
+64         for line in learn()[:max_learn]:
+65             ctx["learn"].append(line)
+66     except Exception:
+67         pass
+68     try:
+69         for proj, data in load_overrides().items():
+70             terms = (data or {}).get("terms") or []
+71             if terms:
+72                 ctx["muted"][proj] = list(terms)[:10]
+73     except Exception:
+74         pass
+75     return ctx
+76 
+77 
+78 def context_block(ctx, lang="fr"):
+79     """Formate le contexte global en bloc prompt (borne, sans secrets)."""
+80     lines = []
+81     if ctx.get("recent"):
+82         lines.append("Posts recents (ne pas repeter le meme angle) :"
+83                      if (lang or "fr").lower() != "en"
+84                      else "Recent posts (do not repeat the same angle):")
+85         for r in ctx["recent"]:
+86             lines.append(f"- [{r['date']}/{r['compte']}/{r['projet']}] {r['texte']}")
+87     if ctx.get("learn"):
+88         lines.append("Lecons tirees des reviews passees :"
+89                      if (lang or "fr").lower() != "en"
+90                      else "Lessons from past reviews:")
+91         for n in ctx["learn"]:
+92             lines.append(f"- {n[:160]}")
+93     muted = ctx.get("muted") or {}
+94     if muted:
+95         flat = sorted({t for terms in muted.values() for t in terms})[:12]
+96         if flat:
+97             lines.append("Termes museles (jamais utilises) : " + ", ".join(flat)
+98                          if (lang or "fr").lower() != "en"
+99                          else "Muted terms (never use): " + ", ".join(flat))
+100     return "\n".join(lines)
+101 
+102 sys.path.insert(0, str(Path(__file__).resolve().parent))
+103 from kuro_paths import confine_arg  # noqa: E402
+104 
+105 
+106 def load_overrides(path=None):
+107     try:
+108         data = json.loads(Path(path or OVERRIDES).read_text(encoding="utf-8"))
+109         return data if isinstance(data, dict) else {}
+110     except Exception:

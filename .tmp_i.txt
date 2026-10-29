@@ -1,0 +1,19 @@
+34 HISTORY = OUTPUTS / "post_history.jsonl"
+35 DELIVERY = OUTPUTS / "post_delivery.json"
+36 METRICS = OUTPUTS / "post_metrics.json"
+37 OVERRIDES = KURORULES / "config" / "posting_overrides.json"
+38 XLOG = OUTPUTS / "x_posts_log.md"
+41 def global_context(max_posts=5, max_learn=4):
+78 def context_block(ctx, lang="fr"):
+106 def load_overrides(path=None):
+114 def deterministic_score(project, text, themes=(), lang="fr"):
+160 def llm_critique(project, text, lang="fr", ctx=None):
+218 def review_draft(project, text, themes=(), lang="fr", ctx=None):
+232 def append_history(entry, path=HISTORY):
+239 def apply_overrides(strategies):
+249 def flag_term(project, term, path=None):
+265 def ingest_delivery(state_path=None, out_path=None):
+314 def ingest_metrics(state_path=None, metrics_path=None, api_key=None):
+363 def learn(history_path=None, metrics_path=None):
+416 def batch_review(pattern="x_post_*.md", rewrite=False, project_filter=""):
+470 def main(argv=None):

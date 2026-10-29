@@ -1,0 +1,110 @@
+441     tags = tags_for(name)
+442     if en:
+443         metric = "%d commits (30d), %d (7d)" % (facts.get("c30", 0), facts.get("c7", 0))
+444         status_out, ongoing = STATUS_EN.get((status or "").lower(), status), "in progress"
+445     else:
+446         metric = "%d commits 30j, %d à 7j" % (facts.get("c30", 0), facts.get("c7", 0))
+447         status_out, ongoing = status, "en cours"
+448     try:
+449         pct_n = int(pct)
+450     except Exception:
+451         pct_n = 0
+452     ctx = presentation_for(name, (facts.get("project_desc") or ""), lang="en" if en else "fr")
+453     action = generic_type_word(facts.get("msg", ""))
+454     link = project_link(name)
+455     if ctx:
+456         line1 = f"{name} ({ctx}): {action} {ongoing}."
+457     else:
+458         line1 = f"{name}: {action} {ongoing}."
+459     parts = ["%s\n\n%s, %d%% %s." % (line1, metric, pct_n, status_out)]
+460     if link:
+461         parts.append(link)
+462     parts.append(" ".join(tags[:3]))
+463     post = "\n\n".join(parts)
+464     if x_len(post) > 280:
+465         parts = ["%s\n\n%s, %d%% %s." % (line1, metric, pct_n, status_out)]
+466         parts.append(" ".join(tags[:3]))
+467         post = "\n\n".join(parts)
+468     if lint_post(name, post):
+469         return None
+470     return post
+471 
+472 
+473 def format_long(name, pct, status, facts, desc=""):
+474     """Version détaillée façon fiche MARKETING (présentation + travaux + étape + caption).
+475     Jamais d'étape future inventée : SESSION_SUMMARY ou repli honnête. ≤1900 car."""
+476     short = format_post_safe(name, pct, status, facts) or "Contenu sensible — diffusion restreinte."
+477     presentation = presentation_for(name, desc or facts.get("project_desc", ""))
+478     lines = [f"**{name}** — {pct}% {status}"]
+479     lines.append(f"{name} est {presentation}.")
+480     lines.append("")
+481     lines.append("Travaux réalisés :")
+482     themes = [t for t in (facts.get("themes") or []) if t]
+483     if themes:
+484         for i, t in enumerate(themes[:5], 1):
+485             lines.append("%d. %s." % (i, t.rstrip(".")))
+486     else:
+487         lines.append("1. {}.".format(_capitalize(
+488             sanitize(facts.get("msg", "maintenance")) or "maintenance").rstrip(".")))
+489     lines.append("")
+490     lines.append("Prochaine étape : %s" % (facts.get("next") or "Poursuite des travaux en cours."))
+491     lines.append("")
+492     link = project_link(name)
+493     if link:
+494         lines.append(f"Repo : {link}")
+495     lines.append("Caption X :")
+496     lines.append(short)
+497     return "\n".join(lines)[:1900]
+498 
+499 # Dossiers dont le nom differe de l'entree Epingle (ne PAS dupliquer la ligne).
+500 REPO_ALIASES = {
+501     "kuroguardian": ["kuro"],  # daemon local ~/Documents/kuro
+502 }
+503 
+504 HASHTAGS = {
+505     "neuraldbg": ("#NeuralDBG", "#ML", "#DeepLearning"),
+506     "neuraldbg-engine": ("#NeuralDBG", "#ML", "#Inference"),
+507     "neural-agent": ("#NeuralAgent", "#LLM", "#Agents"),
+508     "neuralprune": ("#NeuralPrune", "#ML", "#Pruning"),
+509     "lifetrack": ("#LifeTrack", "#Tauri", "#Health"),
+510     "openquant": ("#OpenQuant", "#Quant", "#Trading"),
+511     "helium": ("#Helium", "#Rust", "#Blockchain"),
+512     "horcruxe labs": ("#HorcruxeLabs", "#Research", "#Memory"),
+513     "russel-agent": ("#RusselAgent", "#Agents", "#Memory"),
+514     "forma": ("#Forma", "#InsurTech", "#AI"),
+515     "epure": ("#Epure", "#CAD", "#Engineering"),
+516     "metatron-clean": ("#Metatron", "#Debug", "#DevTools"),
+517     "solaris": ("#SOLARIS", "#Physics", "#ML"),
+518     "galt-flatcoin-concept": ("#GALT", "#DeFi", "#Stablecoin"),
+519     "oblivion": ("#Oblivion", "#IDE", "#AI"),
+520     "haki": ("#Haki", "#IDE", "#AI"),
+521     "knowledgeos": ("#KnowledgeOS", "#PKM", "#AI"),
+522     "devispro": ("#DevisPro", "#FinTech", "#Artisans"),
+523     "opencmo": ("#OpenCMO", "#Marketing", "#AI"),
+524     "bodydouble": ("#BodyDouble", "#Focus", "#ADHD"),
+525     "driftscape": ("#Driftscape", "#Audio", "#Generative"),
+526     "lifestack": ("#LifeStack", "#BuildInPublic", "#Dev"),
+527 }
+528 
+529 
+530 def run(cmd, cwd=None, timeout=GIT_TIMEOUT):
+531     """Un appel git ne fait jamais crasher le script (CI-safe)."""
+532     try:
+533         r = subprocess.run(
+534             cmd, cwd=str(cwd) if cwd else None,
+535             capture_output=True, text=True, shell=True, timeout=timeout,
+536         )
+537         if r.returncode != 0:
+538             return ""
+539         return r.stdout.strip()
+540     except Exception:
+541         return ""
+542 
+543 
+544 def ascii_log(text):
+545     """Console Windows-safe (R93) : garde les accents, supprime emojis/surrogates."""
+546     out = []
+547     for c in text or "":
+548         o = ord(c)
+549         if 0xD800 <= o <= 0xDFFF:
+550             continue

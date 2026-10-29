@@ -1,0 +1,110 @@
+331     for line in text.splitlines():
+332         low = line.lower()
+333         if re.match(r"^#{1,4}\s*(prochaine|next|à faire|todo)", low):
+334             in_next = True
+335             continue
+336         if in_next:
+337             m = re.match(r"\s*[-*]\s+(.+)", line)
+338             if m and len(m.group(1).strip()) > 10:
+339                 return sanitize(m.group(1).strip())[:140]
+340             if line.startswith("#"):
+341                 break
+342     return "Poursuite des travaux en cours."
+343 
+344 
+345 def tagline_for(name):
+346     return TAGLINES.get((name or "").lower(), "")
+347 
+348 
+349 def _iter_themes(project_path, days=7, limit=3):
+350     """Générateur interne : (type_conventional, sujet_humanisé)."""
+351     seen = set()
+352     count = 0
+353     for subj in collect_week_subjects(project_path, days=days):
+354         if is_trivia(subj):
+355             continue
+356         m = re.match(r"\s*([a-z]+)(?:\([^)]*\))?\s*:\s*(.+)", subj, re.DOTALL)
+357         if m:
+358             kind, subject = m.group(1).lower(), m.group(2).strip()
+359             if kind in ("docs", "test", "ci", "build", "chore", "style"):
+360                 continue  # process interne, pas une annonce
+361             if kind not in MEANINGFUL_TYPES and kind != "fix":
+362                 continue
+363         else:
+364             kind, subject = "", subj.strip()
+365             if len(subject) < 40:
+366                 continue
+367         key = subject.lower()
+368         if key in seen:
+369             continue
+370         seen.add(key)
+371         count += 1
+372         yield kind, _capitalize(subject[:80])
+373         if count >= limit:
+374             break
+375 
+376 
+377 def week_themes(project_path, days=7, limit=3):
+378     """0-3 thèmes publiables de la semaine (humanisés). Vide = rien à annoncer."""
+379     return [s for _, s in _iter_themes(project_path, days, limit)]
+380 
+381 
+382 def theme_verbs(project_path, days=7, limit=3):
+383     """Verbes d'action EN parallèles aux thèmes (même sélection, même ordre)."""
+384     return [EN_ACTION_VERBS.get(kind, "") for kind, _ in _iter_themes(project_path, days, limit)]
+385 
+386 
+387 def split_conventional(msg, lang="fr"):
+388     """'feat(scope): sujet' -> ('Nouveau'/'New', 'sujet'). Sans prefixe -> (None, msg)."""
+389     m = re.match(r"\s*([a-z]+)(?:\([^)]*\))?\s*:\s*(.+)", msg or "", re.DOTALL)
+390     if not m:
+391         return None, (msg or "").strip()
+392     verbs = TYPE_VERBS_EN if (lang or "fr").lower() == "en" else TYPE_VERBS
+393     return verbs.get(m.group(1).lower()), m.group(2).strip()
+394 
+395 
+396 def _capitalize(subject):
+397     subject = re.sub(r"\s+", " ", subject or "").strip().rstrip(".")
+398     if not subject:
+399         return "Avancées"
+400     return subject[0].upper() + subject[1:]
+401 
+402 
+403 def strategy_for(name):
+404     return POSTING_STRATEGIES.get((name or "").lower(), DEFAULT_STRATEGY)
+405 
+406 
+407 def lint_post(name, text):
+408     """Couche 1 universelle + couche 2 stratégie projet. Liste des problèmes (vide = OK)."""
+409     found = []
+410     for label, pattern in UNIVERSAL_PATTERNS:
+411         if re.search(pattern, text or ""):
+412             found.append(label)
+413     for term in strategy_for(name).get("never", []):
+414         if re.search(rf"(?i)(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text or ""):
+415             if term not in found:
+416                 found.append(term)
+417     return found
+418 
+419 
+420 def generic_type_word(msg):
+421     m = re.match(r"\s*([a-z]+)", (msg or "").lower())
+422     return TYPE_WORDS.get(m.group(1) if m else "", "avancées")
+423 
+424 
+425 def format_post_safe(name, pct, status, facts, lang="fr"):
+426     """Draft sûr : garde le max de thèmes qui passent le lint, générique sinon, None si inaffichable."""
+427     en = (lang or "fr").lower() == "en"
+428     clean = dict(facts)
+429     clean["themes"] = [t for t in (facts.get("themes") or [])
+430                        if not lint_post(name, t)]
+431     if clean["themes"]:
+432         normal = format_post(name, pct, status, clean, lang=lang)
+433         if not lint_post(name, normal):
+434             return normal
+435     elif not (facts.get("themes") or []):
+436         normal = format_post(name, pct, status, facts, lang=lang)
+437         if not lint_post(name, normal):
+438             return normal
+439     if not strategy_for(name).get("generic_fallback", True):
+440         return None

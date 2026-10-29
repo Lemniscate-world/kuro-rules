@@ -1,0 +1,34 @@
+﻿python : C:\Users\Utilisateur\
+AppData\Roaming\Python\Python3
+14\site-packages\requests\__in
+it__.py:113: 
+RequestsDependencyWarning: 
+urllib3 (2.6.3) or chardet 
+(7.6.0)/charset_normalizer 
+(3.4.4) doesn't match a 
+supported version!
+Au caractère Ligne:1 : 49
++ ... uro-rules'; python -m 
+pytest tests/test_brain.py 
+tests/test_post_poli ...
++                 ~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          : 
+    NotSpecified: (C:\Users\  
+  Utilis...ported version!:   
+ String) [], RemoteExcepti    
+on
+    + FullyQualifiedErrorId : 
+    NativeCommandError
+ 
+  warnings.warn(
+C:\Users\Utilisateur\AppData\R
+oaming\Python\Python314\site-p
+ackages\langsmith\schemas.py:2
+3: UserWarning: Core Pydantic 
+V1 functionality isn't 
+compatible with Python 3.14 
+or greater.
+  from pydantic.v1 import (
+..........................                                               [100%]

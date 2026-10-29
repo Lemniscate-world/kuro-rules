@@ -1,0 +1,12 @@
+﻿--- DEFECT 1: review_draft drops lang ---
+deterministic_score(lang=en) direct: 70 []
+kuro_llm: cache exact ok (0 appel)
+review_draft(lang=en) score_det : 70 ["Useless jargon: 'mesh MVP' without explanation", 'Vague detail reference could leak internal info']
+EXPECT score_det == direct      : True
+
+--- DEFECT 2: global_context muted key mismatch ---
+overrides file written: {   "OpenQuant": {     "never_add": [       "contrefactuel"     ]   } }
+ctx['muted'] -> {}
+EXPECT non-empty muted: False
+context_block contains muted terms: False
+EXIT=0

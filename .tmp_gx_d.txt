@@ -1,0 +1,166 @@
+735 def tags_for(name):
+736     key = (name or "").lower()
+737     if key in HASHTAGS:
+738         return HASHTAGS[key]
+739     first = (name.split()[0] if name and name.split() else "Kuro")
+740     base = "#" + re.sub(r"[^A-Za-z0-9]", "", first)
+741     return ((base[:30] or "#Kuro"), "#BuildInPublic")
+742 
+743 
+744 def sanitize(text):
+745     """Anti-leak R94 : jamais de chemin secret, cle, token, heuristique proprio."""
+746     t = text or ""
+747     t = re.sub(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*\S+", "[redacted]", t)
+748     t = re.sub(r"[A-Za-z]:\\[^\s]*", "[path]", t)
+749     t = re.sub(r"/home/[^\s]*", "[path]", t)
+750     t = re.sub(r"\s+", " ", t).strip()
+751     return t
+752 
+753 
+754 def _cut_words(text, budget):
+755     """Coupe au mot près (jamais en plein mot), avec … si coupé."""
+756     text = (text or "").strip()
+757     if len(text) <= budget or budget < 8:
+758         return text[:budget] if len(text) > budget else text
+759     cut = text[: budget - 3].rsplit(" ", 1)[0] or text[: budget - 3]
+760     return cut + "..."
+761 
+762 
+763 def flesch_ease(text):
+764     """Lisibilité Flesch 0-100 (R. Flesch 1948), heuristique FR/EN : groupes de
+765     voyelles ≈ syllabes. 60+ = clair, <30 = lourd."""
+766     words = re.findall(r"[A-Za-zÀ-ÿ']+", text or "")
+767     sentences = [s for s in re.split(r"[.!?…]+", text or "") if s.strip()]
+768     if not words or not sentences:
+769         return 0.0
+770     syll = 0
+771     for w in words:
+772         groups = re.findall(r"[aeiouyàâäéèêëîïôöùûüAEIOUY]+", w)
+773         n = len(groups)
+774         if n > 1 and re.search(r"(?i)e[ds]?$", w) and not re.search(r"(?i)[éèêë]$", w):
+775             n -= 1  # e final souvent muet
+776         syll += max(1, n)
+777     wps, spw = len(words) / len(sentences), syll / len(words)
+778     return max(0.0, min(100.0, 206.835 - 1.015 * wps - 84.6 * spw))
+779 
+780 
+781 # 4 voix en rotation (frameworks d'écriture : build-log, leçon, chiffre, question).
+782 # Noms courts : log, lecon, chiffre, question.
+783 def voice_for(name, today=None):
+784     day = (today or date.today()).toordinal()
+785     h = sum(ord(c) for c in (name or "").lower())
+786     return ("log", "lecon", "chiffre", "question")[(day + h) % 4]
+787 
+788 
+789 def voice_line1(name, presentation, themes, metric_short, voice, lang="fr"):
+790     t1 = themes[0] if themes else ("Progress" if lang == "en" else "Avancées")
+791     ctx = presentation or ""
+792     if lang == "en":
+793         if voice == "lecon":
+794             head = f"What we learned on {name}: {t1}"
+795         elif voice == "chiffre":
+796             head = f"{name}: {metric_short} — {t1}"
+797         elif voice == "question":
+798             if ctx:
+799                 head = f"{name} ({ctx}): {t1} — how do you handle this"
+800             else:
+801                 head = f"{name}: {t1} — how do you handle this"
+802         else:
+803             clean = [t for t in themes if t]
+804             t1b = clean[0]
+805             rest = clean[1:]
+806             body = t1b if len(clean) == 1 else ", ".join([t1b] + rest[:-1]) + " and " + rest[-1] if rest else t1b
+807             if ctx:
+808                 return f"{name} ({ctx}): {body}."
+809             return f"{name}: {body}."
+810         return head + "."
+811     if voice == "lecon":
+812         head = f"Ce qu'on a appris sur {name} : {t1}"
+813     elif voice == "chiffre":
+814         head = f"{name} : {metric_short} — {t1}"
+815     elif voice == "question":
+816         if ctx:
+817             head = f"{name} ({ctx}) : {t1} — et vous, vous gérez ça comment"
+818         else:
+819             head = f"{name} : {t1} — et vous, vous gérez ça comment"
+820     else:
+821         clean = [t for t in themes if t]
+822         t1b = clean[0]
+823         rest = [(t[0].lower() + t[1:]) if t[:1].isupper() else t for t in clean[1:]]
+824         body = t1b if len(clean) == 1 else ", ".join([t1b] + rest[:-1]) + " et " + rest[-1] if rest else t1b
+825         if ctx:
+826             return f"{name} ({ctx}) : {body}."
+827         return f"{name} : {body}."
+828     return head + "."
+829 
+830 
+831 def format_post(name, pct, status, facts, lang="fr"):
+832     """Post explicatif R94 : voix du jour + métrique + lien + hashtags, <=280 car (t.co).
+833     lang fr (défaut, annexes) ou en (hub LambdaSection). Raconte la SEMAINE,
+834     jamais un commit isolé. Zéro promesse future."""
+835     en = (lang or "fr").lower() == "en"
+836     ctx = presentation_for(name, (facts.get("project_desc") or ""), lang="en" if en else "fr")
+837     link = project_link(name)
+838     themes = [t for t in (facts.get("themes") or []) if t]
+839     if en:
+840         # Anglais technique : chaque thème porte son verbe d'action.
+841         verbs = list(facts.get("theme_verbs") or [])
+842         actioned = []
+843         for i, t in enumerate(themes):
+844             v = verbs[i] if i < len(verbs) else ""
+845             actioned.append((f"{v} {t[0].lower() + t[1:]}").strip() if v else t)
+846         themes = actioned
+847     if not themes:
+848         # Repli : dernier commit humanisé (mieux que rien, souvent filtré en amont).
+849         raw = sanitize(facts.get("msg", "maintenance"))
+850         verb, subject = split_conventional(raw, lang="en" if en else "fr")
+851         subject = _capitalize(subject[:90])
+852         themes = [(f"{verb}: {subject}") if verb else subject]
+853     # Miniscule médiane pour la fluidité (« A, b et c » / « A, b and c »).
+854     flow = [themes[0]] + [(t[0].lower() + t[1:]) if t[:1].isupper() else t
+855                           for t in themes[1:3]]
+856     try:
+857         pct_n = int(pct)
+858     except Exception:
+859         pct_n = 0
+860     if en:
+861         metric = "%d commits (30d), %d (7d)" % (facts.get("c30", 0), facts.get("c7", 0))
+862         status_en = STATUS_EN.get((status or "").lower(), status)
+863         line3 = "%s, %d%% %s." % (metric, pct_n, status_en)
+864         metric_short = "%d commits in 30 days" % facts.get("c30", 0)
+865     else:
+866         metric = "%d commits 30j, %d à 7j" % (facts.get("c30", 0), facts.get("c7", 0))
+867         line3 = "%s, %d%% %s." % (metric, pct_n, status)
+868         metric_short = "%d commits en 30 jours" % facts.get("c30", 0)
+869     line5 = " ".join(tags_for(name)[:3])
+870     voice = voice_for(name)
+871 
+872     def _render(flow_list, use_tag, use_link):
+873         l1 = voice_line1(name, use_tag, flow_list, metric_short, voice,
+874                          lang="en" if en else "fr")
+875         parts = [l1, line3]
+876         if use_link:
+877             parts.append(link)
+878         parts.append(line5)
+879         return "\n\n".join(parts)
+880 
+881     cur_flow, cur_ctx, cur_link = list(flow), ctx, link
+882     post = _render(cur_flow, cur_ctx, cur_link)
+883     # Ordre de sacrifice : thèmes surnuméraires, coupe au mot, présentation, lien.
+884     while len(cur_flow) > 1 and x_len(_render(cur_flow, cur_ctx, cur_link)) > 280:
+885         cur_flow = cur_flow[:-1]
+886     post = _render(cur_flow, cur_ctx, cur_link)
+887     if x_len(post) > 280:
+888         overflow = x_len(post) - 280
+889         cut = _cut_words(" ; ".join(cur_flow), max(20, len(" ; ".join(cur_flow)) - overflow))
+890         post = _render([cut], cur_ctx, cur_link)
+891         if x_len(post) > 280 and cur_ctx:
+892             post = _render([cut], "", cur_link)
+893         if x_len(post) > 280 and cur_link:
+894             post = _render([cut], "", "")
+895     return post
+896 
+897 
+898 def resolve_one(p, index):
+899     """Pipeline complete pour UN projet Epingle. Retourne (entry, None) si
+900     eligible ou (None, (nom, raison)) sinon. Ne leve jamais."""

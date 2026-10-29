@@ -1,0 +1,110 @@
+1 #!/usr/bin/env python3
+2 """gen_x_posts.py — Drafts X quotidiens top-velocite, OWNED-only (R94-v2).
+3 
+4 Pipeline Kuro (fait partie du robot unique kuro.yml, pas un 2e workflow) :
+5   Epingle (parser unique generate_portfolio.parse_epingle + supplement Laboratoire)
+6   + git log 7j/30j (velocite) + git remote -v (ownership R87)
+7   -> outputs/x_post_YYYY-MM-DD-{projet}.md (drafts, DRY-RUN par defaut)
+8   -> outputs/x_post_YYYY-MM-DD.md (hub, compatible R94 historique)
+9 
+10 Regles :
+11 - Zero dependance (stdlib uniquement), cross-platform (pathlib, R93).
+12 - Logs console ASCII-safe (emojis supprimes, accents gardes) — R93 + R9.
+13 - Un seul parser Epingle, jamais de regex maison sur les sections λ (vision Kuro).
+14 - EXTERNAL / UNKNOWN / statuts non Actif-Validation : jamais de compte dedie.
+15 - Draft <= 280 caracteres, 1 metrique chiffree, 1 livrable concret,
+16   jamais de promesse future, ton technique factuel (R94).
+17 - Ne poste RIEN : full-auto = ecriture du draft + commit Kuro uniquement.
+18   La publication X reste manuelle tant que 0 leak sur 14j (R94-v2 gate).
+19 - CI-safe : docs absents, Epingle vide ou zero eligible -> exit 0, jamais de crash.
+20 
+21 Usage :
+22   python scripts/gen_x_posts.py --dry-run [--top 3]
+23   python scripts/gen_x_posts.py --apply [--top 3] [--epingle ...] [--docs ...]
+24 """
+25 import os
+26 import re
+27 import subprocess
+28 import sys
+29 from datetime import date
+30 from pathlib import Path
+31 
+32 if hasattr(sys.stdout, "reconfigure"):
+33     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+34 
+35 HOME = Path.home()
+36 DOCS = Path(os.environ.get("DOCS_DIR", str(HOME / "Documents")))
+37 KURORULES = Path(os.environ.get("KURO_RULES_DIR", str(DOCS / "kuro-rules")))
+38 EPINGLE = KURORULES / "Epingle_Projets.md"
+39 OUTPUTS = KURORULES / "outputs"
+40 
+41 GIT_TIMEOUT = 15
+42 FRESH_DAYS = 30  # dernier commit au-dela -> pas de post auto
+43 
+44 OWNED_MARKERS = (
+45     "github.com/Lemniscate-world/",
+46     "github.com/Lemniscate-SHA-256/",
+47     "github.com/pbakaus/",
+48     "github.com/LambdaSection/",
+49     # Orgs satellites lambda-Section (un repo = une org par section) :
+50     # quantifiees via `git remote -v` sur ~/Documents le 2026-09-21.
+51     "github.com/Quant-Search/",  # λ-2 OpenQuant, Console
+52     "github.com/AI8-Algorithm-Intelligence-Section-8/",  # λ-8 Dissect, BloomDB
+53     "github.com/Hackin-Life-X/",  # λ-3 LifeTrack eco, EchoX
+54     "github.com/N-Hypatia/",  # λ-12 AEther, Project-Dirac
+55     "github.com/EpureCAD/",  # λ-15 Epure
+56     "github.com/HeliumXChain/",  # λ-7 Helium
+57 )
+58 EXTERNAL_MARKERS = ("github.com/Demeter-Financial-Labs/",)
+59 
+60 ELIGIBLE_STATUS = ("actif", "validation")
+61 
+62 # --- Stratégies de post (R94-v2) : que révéler / ne JAMAIS révéler ---
+63 # "never" = termes bloquants (lint, insensible à la casse, mots entiers).
+64 # generic_fallback = True -> draft générique auto (type + chiffres process uniquement).
+65 # Couche 1 (universelle, TOUS projets) : voir UNIVERSAL_PATTERNS ci-dessous.
+66 POSTING_STRATEGIES = {
+67     # Trading : processus OK, alpha/edges/stats jamais (l'edge, c'est le business).
+68     "openquant": {
+69         "reveal": ["commits", "tests", "gates", "coverage", "processus"],
+70         "never": ["edge", "alpha", "signal", "sharpe", "sortino", "calmar",
+71                   "drawdown", "pnl", "p&l", "profit", "harvey", "leverage",
+72                   "sizing", "weight", "threshold", "t-stat", "z-score",
+73                   "p-value", "hit-rate", "win-rate", "cagr", "backtest",
+74                   "contrefactuel", "contrefactuelle", "counterfactual",
+75                   "sidak", "bonferroni", "holm", "hochberg", "fdr",
+76                   "benjamini", "white", "hansen", "reality check",
+77                   "deflated sharpe", "probabilistic sharpe", "haircut",
+78                   "overfit", "data mining", "data-mining", "p-hacking",
+79                   "p-hack", "walk-forward", "walk forward", "in-sample",
+80                   "oos", "bootstrap", "bootstrapping", "seuil"],
+81         "generic_fallback": True,
+82     },
+83     # Moteur proprio (R94 §1 : heuristiques causales et implémentation jamais).
+84     "neuraldbg-engine": {
+85         "reveal": ["tests", "contrats", "versions"],
+86         "never": ["heuristique", "propriétaire", "pondération", "seuil interne"],
+87         "generic_fallback": True,
+88     },
+89     # Données clients assurance : jamais de dossier, personne ou montant.
+90     "forma": {
+91         "reveal": ["version", "tests", "commits"],
+92         "never": ["assuré", "assure", "bénéficiaire", "indemnisation",
+93                   "indemnité", "dossier n", "sinistre n"],
+94         "generic_fallback": True,
+95     },
+96     # Données de santé personnelles : jamais de mesure ni traitement.
+97     "lifetrack": {
+98         "reveal": ["version", "tests", "fonctionnalités"],
+99         "never": ["ordonnance", "médicament", "médicaments", "dose",
+100                   "thérapie", "diagnostic", "traitement"],
+101         "generic_fallback": True,
+102     },
+103     # Clés et secrets chaines : jamais.
+104     "helium": {
+105         "reveal": ["version", "tests", "docs", "releases"],
+106         "never": ["seed", "mnemonic", "clé privée", "cle privee",
+107                   "keystore", "passphrase"],
+108         "generic_fallback": True,
+109     },
+110     # Recherche non publiée : jamais de piste de publication.

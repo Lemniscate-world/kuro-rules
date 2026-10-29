@@ -17,3 +17,7 @@
 | 2026-10-11 | hub | NeuralDBG | NeuralDBG: PyTorch training debugger with error explanations | 6acbebf7ea568e911a3d371f |
 | 2026-10-15 | hub | Forma | Ce qu'on a appris sur Forma : Scan-pc synchrone propage incl | 6ad130e03ccfcf93aab65acd |
 | 2026-10-17 | hub | NeuralDBG | NeuralDBG: 10 commits in 30 days, 2-7 days active, 67% engag | 6ad3d4f6e272c4918f9d5574 |
+| 2026-10-21 | hub | OpenQuant | Ce qu'on a appris sur OpenQuant : Launchers caches pour Open | 6ad91e61b4d22f4a9818f831 |
+| 2026-10-25 | hub | LifeTrack | LifeTrack (suivi d'habitudes sur desktop, 100 % local et pri | 6addb1fb6887a2efc1f36740 |
+| 2026-10-27 | hub | KuroGuardian | KuroGuardian (Python + watchdog + SQLite): Tracks session co | 6ae115b24e914b3cee2b138b |
+| 2026-11-01 | hub | NeuralDBG | Ce qu'on a appris sur NeuralDBG : Pin release-please-action  | 6ae79e6572a19e82a39bf5a6 |

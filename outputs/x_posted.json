@@ -137,6 +137,42 @@
    "projet": "NeuralDBG",
    "hash": "",
    "id": ""
+  },
+  {
+   "date": "2026-10-25T07:34:46+00:00",
+   "projet": "LifeTrack",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-10-27T21:18:48+00:00",
+   "projet": "KuroGuardian",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-10-27T21:18:49+00:00",
+   "projet": "LifeTrack",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-10-31T10:00:16+00:00",
+   "projet": "KuroGuardian",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-10-31T10:00:17+00:00",
+   "projet": "LifeTrack",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-11-01T20:15:45+00:00",
+   "projet": "NeuralDBG",
+   "hash": "",
+   "id": ""
   }
  ],
  "hub": [
@@ -217,6 +253,30 @@
    "projet": "NeuralDBG",
    "hash": "aad8a843",
    "id": "6ad3d4f6e272c4918f9d5574"
+  },
+  {
+   "date": "2026-10-21T20:19:45+00:00",
+   "projet": "OpenQuant",
+   "hash": "f40599b",
+   "id": "6ad91e61b4d22f4a9818f831"
+  },
+  {
+   "date": "2026-10-25T07:38:35+00:00",
+   "projet": "LifeTrack",
+   "hash": "a039c70",
+   "id": "6addb1fb6887a2efc1f36740"
+  },
+  {
+   "date": "2026-10-27T21:20:51+00:00",
+   "projet": "KuroGuardian",
+   "hash": "c81c41c",
+   "id": "6ae115b24e914b3cee2b138b"
+  },
+  {
+   "date": "2026-11-01T20:17:41+00:00",
+   "projet": "NeuralDBG",
+   "hash": "f97dafd1",
+   "id": "6ae79e6572a19e82a39bf5a6"
   }
  ]
 }

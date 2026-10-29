@@ -1,0 +1,109 @@
+991             print("  [LINT-BLOCK] {} : contenu sensible inaffichable, pas de draft.".format(p["name"]))
+992             continue
+993         slug = re.sub(r"[^A-Za-z0-9-]+", "-", p["name"]).strip("-").lower() or "projet"
+994         base, n = slug, 2
+995         while slug in used_slugs:
+996             slug = "%s-%d" % (base, n)
+997             n += 1
+998         used_slugs.add(slug)
+999         path = out / (f"x_post_{today}-{slug}.md")
+1000         path.write_text(post + "\n", encoding="utf-8")
+1001         written.append((p["name"], str(path), post))
+1002         long_path = out / (f"x_long_{today}-{slug}.md")
+1003         long_path.write_text(format_long(p["name"], p["pct"], p["status"], f,
+1004                                          p.get("desc", "")) + "\n", encoding="utf-8")
+1005     if not written:
+1006         return []
+1007     # Hub : 1 post agregateur compatible R94 historique (top = premier).
+1008     if write_hub:
+1009         top = None
+1010         for r in selected:
+1011             if any(w[0] == r["project"]["name"] for w in written):
+1012                 top = r
+1013                 break
+1014         if top is not None:
+1015             hub_post = format_post_safe(top["project"]["name"], top["project"]["pct"],
+1016                                         top["project"]["status"], top["facts"], lang=lang) or ""
+1017             if hub_post:
+1018                 hub_path = out / (f"x_post_{today}.md")
+1019                 hub_path.write_text(hub_post + "\n", encoding="utf-8")
+1020                 written.append(("HUB", str(hub_path), hub_post))
+1021     # Menage R116 : supprime les drafts du jour devenus hors-selection
+1022     # (ex: projet sorti du top-3). Ne touche jamais les autres dates ni le hub.
+1023     keep = set(str(p) for _, p, _ in written)
+1024     for stale in out.glob(f"x_post_{today}-*.md"):
+1025         if str(stale) not in keep:
+1026             try:
+1027                 stale.unlink()
+1028             except Exception:
+1029                 pass
+1030     return written
+1031 
+1032 
+1033 def main(argv=None):
+1034     import argparse
+1035     ap = argparse.ArgumentParser(description="Drafts X top-velocite OWNED-only (R94-v2)")
+1036     ap.add_argument("--dry-run", action="store_true")
+1037     ap.add_argument("--apply", action="store_true")
+1038     ap.add_argument("--top", type=int, default=3)
+1039     ap.add_argument("--only", action="append", default=[],
+1040                     help="Force le draft d'un projet Epingle (repetable, ex: --only Helium). "
+1041                          "Memes gates, sans cutoff top-N.")
+1042     ap.add_argument("--epingle", default=str(EPINGLE))
+1043     ap.add_argument("--docs", default=str(DOCS))
+1044     ap.add_argument("--outputs", default=str(OUTPUTS))
+1045     args = ap.parse_args(argv)
+1046     dry = not args.apply
+1047     top_n = max(1, args.top or 3)
+1048 
+1049     epingle = Path(args.epingle)
+1050     if not epingle.is_file():
+1051         print(f"[ERR] Epingle introuvable: {epingle}")
+1052         return 2
+1053     try:
+1054         projs = load_projects(epingle)
+1055     except RuntimeError as exc:
+1056         print(f"[ERR] {exc}")
+1057         return 2
+1058     if not projs:
+1059         print("[SKIP] Epingle vide ou illisible — aucun draft.")
+1060         return 0
+1061     selected, skipped = select_top(projs, top_n, docs_dir=args.docs)
+1062     if args.only:
+1063         forced, skipped_only = select_only(projs, args.only, docs_dir=args.docs)
+1064         have = set(r["project"]["name"].lower() for r in selected)
+1065         for r in forced:
+1066             if r["project"]["name"].lower() not in have:
+1067                 selected.append(r)
+1068                 have.add(r["project"]["name"].lower())
+1069         skipped.extend(skipped_only)
+1070         selected.sort(key=lambda r: (r["score"], r["facts"]["c7"]), reverse=True)
+1071 
+1072     print("=== gen_x_posts (R94-v2) top=%d ===" % top_n)
+1073     print("  Projets Epingle: %d | eligibles: %d | skipped: %d"
+1074           % (len(projs), len(selected), len(skipped)))
+1075     for r in selected:
+1076         p, f = r["project"], r["facts"]
+1077         line = "  [PICK] %-18s score=%d c30=%d c7=%d %s %s (%s)" % (
+1078             p["name"], r["score"], f["c30"], f["c7"], f["date"], f["hash"], r["ownership"])
+1079         print(ascii_log(line))
+1080         preview = format_post(p["name"], p["pct"], p["status"], f).replace("\n", " / ")
+1081         print(ascii_log("         %s (%d chars)" % (preview[:120], len(preview))))
+1082     if dry:
+1083         print("  [DRY] skipped=%d (top 10): %s" % (len(skipped), ascii_log(str(skipped[:10]))))
+1084         print(f"  [DRY] relance avec --apply pour ecrire dans {args.outputs}")
+1085         return 0
+1086 
+1087     if not selected:
+1088         print("  [SKIP] rien d'eligible (calme ou que des skips) — aucun fichier ecrit.")
+1089         return 0
+1090     written = write_drafts(selected, Path(args.outputs))
+1091     for name, path, post in written:
+1092         print(ascii_log("  [OK] %s -> %s (%d chars)" % (name, path, len(post))))
+1093     print("  [OK] %d fichier(s). Publication X manuelle (gate R94-v2)." % len(written))
+1094     return 0
+1095 
+1096 
+1097 if __name__ == "__main__":
+1098     sys.exit(main())
+1099 

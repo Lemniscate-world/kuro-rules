@@ -1,0 +1,106 @@
+160 def llm_critique(project, text, lang="fr", ctx=None):
+161     """Critique LLM best-effort. None si aucun moteur dispo. Jamais de crash.
+162 
+163     ctx : dict de global_context() (posts recents + lecons + termes museles).
+164     Le LLM raisonne sur le plan global, pas sur un draft isole.
+165     """
+166     try:
+167         sys.path.insert(0, str(Path(__file__).resolve().parent))
+168         from kuro_llm import ask
+169     except Exception:
+170         return None
+171     # Contexte global : le LLM voit les derniers posts + lecons + museles.
+172     # Construit une seule fois par review (lecture locale, zero reseau).
+173     try:
+174         block = context_block(ctx if ctx is not None else global_context(),
+175                               lang=lang)
+176     except Exception:
+177         block = ""
+178     if block:
+179         block = ("\nContexte global du plan X (a respecter) :\n" + block
+180                  if (lang or "fr").lower() != "en"
+181                  else "\nGlobal X-plan context (must respect):\n" + block)
+182     if (lang or "fr").lower() == "en":
+183         prompt = (
+184             "You are an editor for tech X posts (280 chars max). "
+185             f"Project: {project}. Post: \"{text[:500]}\". "
+186             "Reply with strict JSON only: "
+187             '{"score": <0-100>, "issues": ["..."], "rewrite": "<improved version>" or null}. '
+188             "Criteria: clarity for non-experts, real informative value, "
+189             "useless jargon, risk of leaking internal details. "
+190             "The rewrite keeps hashtags and metric, <=280 chars." + block)
+191         system = "You are a demanding editor. Strict JSON only."
+192     else:
+193         prompt = (
+194             "Tu es éditeur pour des posts X tech (280 car max). "
+195             f"Projet : {project}. Post : « {text[:500]} ». "
+196             "Réponds JSON strict uniquement : "
+197             '{"score": <0-100>, "issues": ["..."], "rewrite": "<version améliorée>" ou null}. '
+198             "Critères : clarté pour un non-initié, valeur informative réelle, "
+199             "jargon inutile, risque de révéler des détails internes. "
+200             "Le rewrite garde hashtags et métrique, ≤280 car." + block)
+201         system = "Tu es un éditeur exigeant. JSON strict uniquement."
+202     try:
+203         raw = ask(prompt, system=system)
+204     except Exception:
+205         return None
+206     if not raw:
+207         return None
+208     try:
+209         m = re.search(r"\{.*\}", raw, re.DOTALL)
+210         data = json.loads(m.group(0) if m else raw)
+211         return {"score": int(data.get("score", 0)),
+212                 "issues": list(data.get("issues", []))[:5],
+213                 "rewrite": data.get("rewrite")}
+214     except Exception:
+215         return None
+216 
+217 
+218 def review_draft(project, text, themes=(), lang="fr", ctx=None):
+219     """Note un draft. ctx partage (batch) : 1 seul global_context() par jour."""
+220     det, issues = deterministic_score(project, text, themes)
+221     out = {"date": date.today().isoformat(), "projet": project,
+222            "score_det": det, "issues": issues, "score_llm": None, "rewrite": None}
+223     crit = llm_critique(project, text, lang=lang, ctx=ctx)
+224     if crit:
+225         out["score_llm"] = max(0, min(100, crit["score"]))
+226         out["issues"] = list(dict.fromkeys(issues + crit["issues"]))[:8]
+227         out["rewrite"] = crit["rewrite"]
+228     out["score"] = out["score_llm"] if out["score_llm"] is not None else det
+229     return out
+230 
+231 
+232 def append_history(entry, path=HISTORY):
+233     p = Path(path)
+234     p.parent.mkdir(parents=True, exist_ok=True)
+235     with open(p, "a", encoding="utf-8") as fh:
+236         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+237 
+238 
+239 def apply_overrides(strategies):
+240     """Fusionne config/posting_overrides.json : {Projet: {never_add: [...]}} (additif)."""
+241     for proj, ov in load_overrides().items():
+242         key = (proj or "").lower()
+243         if key in strategies:
+244             extra = [t for t in (ov.get("never_add") or []) if t]
+245             strategies[key]["never"] = sorted(set(strategies[key].get("never", [])) | set(extra))
+246     return strategies
+247 
+248 
+249 def flag_term(project, term, path=None):
+250     """'Museler' un terme : ajoute a never_add (effectif des demain). Retourne True si nouveau."""
+251     p = Path(path or OVERRIDES)
+252     data = load_overrides(p)
+253     key = project
+254     entry = data.get(key, {})
+255     terms = entry.get("never_add", [])
+256     if term in terms:
+257         return False
+258     entry["never_add"] = terms + [term]
+259     data[key] = entry
+260     p.parent.mkdir(parents=True, exist_ok=True)
+261     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+262     return True
+263 
+264 
+265 def ingest_delivery(state_path=None, out_path=None):

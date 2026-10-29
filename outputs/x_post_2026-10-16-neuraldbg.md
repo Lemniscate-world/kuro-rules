@@ -1,7 +1,1 @@
-Ce qu'on a appris sur NeuralDBG : Panos trainproof bundle â€” corrected claims, relative tensor paths, pinned repr.
-
-10 commits 30j, 2 à 7j, 67% Actif.
-
-https://github.com/LambdaSection/NeuralDBG
-
-#NeuralDBG #ML #DeepLearning
+NeuralDBG : Mises à jour clés : vérification des affirmations, chemins tensoriels relatifs, représentation cohérente. 10 commits en 30 jours, 2-7j d'activité, 67% engagement. https://github.com/LambdaSection/NeuralDBG #NeuralDBG #ML #DeepLearning

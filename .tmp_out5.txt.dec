@@ -1,0 +1,24 @@
+hub in POSTING_STRATEGIES: False
+hub strategy never: []
+lint_post('hub', contains secretterm): []
+
+--- apply_overrides on a project NOT in the registry ---
+strategies after apply_overrides: {'openquant': {'never': ['edge']}}
+openquant got muted term? False
+
+--- case-sensitivity of flag_term ---
+first flag OpenQuant: True
+then flag openquant (same term, other case): True
+{
+  "OpenQuant": {
+    "never_add": [
+      "contrefactuel"
+    ]
+  },
+  "openquant": {
+    "never_add": [
+      "contrefactuel"
+    ]
+  }
+}
+

@@ -1,0 +1,254 @@
+1 """Tests post_brain — memoire et raisonnement, zero reseau (LLM moque)."""
+2 
+3 import json
+4 import os
+5 import sys
+6 import types
+7 
+8 import post_brain as pb
+9 
+10 
+11 def _no_llm(monkeypatch):
+12     fake = types.ModuleType("kuro_llm")
+13 
+14     def _boom(*a, **k):
+15         raise RuntimeError("pas de moteur")
+16     fake.ask = _boom
+17     monkeypatch.setitem(sys.modules, "kuro_llm", fake)
+18 
+19 
+20 def test_score_deterministe():
+21     s, issues = pb.deterministic_score("Helium", "x" * 200, ["A", "B"])
+22     assert s >= 70 and issues == []
+23     s2, issues2 = pb.deterministic_score("Helium", "court", [])
+24     assert s2 < s and issues2
+25 
+26 
+27 def test_review_sans_llm(monkeypatch, tmp_path):
+28     _no_llm(monkeypatch)
+29     monkeypatch.setattr(pb, "HISTORY", tmp_path / "h.jsonl")
+30     rep = pb.review_draft("Helium", "Un vrai sujet explique clairement ici, avec du contexte utile.")
+31     assert rep["score_llm"] is None and rep["score"] == rep["score_det"]
+32     pb.append_history(rep, path=tmp_path / "h.jsonl")
+33     notes = pb.learn(history_path=tmp_path / "h.jsonl")
+34     assert any("Helium" in n for n in notes)
+35 
+36 
+37 def test_llm_critique_en(monkeypatch):
+38     import types
+39     fake = types.ModuleType("kuro_llm")
+40     seen = {}
+41 
+42     def _ask(prompt, system=""):
+43         seen["prompt"] = prompt
+44         seen["system"] = system
+45         return '{"score": 88, "issues": ["ok"], "rewrite": null}'
+46     fake.ask = _ask
+47     monkeypatch.setitem(sys.modules, "kuro_llm", fake)
+48     rep = pb.review_draft("Helium", "A clear post about mesh progress here.", lang="en")
+49     assert rep["score_llm"] == 88
+50     assert "editor" in seen["system"].lower()
+51 
+52 
+53 def test_flag_et_overrides(monkeypatch, tmp_path):
+54     ov = tmp_path / "ov.json"
+55     assert pb.flag_term("OpenQuant", "contrefactuel", path=ov) is True
+56     assert pb.flag_term("OpenQuant", "contrefactuel", path=ov) is False
+57     data = json.loads(ov.read_text(encoding="utf-8"))
+58     assert data == {"OpenQuant": {"never_add": ["contrefactuel"]}}
+59     monkeypatch.setattr(pb, "load_overrides",
+60                         lambda path=None: {"OpenQuant": {"never_add": ["contrefactuel"]}})
+61     strat = {"openquant": {"never": ["edge"]}}
+62     pb.apply_overrides(strat)
+63     assert sorted(strat["openquant"]["never"]) == ["contrefactuel", "edge"]
+64 
+65 
+66 def test_ingest_sans_cle(monkeypatch):
+67     monkeypatch.delenv("BUFFER_API_KEY", raising=False)
+68     assert "error" in pb.ingest_delivery()
+69 
+70 
+71 def test_ingest_statuts(monkeypatch, tmp_path):
+72     import buffer_post as bp
+73     monkeypatch.setenv("BUFFER_API_KEY", "k")
+74     monkeypatch.setattr(bp, "list_organizations", lambda k: [{"id": "o", "name": "O"}])
+75 
+76     def _fake_gql(q, k):
+77         if "scheduled" in q:
+78             return {"posts": {"edges": [{"node": {"id": "p1"}}]}}
+79         return {"posts": {"edges": [{"node": {"id": "p2"}}]}}
+80     monkeypatch.setattr(bp, "gql", _fake_gql)
+81     state = tmp_path / "st.json"
+82     state.write_text(json.dumps({"hub": [
+83         {"date": "2026-09-21", "projet": "A", "hash": "h", "id": "p1"},
+84         {"date": "2026-09-21", "projet": "B", "hash": "h", "id": "p2"},
+85         {"date": "2026-09-21", "projet": "C", "hash": "h", "id": "px"}]}),
+86         encoding="utf-8")
+87     out = pb.ingest_delivery(state_path=state, out_path=tmp_path / "d.json")
+88     assert out["p1"]["statut"] == "scheduled"
+89     assert out["p2"]["statut"] == "sent"
+90     assert out["px"]["statut"] == "gone"
+91 
+92 
+93 # --- Raisonnement global (P1) -------------------------------------------
+94 
+95 
+96 def test_global_context_lecture_seule(tmp_path, monkeypatch):
+97     """global_context() lit logs/overrides/learn sans crash, zero reseau."""
+98     xlog = tmp_path / "x_posts_log.md"
+99     xlog.write_text(
+100         "| Date | Compte | Projet | Post |\n"
+101         "|---|---|---|---|\n"
+102         "| 2026-10-19 | Kuro | Helium | Lumiere du jour sur le mesh |\n",
+103         encoding="utf-8")
+104     monkeypatch.setattr(pb, "XLOG", xlog)
+105     monkeypatch.setattr(pb, "OVERRIDES", tmp_path / "missing.json")
+106     monkeypatch.setattr(pb, "learn", lambda *a, **k: ["constat A", "constat B"])
+107     ctx = pb.global_context()
+108     assert ctx["recent"] and ctx["recent"][0]["projet"] == "Helium"
+109     assert ctx["learn"] == ["constat A", "constat B"]
+110     block = pb.context_block(ctx, lang="fr")
+111     assert "Lumiere du jour" in block and "constat A" in block
+112 
+113 
+114 def test_contexte_injecte_dans_prompt_llm(monkeypatch):
+115     """llm_critique append le contexte global au prompt (raisonnement batch)."""
+116     fake = types.ModuleType("kuro_llm")
+117     seen = {}
+118 
+119     def _ask(prompt, system=""):
+120         seen["prompt"] = prompt
+121         return '{"score": 70, "issues": [], "rewrite": null}'
+122     fake.ask = _ask
+123     monkeypatch.setitem(sys.modules, "kuro_llm", fake)
+124     ctx = {"recent": [{"date": "2026-10-19", "compte": "Kuro",
+125                        "projet": "Helium", "texte": "post deja vu"}],
+126            "learn": ["eviter le jargon"], "muted": {"Helium": ["edge"]}}
+127     pb.llm_critique("Helium", "Un post neuf sur un sujet neuf, assez long.",
+128                     lang="fr", ctx=ctx)
+129     assert "post deja vu" in seen["prompt"]
+130     assert "eviter le jargon" in seen["prompt"]
+131     assert "edge" in seen["prompt"]
+132 
+133 
+134 def test_review_draft_partage_le_ctx(monkeypatch):
+135     """review_draft transmet bien le ctx a llm_critique (un seul build/jour)."""
+136     captured = {}
+137 
+138     def _crit(project, text, lang="fr", ctx=None):
+139         captured["ctx"] = ctx
+140         return {"score": 60, "issues": [], "rewrite": None}
+141     monkeypatch.setattr(pb, "llm_critique", _crit)
+142     shared = {"recent": [], "learn": [], "muted": {}}
+143     rep = pb.review_draft("Helium", "texte de test assez long pour score ok.",
+144                           ctx=shared)
+145     assert captured["ctx"] is shared
+146     assert rep["score_llm"] == 60
+147 
+148 
+149 def test_batch_review_contexte_partage(monkeypatch, tmp_path):
+150     """review-all note tous les drafts avec UN contexte partage + lint."""
+151     import gen_x_posts as gx
+152     _no_llm(monkeypatch)  # zero reseau : score deterministe seul
+153     today = "2026-10-20"
+154     for name in (f"x_post_{today}.md", f"x_post_{today}-helium.md"):
+155         (tmp_path / name).write_text(
+156             "Lumiere sur un vrai sujet tech, explique clairement avec du "
+157             "contexte utile et une metrique 42%.\n", encoding="utf-8")
+158     monkeypatch.setattr(pb, "OUTPUTS", tmp_path)
+159     monkeypatch.setattr(pb, "HISTORY", tmp_path / "h.jsonl")
+160     builds = {"n": 0}
+161 
+162     def _ctx(*a, **k):
+163         builds["n"] += 1
+164         return {"recent": [], "learn": [], "muted": {}}
+165     monkeypatch.setattr(pb, "global_context", _ctx)
+166     monkeypatch.setattr(gx, "lint_post", lambda p, t: [])
+167     notes, pires = pb.batch_review(pattern="x_post_*.md")
+168     assert len(notes) == 2
+169     assert builds["n"] == 1  # un seul contexte pour tout le batch
+170     assert (tmp_path / "h.jsonl").exists()  # historique alimente (learn possible)
+171     # filtre projet : ne garde que helium
+172     notes2, _ = pb.batch_review(pattern="x_post_*.md", project_filter="helium")
+173     assert len(notes2) == 1 and notes2[0]["projet"] == "helium"
+174 
+175 
+176 # --- Boucle de retour metrics (ingest_metrics -> learn) --------------------
+177 
+178 
+179 def test_get_post_metrics_parse(monkeypatch):
+180     """buffer_post.get_post_metrics parse le schema Buffer {type,value}."""
+181     import buffer_post as bp
+182 
+183     def _gql(q, k):
+184         assert "GetPostMetrics" in q
+185         return {"post": {"id": "p1", "metrics": [
+186             {"type": "reactions", "value": 4.0},
+187             {"type": "comments", "value": 1.0},
+188             {"type": "bogus", "value": None}]}}
+189     monkeypatch.setattr(bp, "gql", _gql)
+190     m = bp.get_post_metrics("p1", "k")
+191     assert m == {"reactions": 4.0, "comments": 1.0}  # value None ignoree
+192 
+193 
+194 def test_ingest_metrics_sans_cle(tmp_path, monkeypatch):
+195     """Sans BUFFER_API_KEY : no-op totale, zero appel reseau."""
+196     monkeypatch.delenv("BUFFER_API_KEY", raising=False)
+197     (tmp_path / "st.json").write_text(
+198         json.dumps({"a": {"statut": "sent", "projet": "Helium"}}), encoding="utf-8")
+199     out = pb.ingest_metrics(state_path=tmp_path / "st.json",
+200                             metrics_path=tmp_path / "m.json")
+201     assert out == {} and not (tmp_path / "m.json").exists()
+202 
+203 
+204 def test_ingest_metrics_merge_et_filtre_sent(monkeypatch, tmp_path):
+205     """Interroge uniquement les 'sent' (8 derniers) et merge dans l'existant."""
+206     calls = []
+207 
+208     def _metrics(pid, key):
+209         calls.append(pid)
+210         return {"reactions": {"value": 2}.get("value")}
+211     monkeypatch.setattr("os.environ", dict(os.environ, BUFFER_API_KEY="k"))
+212     state = {f"p{i}": {"statut": "sent" if i >= 5 else "scheduled",
+213                        "projet": "Helium"} for i in range(10)}
+214     sp = tmp_path / "st.json"
+215     sp.write_text(json.dumps(state), encoding="utf-8")
+216     mp = tmp_path / "m.json"
+217     mp.write_text(json.dumps({"ancien": {"projet": "Forma", "metrics": {"reactions": 9}}}),
+218                   encoding="utf-8")
+219     # buffer_post reel (import reussi) : on mocke juste get_post_metrics
+220     import buffer_post as bp
+221     monkeypatch.setattr(bp, "get_post_metrics", _metrics)
+222     out = pb.ingest_metrics(state_path=sp, metrics_path=mp)
+223     assert calls and all(c.startswith("p") and int(c[1:]) >= 5 for c in calls)  # sent only
+224     assert len(calls) <= 8  # fenetre glissante
+225     assert "ancien" in out  # merge conserve l'historique
+226     saved = json.loads(mp.read_text(encoding="utf-8"))
+227     assert "ancien" in saved and saved["p5"]["metrics"]["reactions"] == 2
+228 
+229 
+230 def test_learn_constats_engagement(tmp_path):
+231     """learn() ajoute les constats d'engagement reel quand METRICS existe."""
+232     h = tmp_path / "h.jsonl"
+233     h.write_text(json.dumps({"projet": "Helium", "score": 80, "issues": []}) + "\n",
+234                  encoding="utf-8")
+235     m = tmp_path / "m.json"
+236     m.write_text(json.dumps({
+237         "p1": {"projet": "Helium", "metrics": {"reactions": 10.0, "comments": 2.0}},
+238         "p2": {"projet": "Forma", "metrics": {"reactions": 1.0, "reposts": 1.0}}}),
+239         encoding="utf-8")
+240     notes = pb.learn(history_path=h, metrics_path=m)
+241     joined = " ".join(notes)
+242     assert "engagement reel moyen" in joined
+243     assert "meilleur terrain : Helium" in joined
+244 
+245 
+246 def test_learn_sans_metrics_regress_pas(tmp_path):
+247     """Sans metrics : learn garde son ancien comportement (pas de crash)."""
+248     h = tmp_path / "h.jsonl"
+249     h.write_text(json.dumps({"projet": "Helium", "score": 40, "issues": ["jargon"]}) + "\n",
+250                  encoding="utf-8")
+251     notes = pb.learn(history_path=h, metrics_path=tmp_path / "absent.json")
+252     assert any("score moyen 40" in n for n in notes)
+253     assert not any("engagement" in n for n in notes)
+254 

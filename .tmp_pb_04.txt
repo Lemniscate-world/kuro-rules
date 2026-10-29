@@ -1,0 +1,110 @@
+331         sys.path.insert(0, str(Path(__file__).resolve().parent))
+332         import buffer_post
+333     except Exception:
+334         return {}
+335     out = {}
+336     try:
+337         out = json.loads(metrics_path.read_text(encoding="utf-8"))
+338         if not isinstance(out, dict):
+339             out = {}
+340     except Exception:
+341         out = {}
+342     sent = [pid for pid, meta in state.items()
+343             if isinstance(meta, dict) and meta.get("statut") == "sent"]
+344     # Seuls les 8 derniers sent : Buffer rafraichit ~24h/jour, inutile de
+345     # re-interroger tout l'historique a chaque run (merge conserve le reste).
+346     for pid in sent[-8:]:
+347         try:
+348             m = buffer_post.get_post_metrics(pid, key)
+349         except Exception:
+350             continue
+351         if m:
+352             out[pid] = {"projet": state[pid].get("projet", "?"), "metrics": m}
+353     if out:
+354         try:
+355             metrics_path.parent.mkdir(parents=True, exist_ok=True)
+356             metrics_path.write_text(
+357                 json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+358         except Exception:
+359             pass
+360     return out
+361 
+362 
+363 def learn(history_path=None, metrics_path=None):
+364     """Agrege l'historique -> constats chiffres + propositions. Auto : rien de destructif."""
+365     notes = []
+366     rows = []
+367     try:
+368         for line in Path(history_path or HISTORY).read_text(encoding="utf-8").splitlines():
+369             line = line.strip()
+370             if line:
+371                 rows.append(json.loads(line))
+372     except Exception:
+373         pass
+374     try:
+375         metrics = json.loads(Path(metrics_path or METRICS)
+376                               .read_text(encoding="utf-8"))
+377         if not isinstance(metrics, dict):
+378             metrics = {}
+379     except Exception:
+380         metrics = {}
+381     if not rows and not metrics:
+382         return ["pas encore d'historique : lance `review` sur les drafts du jour."]
+383     by_proj = {}
+384     for r in rows:
+385         by_proj.setdefault(r.get("projet", "?"), []).append(r.get("score", 0))
+386     for proj, scores in sorted(by_proj.items(), key=lambda kv: sum(kv[1]) / len(kv[1])):
+387         avg = sum(scores) / len(scores)
+388         notes.append("%s : score moyen %d/%d reviews — %s" % (
+389             proj, avg, len(scores),
+390             "a museler/retravailler" if avg < 55 else "stable" if avg < 75 else "bon"))
+391     all_issues = {}
+392     for r in rows:
+393         for i in r.get("issues", []):
+394             all_issues[i] = all_issues.get(i, 0) + 1
+395     for issue, n in sorted(all_issues.items(), key=lambda kv: -kv[1])[:5]:
+396         notes.append("motif recurrent x%d : %s" % (n, issue))
+397     # Engagement reel (ingest_metrics) : la verite terrain vs score LLM proxy.
+398     eng_by_proj = {}
+399     for meta in metrics.values():
+400         if not isinstance(meta, dict):
+401             continue
+402         m = meta.get("metrics") or {}
+403         eng = sum(float(m.get(k) or 0) for k in ("reactions", "comments", "reposts"))
+404         eng_by_proj.setdefault(meta.get("projet", "?"), []).append(eng)
+405     if eng_by_proj:
+406         total_n = sum(len(v) for v in eng_by_proj.values())
+407         avg_all = sum(sum(v) for v in eng_by_proj.values()) / total_n
+408         best = max(eng_by_proj.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))
+409         notes.append("engagement reel moyen %.1f sur %d posts publies" % (avg_all, total_n))
+410         notes.append("meilleur terrain : %s (moy %.1f reactions+comms+reposts)"
+411                      % (best[0], sum(best[1]) / len(best[1])))
+412     notes.append("proposition : `flag --project <P> --term <mot>` pour museler un terme.")
+413     return notes
+414 
+415 
+416 def batch_review(pattern="x_post_*.md", rewrite=False, project_filter=""):
+417     """Revoit TOUS les drafts du jour avec UN contexte global partage.
+418 
+419     C'est le « raisonnement global » : chaque draft est note en voyant les
+420     autres (+ recents + lecons + museles). Retourne (notes, pires).
+421     Jamais de crash : un draft illisible = SKIP, pas d'arret.
+422     """
+423     try:
+424         files = sorted(OUTPUTS.glob(pattern))
+425     except Exception:
+426         return [], []
+427     today = date.today().isoformat()
+428     # Drafts du jour d'abord (hub + annexes), sinon les plus recents.
+429     day = [p for p in files if today in p.name] or sorted(
+430         files, key=lambda p: p.stat().st_mtime)[-8:]
+431     ctx = global_context()
+432     notes, pires = [], []
+433     sys.path.insert(0, str(Path(__file__).resolve().parent))
+434     import gen_x_posts as gx
+435     for draft in day:
+436         try:
+437             text = draft.read_text(encoding="utf-8", errors="replace")
+438         except Exception:
+439             continue
+440         # x_post_2026-10-20-helium -> helium ; x_post_2026-10-15-neuraldbg -> neuraldbg

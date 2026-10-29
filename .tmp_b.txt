@@ -1,0 +1,156 @@
+265 def ingest_delivery(state_path=None, out_path=None):
+266     """Statut reel de chaque post enregistre : scheduled / sent / gone.
+267     Ecrit outputs/post_delivery.json. Retourne le dict."""
+268     sys.path.insert(0, str(Path(__file__).resolve().parent))
+269     import buffer_post as bp
+270     api_key = os.environ.get("BUFFER_API_KEY", "")
+271     if not api_key:
+272         return {"error": "BUFFER_API_KEY absent"}
+273     try:
+274         import gen_x_posts as gx
+275         state = json.loads(Path(state_path or gx.OUTPUTS / "x_posted.json").read_text(encoding="utf-8"))
+276     except Exception as exc:
+277         return {"error": f"etat illisible: {exc}"}
+278     orgs = bp.list_organizations(api_key)
+279     if not orgs:
+280         return {"error": "aucune organisation"}
+281     scheduled, sent = {}, {}
+282     for org in orgs:
+283         for status_name, filt in (("scheduled", "scheduled"), ("sent", "sent")):
+284             q = ("query Posts {{ posts(input: {{ organizationId: \"{}\", "
+285                  "filter: {{ status: [{}] }} }}) {{ edges {{ node {{ id }} }} }} }}".format(org["id"], status_name))
+286             try:
+287                 data = bp.gql(q, api_key)
+288             except Exception:
+289                 continue
+290             for e in (data.get("posts") or {}).get("edges", []) or []:
+291                 nid = (e.get("node") or {}).get("id", "")
+292                 if nid:
+293                     (scheduled if status_name == "scheduled" else sent)[nid] = True
+294     out = {}
+295     for account, entries in state.items():
+296         for e in entries or []:
+297             pid = e.get("id", "")
+298             if not pid:
+299                 continue
+300             if pid in scheduled:
+301                 st = "scheduled"
+302             elif pid in sent:
+303                 st = "sent"
+304             else:
+305                 st = "gone"
+306             out[pid] = {"compte": account, "projet": e.get("projet", ""),
+307                         "statut": st, "date": e.get("date", "")}
+308     p = Path(out_path or DELIVERY)
+309     p.parent.mkdir(parents=True, exist_ok=True)
+310     p.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+311     return out
+312 
+313 
+314 def ingest_metrics(state_path=None, metrics_path=None, api_key=None):
+315     """Boucle de retour : engagement reel des posts publies -> METRICS.
+316 
+317     Best-effort : sans cle Buffer, sans reseau ou sans post 'sent', retourne
+318     {} sans casser run_daily. Buffer rafraichit les stats ~24h apres
+319     publication — un post recemment envoye remonte souvent un dict vide.
+320     """
+321     state_path = Path(state_path or DELIVERY)
+322     metrics_path = Path(metrics_path or METRICS)
+323     try:
+324         state = json.loads(state_path.read_text(encoding="utf-8"))
+325     except Exception:
+326         return {}
+327     key = api_key or os.environ.get("BUFFER_API_KEY", "")
+328     if not key or not state:
+329         return {}
+330     try:
+331         sys.path.insert(0, str(Path(__file__).resolve().parent))
+332         import buffer_post
+333     except Exception:
+334         return {}
+335     out = {}
+336     try:
+337         out = json.loads(metrics_path.read_text(encoding="utf-8"))
+338         if not isinstance(out, dict):
+339             out = {}
+340     except Exception:
+341         out = {}
+342     sent = [pid for pid, meta in state.items()
+343             if isinstance(meta, dict) and meta.get("statut") == "sent"]
+344     # Seuls les 8 derniers sent : Buffer rafraichit ~24h/jour, inutile de
+345     # re-interroger tout l'historique a chaque run (merge conserve le reste).
+346     for pid in sent[-8:]:
+347         try:
+348             m = buffer_post.get_post_metrics(pid, key)
+349         except Exception:
+350             continue
+351         if m:
+352             out[pid] = {"projet": state[pid].get("projet", "?"), "metrics": m}
+353     if out:
+354         try:
+355             metrics_path.parent.mkdir(parents=True, exist_ok=True)
+356             metrics_path.write_text(
+357                 json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+358         except Exception:
+359             pass
+360     return out
+361 
+362 
+363 def learn(history_path=None, metrics_path=None):
+364     """Agrege l'historique -> constats chiffres + propositions. Auto : rien de destructif."""
+365     notes = []
+366     rows = []
+367     try:
+368         for line in Path(history_path or HISTORY).read_text(encoding="utf-8").splitlines():
+369             line = line.strip()
+370             if line:
+371                 rows.append(json.loads(line))
+372     except Exception:
+373         pass
+374     try:
+375         metrics = json.loads(Path(metrics_path or METRICS)
+376                               .read_text(encoding="utf-8"))
+377         if not isinstance(metrics, dict):
+378             metrics = {}
+379     except Exception:
+380         metrics = {}
+381     if not rows and not metrics:
+382         return ["pas encore d'historique : lance `review` sur les drafts du jour."]
+383     by_proj = {}
+384     for r in rows:
+385         by_proj.setdefault(r.get("projet", "?"), []).append(r.get("score", 0))
+386     for proj, scores in sorted(by_proj.items(), key=lambda kv: sum(kv[1]) / len(kv[1])):
+387         avg = sum(scores) / len(scores)
+388         notes.append("%s : score moyen %d/%d reviews — %s" % (
+389             proj, avg, len(scores),
+390             "a museler/retravailler" if avg < 55 else "stable" if avg < 75 else "bon"))
+391     all_issues = {}
+392     for r in rows:
+393         for i in r.get("issues", []):
+394             all_issues[i] = all_issues.get(i, 0) + 1
+395     for issue, n in sorted(all_issues.items(), key=lambda kv: -kv[1])[:5]:
+396         notes.append("motif recurrent x%d : %s" % (n, issue))
+397     # Engagement reel (ingest_metrics) : la verite terrain vs score LLM proxy.
+398     eng_by_proj = {}
+399     for meta in metrics.values():
+400         if not isinstance(meta, dict):
+401             continue
+402         m = meta.get("metrics") or {}
+403         eng = sum(float(m.get(k) or 0) for k in ("reactions", "comments", "reposts"))
+404         eng_by_proj.setdefault(meta.get("projet", "?"), []).append(eng)
+405     if eng_by_proj:
+406         total_n = sum(len(v) for v in eng_by_proj.values())
+407         avg_all = sum(sum(v) for v in eng_by_proj.values()) / total_n
+408         best = max(eng_by_proj.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))
+409         notes.append("engagement reel moyen %.1f sur %d posts publies" % (avg_all, total_n))
+410         notes.append("meilleur terrain : %s (moy %.1f reactions+comms+reposts)"
+411                      % (best[0], sum(best[1]) / len(best[1])))
+412     notes.append("proposition : `flag --project <P> --term <mot>` pour museler un terme.")
+413     return notes
+414 
+415 
+416 def batch_review(pattern="x_post_*.md", rewrite=False, project_filter=""):
+417     """Revoit TOUS les drafts du jour avec UN contexte global partage.
+418 
+419     C'est le « raisonnement global » : chaque draft est note en voyant les
+420     autres (+ recents + lecons + museles). Retourne (notes, pires).

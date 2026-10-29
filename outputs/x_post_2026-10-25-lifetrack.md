@@ -1,0 +1,1 @@
+LifeTrack: Suivi d'habitudes desktop, 100% local et privé. Module Suppléments: suivi quotidien, analyse d'impact et équilibre. 9 commits en 30 jours, 7 jours actif, 58% engagement. #LifeTrack #Tauri #Health

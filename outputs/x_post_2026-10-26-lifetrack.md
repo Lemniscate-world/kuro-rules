@@ -1,0 +1,1 @@
+LifeTrack: suivi d'habitudes local et privé (desktop). Module d'extensions: suivi des doses et effets. 9 mises à jour en 30 jours, 7 jours d'activité, 58% engagement. https://github.com/Lemniscate-world/LifeTrack #LifeTrack #Tauri #Health

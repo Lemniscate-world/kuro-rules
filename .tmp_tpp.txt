@@ -1,0 +1,163 @@
+1 """Tests post_policy — decision principal/annexes, pure, zero reseau."""
+2 
+3 import os
+4 from datetime import datetime, timedelta, timezone
+5 
+6 import post_policy as pp
+7 
+8 
+9 def _entry(name, score, h="abc1234", themes=("Sujet publiable",)):
+10     return {"project": {"name": name, "pct": 10, "status": "Actif", "desc": ""},
+11             "facts": {"hash": h, "date": "2026-09-21", "msg": "x",
+12                       "c30": 5, "c7": 2, "branch": "main", "dirty": False,
+13                       "themes": list(themes)},
+14             "ownership": "OWNED", "score": score}
+15 
+16 
+17 def test_hub_un_par_jour_top_dabord():
+18     sel = [_entry("Alpha", 40), _entry("Beta", 30)]
+19     plan, _ = pp.decide(sel, {}, hub="hub", today="2026-09-21")
+20     assert [(i["account"], i["project"]) for i in plan] == [("hub", "Alpha")]
+21 
+22 
+23 def test_hub_skip_si_deja_poste_aujourdhui():
+24     sel = [_entry("Alpha", 40)]
+25     state = {"hub": [{"date": "2026-09-21T08:00:00+00:00", "projet": "Z", "hash": "zzz"}]}
+26     plan, raisons = pp.decide(sel, state, hub="hub", today="2026-09-21")
+27     assert plan == []  # quota 1/jour atteint
+28 
+29 
+30 def test_hub_saute_hash_deja_poste():
+31     sel = [_entry("Alpha", 40, h="h1"), _entry("Beta", 30, h="h2")]
+32     state = {"hub": [{"date": "2026-09-01T08:00:00+00:00", "projet": "A", "hash": "h1"}]}
+33     plan, _ = pp.decide(sel, state, hub="hub", today="2026-09-21")
+34     assert [i["project"] for i in plan if i["account"] == "hub"] == ["Beta"]
+35 
+36 
+37 def test_hub_saute_sans_theme_publiable():
+38     sel = [_entry("Alpha", 40, h="h1", themes=[]), _entry("Beta", 30, h="h2")]
+39     plan, raisons = pp.decide(sel, {}, hub="hub", today="2026-09-21")
+40     assert [i["project"] for i in plan if i["account"] == "hub"] == ["Beta"]
+41     assert ("Alpha", "hub-rien-de-publiable") in raisons
+42 
+43 
+44 def test_annexe_score_cooldown_dedupe():
+45     sel = [_entry("Helium", 19, h="h9")]
+46     def annex(plan):
+47         return [i for i in plan if i["account"] == "helium"]
+48     # score insuffisant
+49     plan, raisons = pp.decide(sel, {}, annex_accounts=["Helium"], min_score=20)
+50     assert annex(plan) == [] and raisons == [("Helium", "annexe-score-19<20")]
+51     # ok
+52     plan, _ = pp.decide(sel, {}, annex_accounts=["Helium"], min_score=15)
+53     assert [(i["account"], i["project"]) for i in annex(plan)] == [("helium", "Helium")]
+54     # cooldown
+55     now = datetime.now(timezone.utc).isoformat()
+56     state = {"helium": [{"date": now, "projet": "Helium", "hash": "old"}]}
+57     plan, raisons = pp.decide(sel, state, annex_accounts=["Helium"], min_score=15)
+58     assert annex(plan) == [] and raisons == [("Helium", "annexe-cooldown")]
+59     # hash deja poste (hors cooldown)
+60     old = (datetime.now(timezone.utc) - timedelta(hours=100)).isoformat()
+61     state = {"helium": [{"date": old, "projet": "Helium", "hash": "h9"}]}
+62     plan, raisons = pp.decide(sel, state, annex_accounts=["Helium"], min_score=15)
+63     assert annex(plan) == [] and raisons == [("Helium", "annexe-deja-poste")]
+64 
+65 
+66 def test_x_posting_enabled_selon_plan(monkeypatch):
+67     monkeypatch.setenv("X_PLAN", "free")
+68     assert pp.x_posting_enabled() is False
+69     monkeypatch.setenv("X_PLAN", "basic")
+70     assert pp.x_posting_enabled() is True
+71     monkeypatch.delenv("X_PLAN", raising=False)
+72     assert pp.x_posting_enabled() is False
+73 
+74 
+75 def test_discord_notify_ok_et_sans_webhook(monkeypatch, tmp_path):
+76     import sys
+77     import types
+78     fake = types.ModuleType("kuro_discord")
+79     fake.load_channel_map = lambda: {"helium": "https://wh/h"}
+80     fake.webhook_for = lambda p, m: m.get("helium", "") if p == "Helium" else ""
+81     posted = []
+82     fake.post_webhook = lambda u, t, b: posted.append((u, t))
+83     monkeypatch.setitem(sys.modules, "kuro_discord", fake)
+84     f = tmp_path / "x_long.md"
+85     f.write_text("update", encoding="utf-8")
+86     assert pp.discord_notify("Helium", str(f)) is True
+87     assert posted and posted[0][0] == "https://wh/h"
+88     assert pp.discord_notify("Inconnu", str(f)) is False
+89 
+90 
+91 def test_publish_via_buffer_ok_et_sans_canal(monkeypatch):
+92     import sys
+93     import types
+94     fake = types.ModuleType("buffer_post")
+95 
+96     class FakeErr(Exception):  # noqa: N818 - mime BufferError du module moqué
+97         pass
+98     fake.BufferError = FakeErr
+99     fake.create_post = lambda t, c, k, mode="addToQueue", due_at="": {"id": "b1"}
+100     fake.next_slot_utc = lambda hour=None, now=None: "2026-09-21T20:00:00.000Z"
+101     monkeypatch.setitem(sys.modules, "buffer_post", fake)
+102     monkeypatch.setenv("BUFFER_API_KEY", "k")
+103     monkeypatch.setenv("BUFFER_CHANNEL_HUB", "ch-hub")
+104     assert pp.publish_via_buffer("hello", "hub") == "b1"
+105     assert pp.buffer_channel_for("Helium") == os.environ.get("BUFFER_CHANNEL_HELIUM", "")
+106     monkeypatch.delenv("BUFFER_CHANNEL_HUB", raising=False)
+107     try:
+108         pp.publish_via_buffer("hello", "hub")
+109     except FakeErr as exc:
+110         assert "non configure" in str(exc)
+111         return
+112     raise AssertionError("BufferError attendue")
+113 
+114 
+115 def test_record_post_et_state(tmp_path):
+116     assert pp.account_lang("hub") == "en"
+117     assert pp.account_lang("helium") == "fr"
+118     assert pp.account_lang("") == "en"
+119     state = pp.record_post({}, "helium", "Helium", "h9", "tid1")
+120     assert state["helium"][0]["hash"] == "h9"
+121     assert "h9" in pp.posted_hashes(state, "helium")
+122     assert pp.last_post_time(state, "helium") is not None
+123     assert pp.last_post_time({}, "helium") is None
+124     log = tmp_path / "posts.md"
+125     pp.append_posts_log("helium", "Helium", "texte | pipe", "tid1", path=log)
+126     assert log.exists()
+127 
+128 
+129 def test_maybe_rewrite_garde_fous(monkeypatch):
+130     import sys
+131     import types
+132     fake_brain = types.ModuleType("post_brain")
+133     fake_brain.review_draft = lambda p, t, th=(), lang="fr": {
+134         "rewrite": "Version humaine avec 12 commits et https://github.com/x/y",
+135         "score_llm": 90}
+136     fake_brain.deterministic_score = lambda p, t, th=(), lang="fr": (80, [])
+137     fake_gx = types.ModuleType("gen_x_posts")
+138     fake_gx.x_len = lambda t: len(t)
+139     fake_gx.lint_post = lambda p, t: []
+140     monkeypatch.setitem(sys.modules, "post_brain", fake_brain)
+141     monkeypatch.setitem(sys.modules, "gen_x_posts", fake_gx)
+142     orig = "12 commits et https://github.com/x/y"
+143     new, ok = pp.maybe_rewrite("P", orig)
+144     assert ok is True and "humaine" in new
+145 
+146 
+147 def test_maybe_rewrite_refuse_hallucination(monkeypatch):
+148     import sys
+149     import types
+150     fake_brain = types.ModuleType("post_brain")
+151     fake_brain.review_draft = lambda p, t, th=(), lang="fr": {
+152         "rewrite": "Version avec 999 commits inventes",
+153         "score_llm": 95}
+154     fake_brain.deterministic_score = lambda p, t, th=(), lang="fr": (80, [])
+155     fake_gx = types.ModuleType("gen_x_posts")
+156     fake_gx.x_len = lambda t: len(t)
+157     fake_gx.lint_post = lambda p, t: []
+158     monkeypatch.setitem(sys.modules, "post_brain", fake_brain)
+159     monkeypatch.setitem(sys.modules, "gen_x_posts", fake_gx)
+160     orig = "12 commits reels ici"
+161     new, ok = pp.maybe_rewrite("P", orig)
+162     assert ok is False and new == orig
+163 

@@ -1,0 +1,221 @@
+300 
+301 
+302 def presentation_for(name, desc="", lang="fr"):
+303     if lang == "en":
+304         hit = PRESENTATIONS_EN.get((name or "").lower(), "")
+305         if hit:
+306             return hit
+307         d = (desc or "").strip()
+308         if d:
+309             first = re.split(r"[.!?…]\s", d, maxsplit=1)[0][:90]
+310             return first[0].lower() + first[1:] if first else ""
+311         return "studio project"
+312     hit = PRESENTATIONS.get((name or "").lower(), "")
+313     if hit:
+314         return hit
+315     d = (desc or "").strip()
+316     if d:
+317         first = re.split(r"[.!?…]\s", d, maxsplit=1)[0][:90]
+318         return first[0].lower() + first[1:] if first else ""
+319     return "projet du studio"
+320 
+321 
+322 def next_step(repo_path):
+323     """Prochaine étape depuis SESSION_SUMMARY (1re puce trouvée), sinon repli honnête."""
+324     try:
+325         if not repo_path:
+326             return "Poursuite des travaux en cours."
+327         text = (Path(repo_path) / "SESSION_SUMMARY.md").read_text(encoding="utf-8", errors="ignore")
+328     except Exception:
+329         return "Poursuite des travaux en cours."
+330     in_next = False
+331     for line in text.splitlines():
+332         low = line.lower()
+333         if re.match(r"^#{1,4}\s*(prochaine|next|à faire|todo)", low):
+334             in_next = True
+335             continue
+336         if in_next:
+337             m = re.match(r"\s*[-*]\s+(.+)", line)
+338             if m and len(m.group(1).strip()) > 10:
+339                 return sanitize(m.group(1).strip())[:140]
+340             if line.startswith("#"):
+341                 break
+342     return "Poursuite des travaux en cours."
+343 
+344 
+345 def tagline_for(name):
+346     return TAGLINES.get((name or "").lower(), "")
+347 
+348 
+349 def _iter_themes(project_path, days=7, limit=3):
+350     """Générateur interne : (type_conventional, sujet_humanisé)."""
+351     seen = set()
+352     count = 0
+353     for subj in collect_week_subjects(project_path, days=days):
+354         if is_trivia(subj):
+355             continue
+356         m = re.match(r"\s*([a-z]+)(?:\([^)]*\))?\s*:\s*(.+)", subj, re.DOTALL)
+357         if m:
+358             kind, subject = m.group(1).lower(), m.group(2).strip()
+359             if kind in ("docs", "test", "ci", "build", "chore", "style"):
+360                 continue  # process interne, pas une annonce
+361             if kind not in MEANINGFUL_TYPES and kind != "fix":
+362                 continue
+363         else:
+364             kind, subject = "", subj.strip()
+365             if len(subject) < 40:
+366                 continue
+367         key = subject.lower()
+368         if key in seen:
+369             continue
+370         seen.add(key)
+371         count += 1
+372         yield kind, _capitalize(subject[:80])
+373         if count >= limit:
+374             break
+375 
+376 
+377 def week_themes(project_path, days=7, limit=3):
+378     """0-3 thèmes publiables de la semaine (humanisés). Vide = rien à annoncer."""
+379     return [s for _, s in _iter_themes(project_path, days, limit)]
+380 
+381 
+382 def theme_verbs(project_path, days=7, limit=3):
+383     """Verbes d'action EN parallèles aux thèmes (même sélection, même ordre)."""
+384     return [EN_ACTION_VERBS.get(kind, "") for kind, _ in _iter_themes(project_path, days, limit)]
+385 
+386 
+387 def split_conventional(msg, lang="fr"):
+388     """'feat(scope): sujet' -> ('Nouveau'/'New', 'sujet'). Sans prefixe -> (None, msg)."""
+389     m = re.match(r"\s*([a-z]+)(?:\([^)]*\))?\s*:\s*(.+)", msg or "", re.DOTALL)
+390     if not m:
+391         return None, (msg or "").strip()
+392     verbs = TYPE_VERBS_EN if (lang or "fr").lower() == "en" else TYPE_VERBS
+393     return verbs.get(m.group(1).lower()), m.group(2).strip()
+394 
+395 
+396 def _capitalize(subject):
+397     subject = re.sub(r"\s+", " ", subject or "").strip().rstrip(".")
+398     if not subject:
+399         return "Avancées"
+400     return subject[0].upper() + subject[1:]
+401 
+402 
+403 def strategy_for(name):
+404     return POSTING_STRATEGIES.get((name or "").lower(), DEFAULT_STRATEGY)
+405 
+406 
+407 def lint_post(name, text):
+408     """Couche 1 universelle + couche 2 stratégie projet. Liste des problèmes (vide = OK)."""
+409     found = []
+410     for label, pattern in UNIVERSAL_PATTERNS:
+411         if re.search(pattern, text or ""):
+412             found.append(label)
+413     for term in strategy_for(name).get("never", []):
+414         if re.search(rf"(?i)(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text or ""):
+415             if term not in found:
+416                 found.append(term)
+417     return found
+418 
+419 
+420 def generic_type_word(msg):
+421     m = re.match(r"\s*([a-z]+)", (msg or "").lower())
+422     return TYPE_WORDS.get(m.group(1) if m else "", "avancées")
+423 
+424 
+425 def format_post_safe(name, pct, status, facts, lang="fr"):
+426     """Draft sûr : garde le max de thèmes qui passent le lint, générique sinon, None si inaffichable."""
+427     en = (lang or "fr").lower() == "en"
+428     clean = dict(facts)
+429     clean["themes"] = [t for t in (facts.get("themes") or [])
+430                        if not lint_post(name, t)]
+431     if clean["themes"]:
+432         normal = format_post(name, pct, status, clean, lang=lang)
+433         if not lint_post(name, normal):
+434             return normal
+435     elif not (facts.get("themes") or []):
+436         normal = format_post(name, pct, status, facts, lang=lang)
+437         if not lint_post(name, normal):
+438             return normal
+439     if not strategy_for(name).get("generic_fallback", True):
+440         return None
+441     tags = tags_for(name)
+442     if en:
+443         metric = "%d commits (30d), %d (7d)" % (facts.get("c30", 0), facts.get("c7", 0))
+444         status_out, ongoing = STATUS_EN.get((status or "").lower(), status), "in progress"
+445     else:
+446         metric = "%d commits 30j, %d à 7j" % (facts.get("c30", 0), facts.get("c7", 0))
+447         status_out, ongoing = status, "en cours"
+448     try:
+449         pct_n = int(pct)
+450     except Exception:
+451         pct_n = 0
+452     ctx = presentation_for(name, (facts.get("project_desc") or ""), lang="en" if en else "fr")
+453     action = generic_type_word(facts.get("msg", ""))
+454     link = project_link(name)
+455     if ctx:
+456         line1 = f"{name} ({ctx}): {action} {ongoing}."
+457     else:
+458         line1 = f"{name}: {action} {ongoing}."
+459     parts = ["%s\n\n%s, %d%% %s." % (line1, metric, pct_n, status_out)]
+460     if link:
+461         parts.append(link)
+462     parts.append(" ".join(tags[:3]))
+463     post = "\n\n".join(parts)
+464     if x_len(post) > 280:
+465         parts = ["%s\n\n%s, %d%% %s." % (line1, metric, pct_n, status_out)]
+466         parts.append(" ".join(tags[:3]))
+467         post = "\n\n".join(parts)
+468     if lint_post(name, post):
+469         return None
+470     return post
+471 
+472 
+473 def format_long(name, pct, status, facts, desc=""):
+474     """Version détaillée façon fiche MARKETING (présentation + travaux + étape + caption).
+475     Jamais d'étape future inventée : SESSION_SUMMARY ou repli honnête. ≤1900 car."""
+476     short = format_post_safe(name, pct, status, facts) or "Contenu sensible — diffusion restreinte."
+477     presentation = presentation_for(name, desc or facts.get("project_desc", ""))
+478     lines = [f"**{name}** — {pct}% {status}"]
+479     lines.append(f"{name} est {presentation}.")
+480     lines.append("")
+481     lines.append("Travaux réalisés :")
+482     themes = [t for t in (facts.get("themes") or []) if t]
+483     if themes:
+484         for i, t in enumerate(themes[:5], 1):
+485             lines.append("%d. %s." % (i, t.rstrip(".")))
+486     else:
+487         lines.append("1. {}.".format(_capitalize(
+488             sanitize(facts.get("msg", "maintenance")) or "maintenance").rstrip(".")))
+489     lines.append("")
+490     lines.append("Prochaine étape : %s" % (facts.get("next") or "Poursuite des travaux en cours."))
+491     lines.append("")
+492     link = project_link(name)
+493     if link:
+494         lines.append(f"Repo : {link}")
+495     lines.append("Caption X :")
+496     lines.append(short)
+497     return "\n".join(lines)[:1900]
+498 
+499 # Dossiers dont le nom differe de l'entree Epingle (ne PAS dupliquer la ligne).
+500 REPO_ALIASES = {
+501     "kuroguardian": ["kuro"],  # daemon local ~/Documents/kuro
+502 }
+503 
+504 HASHTAGS = {
+505     "neuraldbg": ("#NeuralDBG", "#ML", "#DeepLearning"),
+506     "neuraldbg-engine": ("#NeuralDBG", "#ML", "#Inference"),
+507     "neural-agent": ("#NeuralAgent", "#LLM", "#Agents"),
+508     "neuralprune": ("#NeuralPrune", "#ML", "#Pruning"),
+509     "lifetrack": ("#LifeTrack", "#Tauri", "#Health"),
+510     "openquant": ("#OpenQuant", "#Quant", "#Trading"),
+511     "helium": ("#Helium", "#Rust", "#Blockchain"),
+512     "horcruxe labs": ("#HorcruxeLabs", "#Research", "#Memory"),
+513     "russel-agent": ("#RusselAgent", "#Agents", "#Memory"),
+514     "forma": ("#Forma", "#InsurTech", "#AI"),
+515     "epure": ("#Epure", "#CAD", "#Engineering"),
+516     "metatron-clean": ("#Metatron", "#Debug", "#DevTools"),
+517     "solaris": ("#SOLARIS", "#Physics", "#ML"),
+518     "galt-flatcoin-concept": ("#GALT", "#DeFi", "#Stablecoin"),
+519     "oblivion": ("#Oblivion", "#IDE", "#AI"),
+520     "haki": ("#Haki", "#IDE", "#AI"),

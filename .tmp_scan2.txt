@@ -1,0 +1,56 @@
+420 def generic_type_word(msg):
+421     m = re.match(r"\s*([a-z]+)", (msg or "").lower())
+422     return TYPE_WORDS.get(m.group(1) if m else "", "avancées")
+423 
+424 
+425 def format_post_safe(name, pct, status, facts, lang="fr"):
+426     """Draft sûr : garde le max de thèmes qui passent le lint, générique sinon, None si inaffichable."""
+427     en = (lang or "fr").lower() == "en"
+428     clean = dict(facts)
+429     clean["themes"] = [t for t in (facts.get("themes") or [])
+430                        if not lint_post(name, t)]
+431     if clean["themes"]:
+432         normal = format_post(name, pct, status, clean, lang=lang)
+433         if not lint_post(name, normal):
+434             return normal
+435     elif not (facts.get("themes") or []):
+436         normal = format_post(name, pct, status, facts, lang=lang)
+437         if not lint_post(name, normal):
+438             return normal
+439     if not strategy_for(name).get("generic_fallback", True):
+440         return None
+441     tags = tags_for(name)
+442     if en:
+443         metric = "%d commits (30d), %d (7d)" % (facts.get("c30", 0), facts.get("c7", 0))
+444         status_out, ongoing = STATUS_EN.get((status or "").lower(), status), "in progress"
+445     else:
+446         metric = "%d commits 30j, %d à 7j" % (facts.get("c30", 0), facts.get("c7", 0))
+447         status_out, ongoing = status, "en cours"
+448     try:
+449         pct_n = int(pct)
+450     except Exception:
+451         pct_n = 0
+452     ctx = presentation_for(name, (facts.get("project_desc") or ""), lang="en" if en else "fr")
+453     action = generic_type_word(facts.get("msg", ""))
+454     link = project_link(name)
+455     if ctx:
+456         line1 = f"{name} ({ctx}): {action} {ongoing}."
+457     else:
+458         line1 = f"{name}: {action} {ongoing}."
+459     parts = ["%s\n\n%s, %d%% %s." % (line1, metric, pct_n, status_out)]
+460     if link:
+461         parts.append(link)
+462     parts.append(" ".join(tags[:3]))
+463     post = "\n\n".join(parts)
+464     if x_len(post) > 280:
+465         parts = ["%s\n\n%s, %d%% %s." % (line1, metric, pct_n, status_out)]
+466         parts.append(" ".join(tags[:3]))
+467         post = "\n\n".join(parts)
+468     if lint_post(name, post):
+469         return None
+470     return post
+471 
+472 
+473 def format_long(name, pct, status, facts, desc=""):
+474     """Version détaillée façon fiche MARKETING (présentation + travaux + étape + caption).
+475     Jamais d'étape future inventée : SESSION_SUMMARY ou repli honnête. ≤1900 car."""

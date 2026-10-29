@@ -1,0 +1,9 @@
+66 POSTING_STRATEGIES = {
+117 DEFAULT_STRATEGY = {"reveal": ["commits", "tests", "livrables"],
+133     from post_brain import apply_overrides as _apply_overrides
+134     _apply_overrides(POSTING_STRATEGIES)
+206 def looks_french(text):
+403 def strategy_for(name):
+404     return POSTING_STRATEGIES.get((name or "").lower(), DEFAULT_STRATEGY)
+407 def lint_post(name, text):
+735 def tags_for(name):

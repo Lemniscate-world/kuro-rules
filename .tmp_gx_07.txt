@@ -1,0 +1,110 @@
+661         hit = index.get(alias.lower())
+662         if hit is not None and hit.is_dir():
+663             return hit
+664     return None
+665 
+666 
+667 def is_tracked(name, epingle_names):
+668     """True si le nom ou son dossier alias est une ligne Epingle (anti-duplicat R80)."""
+669     low = (name or "").lower()
+670     if low in epingle_names:
+671         return True
+672     for canon, aliases in REPO_ALIASES.items():
+673         if canon.lower() in epingle_names and low in [a.lower() for a in aliases]:
+674             return True
+675     return False
+676 
+677 
+678 def load_projects(epingle_path):
+679     """Parser unique Epingle + supplement Laboratoire. Leve RuntimeError explicite si KO."""
+680     try:
+681         sys.path.insert(0, str(Path(__file__).resolve().parent))
+682         from generate_portfolio import parse_epingle
+683     except Exception as exc:
+684         raise RuntimeError(f"import generate_portfolio.parse_epingle impossible: {exc}")
+685     try:
+686         sections = parse_epingle(Path(epingle_path))
+687     except Exception as exc:
+688         raise RuntimeError(f"parse Epingle impossible ({epingle_path}): {exc}")
+689     projs = []
+690     for s in sections:
+691         name_low = s["name"].lower()
+692         is_external_section = "externes" in name_low or "tiers" in name_low
+693         for p in s["projects"]:
+694             projs.append({"name": p["name"], "pct": p["pct"], "status": p["status"],
+695                           "desc": p["desc"], "external_section": is_external_section,
+696                           "section": s["name"]})
+697     # Supplement : parse_epingle ignore la section ## Laboratoire (Horcruxe Labs,
+698     # russel-agent) — or ce sont des projets OWNED actifs a forte velocite.
+699     # Meme format de ligne, jamais de regex divergente sur les sections λ.
+700     try:
+701         text = Path(epingle_path).read_text(encoding="utf-8")
+702     except Exception:
+703         return projs
+704     known = set(p["name"].lower() for p in projs)
+705     in_labo = False
+706     for line in text.splitlines():
+707         if line.startswith("## "):
+708             in_labo = "laboratoire" in line.lower()
+709             continue
+710         if not in_labo or not line.startswith("| "):
+711             continue
+712         if re.match(r"^\|\s*-+\s*\|", line) or "| ---" in line or "|---" in line:
+713             continue
+714         parts = [p.strip() for p in line.split("|")[1:-1]]
+715         if len(parts) < 3:
+716             continue
+717         name_raw = parts[0].replace("**", "").strip()
+718         if not name_raw or name_raw.startswith("-") or name_raw.lower() in ("projet", "section"):
+719             continue
+720         if name_raw.lower() in known:
+721             continue
+722         pct_raw = parts[1].strip()
+723         status_raw = parts[2].strip()
+724         if "%" not in pct_raw and not pct_raw.isdigit() and status_raw.lower() not in (
+725                 "actif", "validation", "prototypage", "nouveau", "archive", "recherche", "pivot", "outil"):
+726             continue
+727         m_pct = re.search(r"(\d+)", pct_raw)
+728         projs.append({"name": name_raw, "pct": int(m_pct.group(1)) if m_pct else 0,
+729                       "status": status_raw, "desc": parts[3] if len(parts) > 3 else "",
+730                       "external_section": False, "section": "Laboratoire"})
+731         known.add(name_raw.lower())
+732     return projs
+733 
+734 
+735 def tags_for(name):
+736     key = (name or "").lower()
+737     if key in HASHTAGS:
+738         return HASHTAGS[key]
+739     first = (name.split()[0] if name and name.split() else "Kuro")
+740     base = "#" + re.sub(r"[^A-Za-z0-9]", "", first)
+741     return ((base[:30] or "#Kuro"), "#BuildInPublic")
+742 
+743 
+744 def sanitize(text):
+745     """Anti-leak R94 : jamais de chemin secret, cle, token, heuristique proprio."""
+746     t = text or ""
+747     t = re.sub(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*\S+", "[redacted]", t)
+748     t = re.sub(r"[A-Za-z]:\\[^\s]*", "[path]", t)
+749     t = re.sub(r"/home/[^\s]*", "[path]", t)
+750     t = re.sub(r"\s+", " ", t).strip()
+751     return t
+752 
+753 
+754 def _cut_words(text, budget):
+755     """Coupe au mot près (jamais en plein mot), avec … si coupé."""
+756     text = (text or "").strip()
+757     if len(text) <= budget or budget < 8:
+758         return text[:budget] if len(text) > budget else text
+759     cut = text[: budget - 3].rsplit(" ", 1)[0] or text[: budget - 3]
+760     return cut + "..."
+761 
+762 
+763 def flesch_ease(text):
+764     """Lisibilité Flesch 0-100 (R. Flesch 1948), heuristique FR/EN : groupes de
+765     voyelles ≈ syllabes. 60+ = clair, <30 = lourd."""
+766     words = re.findall(r"[A-Za-zÀ-ÿ']+", text or "")
+767     sentences = [s for s in re.split(r"[.!?…]+", text or "") if s.strip()]
+768     if not words or not sentences:
+769         return 0.0
+770     syll = 0

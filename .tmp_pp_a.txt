@@ -1,0 +1,118 @@
+139 
+140 def numbers_and_links(text):
+141     """Tokens factuels inviolables : nombres + URLs (anti-hallucination)."""
+142     import re as _re
+143     nums = set(_re.findall(r"\d+(?:[.,]\d+)?", text or ""))
+144     urls = set(_re.findall(r"https?://\S+", text or ""))
+145     return nums | urls
+146 
+147 
+148 def maybe_rewrite(project, text, themes=(), lang="fr"):
+149     """Rewrite LLM auto si STRICTEMENT meilleur et sûr. Sinon texte d'origine.
+150     Retourne (texte, True/False). Ne leve jamais."""
+151     try:
+152         sys.path.insert(0, str(Path(__file__).resolve().parent))
+153         import gen_x_posts as _gx
+154         import post_brain as _brain
+155         rep = _brain.review_draft(project, text, themes, lang=lang)
+156         new = (rep.get("rewrite") or "").strip()
+157         if not new or rep.get("score_llm") is None:
+158             return text, False
+159         if _gx.x_len(new) > 280 or _gx.lint_post(project, new):
+160             return text, False
+161         det0, _ = _brain.deterministic_score(project, text, themes, lang=lang)
+162         det1, _ = _brain.deterministic_score(project, new, themes, lang=lang)
+163         if det1 < det0:
+164             return text, False
+165         if not numbers_and_links(text) <= numbers_and_links(new):
+166             return text, False  # chiffre ou lien perdu/halluciné
+167         return new, True
+168     except Exception:
+169         return text, False
+170 
+171 
+172 def discord_notify(project, long_path):
+173     """Poste la version longue dans le salon Discord du projet. True si poste."""
+174     try:
+175         sys.path.insert(0, str(Path(__file__).resolve().parent))
+176         import kuro_discord as kd
+177         body = Path(long_path).read_text(encoding="utf-8").strip()
+178         if not body:
+179             return False
+180         url = kd.webhook_for(project, kd.load_channel_map())
+181         if not url:
+182             return False
+183         kd.post_webhook(url, f"Update {project}", body)
+184         return True
+185     except Exception:
+186         return False
+187 
+188 
+189 def decide(projs_selected, state, hub="hub", annex_accounts=(),
+190            min_score=ANNEX_MIN_SCORE, cooldown_h=COOLDOWN_H, today=None):
+191     """Logique pure et testable. Retourne (plan, raisons).
+192     plan = [{"account","project","entry","reason"}]."""
+193     today = today or now_utc().date().isoformat()
+194     plan, raisons = [], []
+195     hub_done_today = sum(1 for e in state.get(hub, [])
+196                          if str(e.get("date", ""))[:10] == today)
+197     picked_hub = None
+198     for r in projs_selected:
+199         name = r["project"]["name"]
+200         slug = name.lower().replace(" ", "-")
+201         h = r["facts"].get("hash", "")
+202         worthy = bool(r["facts"].get("themes"))
+203         # Hub : top eligible non poste avec un vrai sujet, 1/jour
+204         if picked_hub is None and hub_done_today < HUB_MAX_PER_DAY:
+205             if h and h not in posted_hashes(state, hub) and worthy:
+206                 picked_hub = r
+207                 plan.append({"account": hub, "project": name, "entry": r,
+208                              "reason": "top-velocite hub"})
+209             else:
+210                 raisons.append((name, "hub-deja-poste" if h in posted_hashes(state, hub)
+211                                 else "hub-rien-de-publiable"))
+212         # Annexes : compte configure pour ce projet ?
+213         if slug in [a.lower() for a in annex_accounts]:
+214             if r["score"] < min_score:
+215                 raisons.append((name, "annexe-score-%d<%d" % (r["score"], min_score)))
+216                 continue
+217             if not worthy:
+218                 raisons.append((name, "annexe-rien-de-publiable"))
+219                 continue
+220             if h in posted_hashes(state, slug):
+221                 raisons.append((name, "annexe-deja-poste"))
+222                 continue
+223             last = last_post_time(state, slug)
+224             if last is not None and now_utc() - last < timedelta(hours=cooldown_h):
+225                 raisons.append((name, "annexe-cooldown"))
+226                 continue
+227             plan.append({"account": slug, "project": name, "entry": r,
+228                          "reason": "annexe score=%d" % r["score"]})
+229     return plan, raisons
+230 
+231 
+232 def record_post(state, account, project, commit_hash, tweet_id=""):
+233     state.setdefault(account, []).append({
+234         "date": now_utc().isoformat(timespec="seconds"),
+235         "projet": project, "hash": commit_hash, "id": tweet_id})
+236     return state
+237 
+238 
+239 def append_posts_log(account, project, text, tweet_id="", path=POSTS_LOG):
+240     line = "| {} | {} | {} | {:.60} | {} |\n".format(
+241         now_utc().date().isoformat(), account, project,
+242         (text or "").replace("\n", " ").replace("|", "/"), tweet_id)
+243     p = Path(path)
+244     if not p.exists():
+245         p.parent.mkdir(parents=True, exist_ok=True)
+246         p.write_text("| date | compte | projet | texte | id |\n|---|---|---|---|---|\n",
+247                      encoding="utf-8")
+248     with open(p, "a", encoding="utf-8") as fh:
+249         fh.write(line)
+250 
+251 
+252 def main(argv=None):
+253     import argparse
+254     ap = argparse.ArgumentParser(description="Politique full-auto principal vs annexes (R94-v2)")
+255     ap.add_argument("--dry-run", action="store_true")
+256     ap.add_argument("--apply", action="store_true")

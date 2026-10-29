@@ -1,0 +1,60 @@
+101 
+102 sys.path.insert(0, str(Path(__file__).resolve().parent))
+103 from kuro_paths import confine_arg  # noqa: E402
+104 
+105 
+106 def load_overrides(path=None):
+107     try:
+108         data = json.loads(Path(path or OVERRIDES).read_text(encoding="utf-8"))
+109         return data if isinstance(data, dict) else {}
+110     except Exception:
+111         return {}
+112 
+113 
+114 def deterministic_score(project, text, themes=(), lang="fr"):
+115     """Score /100 sans reseau. Retourne (score, issues[])."""
+116     t = text or ""
+117     issues = []
+118     score = 50
+119     n_themes = len([x for x in themes or [] if x])
+120     if n_themes >= 2:
+121         score += 15
+122     elif n_themes == 1:
+123         score += 8
+124     else:
+125         score -= 20
+126         issues.append("aucun theme : micro-commit ou semaine vide")
+127     if (lang or "fr").lower() == "en":
+128         try:
+129             sys.path.insert(0, str(Path(__file__).resolve().parent))
+130             from gen_x_posts import looks_french
+131             if looks_french(t):
+132                 score -= 8
+133                 issues.append("melange FR/EN : themes non traduits")
+134         except Exception:
+135             pass
+136     ln = len(t)
+137     if 120 <= ln <= 260:
+138         score += 10
+139     elif ln < 60:
+140         score -= 10
+141         issues.append("trop court : n'informe pas")
+142     words = re.findall(r"[A-Za-zÀ-ÿ']+", t)
+143     sentences = [s for s in re.split(r"[.!?]+", t) if s.strip()]
+144     if sentences and words:
+145         avg = len(words) / len(sentences)
+146         if avg <= 25:
+147             score += 5
+148         else:
+149             score -= 5
+150             issues.append(f"phrases trop longues ({avg:.0f} mots/phrase)")
+151     if re.search(r"  +", t):
+152         score -= 2
+153         issues.append("espaces doubles")
+154     if re.search(r"[A-Za-z]:\\[^\s]*|/home/[^\s]*", t):
+155         score -= 10
+156         issues.append("chemin local visible")
+157     return max(0, min(100, score)), issues
+158 
+159 
+160 def llm_critique(project, text, lang="fr", ctx=None):

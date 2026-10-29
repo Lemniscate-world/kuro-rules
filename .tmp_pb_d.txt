@@ -1,0 +1,71 @@
+220     det, issues = deterministic_score(project, text, themes)
+221     out = {"date": date.today().isoformat(), "projet": project,
+222            "score_det": det, "issues": issues, "score_llm": None, "rewrite": None}
+223     crit = llm_critique(project, text, lang=lang, ctx=ctx)
+224     if crit:
+225         out["score_llm"] = max(0, min(100, crit["score"]))
+226         out["issues"] = list(dict.fromkeys(issues + crit["issues"]))[:8]
+227         out["rewrite"] = crit["rewrite"]
+228     out["score"] = out["score_llm"] if out["score_llm"] is not None else det
+229     return out
+230 
+231 
+232 def append_history(entry, path=HISTORY):
+233     p = Path(path)
+234     p.parent.mkdir(parents=True, exist_ok=True)
+235     with open(p, "a", encoding="utf-8") as fh:
+236         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+237 
+238 
+239 def apply_overrides(strategies):
+240     """Fusionne config/posting_overrides.json : {Projet: {never_add: [...]}} (additif)."""
+241     for proj, ov in load_overrides().items():
+242         key = (proj or "").lower()
+243         if key in strategies:
+244             extra = [t for t in (ov.get("never_add") or []) if t]
+245             strategies[key]["never"] = sorted(set(strategies[key].get("never", [])) | set(extra))
+246     return strategies
+247 
+248 
+249 def flag_term(project, term, path=None):
+250     """'Museler' un terme : ajoute a never_add (effectif des demain). Retourne True si nouveau."""
+251     p = Path(path or OVERRIDES)
+252     data = load_overrides(p)
+253     key = project
+254     entry = data.get(key, {})
+255     terms = entry.get("never_add", [])
+256     if term in terms:
+257         return False
+258     entry["never_add"] = terms + [term]
+259     data[key] = entry
+260     p.parent.mkdir(parents=True, exist_ok=True)
+261     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+262     return True
+263 
+264 
+265 def ingest_delivery(state_path=None, out_path=None):
+266     """Statut reel de chaque post enregistre : scheduled / sent / gone.
+267     Ecrit outputs/post_delivery.json. Retourne le dict."""
+268     sys.path.insert(0, str(Path(__file__).resolve().parent))
+269     import buffer_post as bp
+270     api_key = os.environ.get("BUFFER_API_KEY", "")
+271     if not api_key:
+272         return {"error": "BUFFER_API_KEY absent"}
+273     try:
+274         import gen_x_posts as gx
+275         state = json.loads(Path(state_path or gx.OUTPUTS / "x_posted.json").read_text(encoding="utf-8"))
+276     except Exception as exc:
+277         return {"error": f"etat illisible: {exc}"}
+278     orgs = bp.list_organizations(api_key)
+279     if not orgs:
+280         return {"error": "aucune organisation"}
+281     scheduled, sent = {}, {}
+282     for org in orgs:
+283         for status_name, filt in (("scheduled", "scheduled"), ("sent", "sent")):
+284             q = ("query Posts {{ posts(input: {{ organizationId: \"{}\", "
+285                  "filter: {{ status: [{}] }} }}) {{ edges {{ node {{ id }} }} }} }}".format(org["id"], status_name))
+286             try:
+287                 data = bp.gql(q, api_key)
+288             except Exception:
+289                 continue
+290             for e in (data.get("posts") or {}).get("edges", []) or []:

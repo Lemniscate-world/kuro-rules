@@ -1,0 +1,28 @@
+551                 print(f"[ERR] draft illisible: {exc}")
+552                 return 2
+553         sys.path.insert(0, str(Path(__file__).resolve().parent))
+554         import gen_x_posts as gx
+555         lint = gx.lint_post(args.project, text)
+556         rep = review_draft(args.project, text)
+557         print("  score: %d/100 (det %d%s)" % (
+558             rep["score"], rep["score_det"],
+559             (", llm %d" % rep["score_llm"]) if rep["score_llm"] is not None else ", llm indisponible"))
+560         for i in rep["issues"] + (["lint: " + ", ".join(lint)] if lint else []):
+561             print(f"  - {i}")
+562         append_history(rep)
+563         if args.rewrite and rep.get("rewrite"):
+564             new = (rep["rewrite"] or "").strip()
+565             if new and len(new) <= 280 and not gx.lint_post(args.project, new):
+566                 det2, _ = deterministic_score(args.project, new)
+567                 if det2 >= rep["score_det"] and draft_path is not None:
+568                     draft_path.write_text(new + "\n", encoding="utf-8")
+569                     print("  [OK] rewrite applique (score %d -> %d)." % (rep["score_det"], det2))
+570                     return 0
+571             print("  [SKIP] rewrite rejete (lint ou score).")
+572         return 0
+573     return 2
+574 
+575 
+576 if __name__ == "__main__":
+577     sys.exit(main())
+578 

@@ -1,0 +1,31 @@
+200 FRENCH_MARKERS = re.compile(
+201     r"[àâäéèêëîïôöùûüç]|"
+202     r"\b(les|des|une|avec|dans|notre|votre|leurs|cette|aux|sont|pas|voici|chez)\b",
+203     re.IGNORECASE)
+204 
+205 
+206 def looks_french(text):
+207     return bool(FRENCH_MARKERS.search(text or ""))
+208 
+209 
+210 def collect_week_subjects(project_path, days=7, limit=30):
+211     """Sujets de commits des N derniers jours (git log, jamais de crash)."""
+212     if not (project_path / ".git").is_dir():
+213         return []
+214     out = run('git log --since="%d days ago" --format="%%s"' % days, cwd=project_path)
+215     return [line.strip() for line in (out or "").splitlines() if line.strip()][:limit]
+216 
+217 
+218 def is_trivia(subject):
+219     return any(re.search(p, subject or "") for p in TRIVIA_PATTERNS)
+220 
+221 
+222 # Liens repo vérifiés vivants via `gh api repos/<org>/<nom>` le 2026-09-21.
+223 # Pas de ligne = pas de lien (jamais de lien mort ou deviné).
+224 # Note coûts : lien = 0,20 $/post en API X directe, 0 $ via Buffer (forfait).
+225 PROJECT_LINKS = {
+226     "neuraldbg": "https://github.com/LambdaSection/NeuralDBG",
+227     "neuraldbg-engine": "https://github.com/LambdaSection/NeuralDBG",
+228     "neural-agent": "https://github.com/LambdaSection/Neural-Agent",
+229     "neuralprune": "https://github.com/LambdaSection/NeuralPrune",
+230     "lifetrack": "https://github.com/Lemniscate-world/LifeTrack",

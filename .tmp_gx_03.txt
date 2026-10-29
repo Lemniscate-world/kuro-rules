@@ -1,0 +1,110 @@
+221 
+222 # Liens repo vérifiés vivants via `gh api repos/<org>/<nom>` le 2026-09-21.
+223 # Pas de ligne = pas de lien (jamais de lien mort ou deviné).
+224 # Note coûts : lien = 0,20 $/post en API X directe, 0 $ via Buffer (forfait).
+225 PROJECT_LINKS = {
+226     "neuraldbg": "https://github.com/LambdaSection/NeuralDBG",
+227     "neuraldbg-engine": "https://github.com/LambdaSection/NeuralDBG",
+228     "neural-agent": "https://github.com/LambdaSection/Neural-Agent",
+229     "neuralprune": "https://github.com/LambdaSection/NeuralPrune",
+230     "lifetrack": "https://github.com/Lemniscate-world/LifeTrack",
+231     "openquant": "https://github.com/Quant-Search/OpenQuant",
+232     "helium": "https://github.com/HeliumXChain/Helium",
+233     "horcruxe labs": "https://github.com/Lemniscate-world/Horcruxe-Labs",
+234     "forma": "https://github.com/Lemniscate-world/forma",
+235     "epure": "https://github.com/EpureCAD/Epure-Architectural",
+236     "metatron-clean": "https://github.com/LambdaSection/Metatron",
+237     "solaris": "https://github.com/Lemniscate-world/SOLARIS",
+238     "dissect": "https://github.com/AI8-Algorithm-Intelligence-Section-8/Dissect",
+239     "neurodose": "https://github.com/LambdaSection/NeuroDose",
+240     "aquarium": "https://github.com/LambdaSection/Aquarium",
+241     "astral": "https://github.com/LambdaSection/Astral",
+242     "tokenwise": "https://github.com/LambdaSection/TokenWise",
+243     "echox": "https://github.com/AI8-Algorithm-Intelligence-Section-8/EchoX",
+244 }
+245 
+246 URL_RE = re.compile(r"https?://\S+")
+247 
+248 
+249 def project_link(name):
+250     url = PROJECT_LINKS.get((name or "").lower(), "")
+251     if url.startswith("https://github.com/"):
+252         return url
+253     return ""
+254 
+255 
+256 def x_len(text):
+257     """Longueur façon X : chaque URL compte 23 car (t.co)."""
+258     return len(URL_RE.sub("X" * 23, text or ""))
+259 
+260 
+261 # Présentations une-ligne (français formel, accessible non-expert).
+262 # Source : MARKETING_MEMORY/helium-post-format-formel.md + Epingle.
+263 # Repli : première phrase de la description Epingle.
+264 PRESENTATIONS = {
+265     "helium": "réseau privé de partage de ressources de calcul (GPU/RAM) pour l'IA",
+266     "openquant": "recherche quantitative : des systèmes de trading validés statistiquement",
+267     "lifetrack": "suivi d'habitudes sur desktop, 100 % local et privé",
+268     "neuraldbg": "débogueur qui explique les échecs d'entraînement PyTorch",
+269     "neuraldbg-engine": "moteur d'analyse causale pour l'entraînement",
+270     "forma": "traitement automatisé des dossiers sinistres pour l'assurance",
+271     "horcruxe labs": "laboratoire de recherche personnelle",
+272     "oblivion": "environnement de développement sobre en ressources",
+273     "epure": "ingénierie assistée par IA",
+274     "neural-agent": "agent qui corrige les entraînements tout seul",
+275     "metatron-clean": "débogueur qui explique les erreurs en langage clair",
+276 }
+277 
+278 # Présentations anglaises (compte hub LambdaSection : audience tech anglophone).
+279 PRESENTATIONS_EN = {
+280     "helium": "private GPU/RAM sharing network for AI",
+281     "openquant": "statistically validated quant trading research",
+282     "lifetrack": "private, local-first habit tracker",
+283     "neuraldbg": "causal debugger for PyTorch training",
+284     "neuraldbg-engine": "causal analysis engine for training",
+285     "forma": "AI-powered insurance claims processing",
+286     "horcruxe labs": "personal research lab",
+287     "oblivion": "resource-light dev environment",
+288     "epure": "AI-augmented engineering",
+289     "neural-agent": "self-correcting training agent",
+290     "metatron-clean": "debugger that explains errors in plain English",
+291 }
+292 
+293 STATUS_EN = {"actif": "Active", "en pause": "Paused", "prototypage": "Prototyping",
+294              "validation": "Validating", "recherche": "Researching", "archive": "Archived",
+295              "nouveau": "New", "pivot": "Pivoted", "outil": "Tooling", "externe": "External"}
+296 
+297 TYPE_VERBS_EN = {"feat": "New", "fix": "Fixed", "test": "Tests", "docs": "Docs",
+298                  "ci": "CI", "build": "Build", "chore": "Maintenance",
+299                  "refactor": "Refactor", "perf": "Perf"}
+300 
+301 
+302 def presentation_for(name, desc="", lang="fr"):
+303     if lang == "en":
+304         hit = PRESENTATIONS_EN.get((name or "").lower(), "")
+305         if hit:
+306             return hit
+307         d = (desc or "").strip()
+308         if d:
+309             first = re.split(r"[.!?…]\s", d, maxsplit=1)[0][:90]
+310             return first[0].lower() + first[1:] if first else ""
+311         return "studio project"
+312     hit = PRESENTATIONS.get((name or "").lower(), "")
+313     if hit:
+314         return hit
+315     d = (desc or "").strip()
+316     if d:
+317         first = re.split(r"[.!?…]\s", d, maxsplit=1)[0][:90]
+318         return first[0].lower() + first[1:] if first else ""
+319     return "projet du studio"
+320 
+321 
+322 def next_step(repo_path):
+323     """Prochaine étape depuis SESSION_SUMMARY (1re puce trouvée), sinon repli honnête."""
+324     try:
+325         if not repo_path:
+326             return "Poursuite des travaux en cours."
+327         text = (Path(repo_path) / "SESSION_SUMMARY.md").read_text(encoding="utf-8", errors="ignore")
+328     except Exception:
+329         return "Poursuite des travaux en cours."
+330     in_next = False

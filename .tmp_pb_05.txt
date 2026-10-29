@@ -1,0 +1,110 @@
+441         proj = draft.stem.replace("x_post_", "", 1)
+442         proj = re.sub(r"^20\d{2}-\d{2}-\d{2}-?", "", proj).strip("-_")
+443         proj = proj or "hub"
+444         if project_filter and proj.lower() != project_filter.lower():
+445             continue
+446         lang = "en" if proj.lower() in ("hub", "") else "fr"
+447         rep = review_draft(proj, text, lang=lang, ctx=ctx)
+448         lint = gx.lint_post(proj, text)
+449         if lint:
+450             rep["issues"] = list(dict.fromkeys(
+451                 rep["issues"] + ["lint: " + ", ".join(lint)]))[:8]
+452         rep["draft"] = draft.name
+453         append_history(rep, path=HISTORY)
+454         notes.append(rep)
+455         if rep["score"] < 55 or lint:
+456             pires.append(rep)
+457         if rewrite and rep.get("rewrite"):
+458             new = (rep["rewrite"] or "").strip()
+459             if new and len(new) <= 280 and not gx.lint_post(proj, new):
+460                 det2, _ = deterministic_score(proj, new)
+461                 if det2 >= rep["score_det"]:
+462                     try:
+463                         draft.write_text(new + "\n", encoding="utf-8")
+464                         rep["rewritten"] = True
+465                     except Exception:
+466                         pass
+467     return notes, pires
+468 
+469 
+470 def main(argv=None):
+471     import argparse
+472     ap = argparse.ArgumentParser(description="Moteur posts : review/learn/ingest/flag")
+473     sub = ap.add_subparsers(dest="cmd", required=True)
+474     p_rev = sub.add_parser("review")
+475     p_rev.add_argument("--project", required=True)
+476     p_rev.add_argument("--from-file", default="")
+477     p_rev.add_argument("--text", default="")
+478     p_rev.add_argument("--rewrite", action="store_true",
+479                        help="Ecrit la version LLM si meilleure ET lint OK.")
+480     p_all = sub.add_parser("review-all",
+481                            help="Revue globale : tous les drafts du jour, contexte partage.")
+482     p_all.add_argument("--pattern", default="x_post_*.md")
+483     p_all.add_argument("--project", default="",
+484                        help="Restreindre a un projet (defaut : tous).")
+485     p_all.add_argument("--rewrite", action="store_true",
+486                        help="Applique les rewrites LLM valides (lint + score).")
+487     p_fl = sub.add_parser("flag")
+488     p_fl.add_argument("--project", required=True)
+489     p_fl.add_argument("--term", required=True)
+490     sub.add_parser("ingest")
+491     sub.add_parser("ingest-metrics",
+492                    help="Engagement reel (Buffer metrics) -> post_metrics.json.")
+493     sub.add_parser("learn")
+494     args = ap.parse_args(argv)
+495 
+496     if args.cmd == "flag":
+497         if flag_term(args.project, args.term):
+498             print(f"  [OK] '{args.term}' musele pour {args.project} (effectif des demain).")
+499         else:
+500             print("  [SKIP] deja musele.")
+501         return 0
+502 
+503     if args.cmd == "ingest":
+504         out = ingest_delivery()
+505         if "error" in out:
+506             print("[ERR] {}".format(out["error"]))
+507             return 1
+508         counts = {}
+509         for v in out.values():
+510             counts[v["statut"]] = counts.get(v["statut"], 0) + 1
+511         print(f"  diffusion: {counts}")
+512         return 0
+513 
+514     if args.cmd == "ingest-metrics":
+515         out = ingest_metrics()
+516         n_m = sum(len(v.get("metrics", {})) for v in out.values())
+517         print(f"  metrics: {len(out)} posts sent avec stats, {n_m} points de mesure.")
+518         return 0
+519 
+520     if args.cmd == "learn":
+521         for line in learn():
+522             print(f"  - {line}")
+523         return 0
+524 
+525     if args.cmd == "review-all":
+526         notes, pires = batch_review(pattern=args.pattern, rewrite=args.rewrite,
+527                                     project_filter=args.project)
+528         if not notes:
+529             print("  [SKIP] aucun draft a revoir.")
+530             return 0
+531         avg = sum(r["score"] for r in notes) / len(notes)
+532         print(f"  revue globale : {len(notes)} drafts, score moyen {avg:.0f}/100")
+533         for r in sorted(notes, key=lambda x: x["score"])[:5]:
+534             print(f"  - {r['draft']} : {r['score']}/100"
+535                   + (" [REWRITE]" if r.get("rewritten") else ""))
+536         if pires:
+537             print(f"  !! {len(pires)} draft(s) faible(s) (< 55 ou lint) : "
+538                   + ", ".join(r["draft"] for r in pires))
+539         return 0
+540 
+541     if args.cmd == "review":
+542         text = args.text
+543         draft_path = None
+544         if args.from_file:
+545             try:
+546                 draft_path = confine_arg(args.from_file, KURORULES)
+547                 text = draft_path.read_text(encoding="utf-8")
+548             except SystemExit:
+549                 raise
+550             except Exception as exc:

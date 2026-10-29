@@ -1,0 +1,27 @@
+49 def account_lang(account):
+53 def x_posting_enabled():
+59 def now_utc():
+63 def load_state(path=STATE_FILE):
+71 def save_state(state, path=STATE_FILE):
+77 def posted_hashes(state, account):
+81 def last_post_time(state, account):
+95 def creds_prefix(account):
+99 def has_creds(account):
+105 def buffer_channel_for(account):
+111 def publish_via_buffer(text, account, lang="fr"):
+140 def numbers_and_links(text):
+148 def maybe_rewrite(project, text, themes=(), lang="fr"):
+154         import post_brain as _brain
+155         rep = _brain.review_draft(project, text, themes, lang=lang)
+161         det0, _ = _brain.deterministic_score(project, text, themes, lang=lang)
+162         det1, _ = _brain.deterministic_score(project, new, themes, lang=lang)
+172 def discord_notify(project, long_path):
+189 def decide(projs_selected, state, hub="hub", annex_accounts=(),
+232 def record_post(state, account, project, commit_hash, tweet_id=""):
+239 def append_posts_log(account, project, text, tweet_id="", path=POSTS_LOG):
+252 def main(argv=None):
+399                 print(gx.ascii_log(f"  [BRAIN-REWRITE] @{slug} version LLM garde-fous OK"))
+402             from post_brain import append_history as _hist
+403             from post_brain import deterministic_score as _score
+406             print("  [BRAIN] @%s score %d/100%s" % (
+412             print(f"  [WARN] brain indisponible: {str(exc)[:100]}")

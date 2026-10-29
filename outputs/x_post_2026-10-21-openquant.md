@@ -1,0 +1,1 @@
+OpenQuant : 38 commits en 30 jours, activité 1-7 jours, engagement à 74%. Nouveautés : outils de découverte améliorés, suivi en temps réel. https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading

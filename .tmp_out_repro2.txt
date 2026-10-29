@@ -1,0 +1,7 @@
+﻿deterministic_score(lang=en) : 62 ['melange FR/EN : themes non traduits']
+review_draft(lang=en)        : 70 []
+MISMATCH (bug) : True | expected equal: False
+
+--- review_draft lang='fr' (base FR) ---
+det fr: 70 | review_draft fr: 70 | equal: True
+EXIT=0

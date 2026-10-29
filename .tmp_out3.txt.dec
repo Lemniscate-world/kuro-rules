@@ -1,0 +1,5 @@
+DEFAULT_STRATEGY: {'reveal': ['commits', 'tests', 'livrables'], 'never': [], 'generic_fallback': True}
+hub in strategies: False
+openquant never_add applied: True
+after reload, openquant never has backtest_lit: True
+lint catches: ['backtest', 'backtest_lit']

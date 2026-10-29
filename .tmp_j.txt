@@ -1,0 +1,63 @@
+66 POSTING_STRATEGIES = {
+134     _apply_overrides(POSTING_STRATEGIES)
+206 def looks_french(text):
+210 def collect_week_subjects(project_path, days=7, limit=30):
+218 def is_trivia(subject):
+249 def project_link(name):
+256 def x_len(text):
+275     "metatron-clean": "débogueur qui explique les erreurs en langage clair",
+302 def presentation_for(name, desc="", lang="fr"):
+303     if lang == "en":
+322 def next_step(repo_path):
+345 def tagline_for(name):
+349 def _iter_themes(project_path, days=7, limit=3):
+377 def week_themes(project_path, days=7, limit=3):
+382 def theme_verbs(project_path, days=7, limit=3):
+387 def split_conventional(msg, lang="fr"):
+392     verbs = TYPE_VERBS_EN if (lang or "fr").lower() == "en" else TYPE_VERBS
+396 def _capitalize(subject):
+403 def strategy_for(name):
+404     return POSTING_STRATEGIES.get((name or "").lower(), DEFAULT_STRATEGY)
+407 def lint_post(name, text):
+420 def generic_type_word(msg):
+425 def format_post_safe(name, pct, status, facts, lang="fr"):
+427     en = (lang or "fr").lower() == "en"
+432         normal = format_post(name, pct, status, clean, lang=lang)
+436         normal = format_post(name, pct, status, facts, lang=lang)
+452     ctx = presentation_for(name, (facts.get("project_desc") or ""), lang="en" if en else "fr")
+473 def format_long(name, pct, status, facts, desc=""):
+530 def run(cmd, cwd=None, timeout=GIT_TIMEOUT):
+544 def ascii_log(text):
+557 def classify_ownership(remote_text):
+569 def get_ownership(project_path):
+578 def _to_int(value):
+586 def collect_velocity(project_path):
+603 def days_since(date_str):
+612 def velocity_score(facts):
+631 def is_eligible(status, ownership):
+638 def build_repo_index(docs_dir):
+653 def find_repo(name, index):
+667 def is_tracked(name, epingle_names):
+678 def load_projects(epingle_path):
+735 def tags_for(name):
+744 def sanitize(text):
+754 def _cut_words(text, budget):
+763 def flesch_ease(text):
+783 def voice_for(name, today=None):
+789 def voice_line1(name, presentation, themes, metric_short, voice, lang="fr"):
+790     t1 = themes[0] if themes else ("Progress" if lang == "en" else "Avancées")
+792     if lang == "en":
+831 def format_post(name, pct, status, facts, lang="fr"):
+833     lang fr (défaut, annexes) ou en (hub LambdaSection). Raconte la SEMAINE,
+835     en = (lang or "fr").lower() == "en"
+836     ctx = presentation_for(name, (facts.get("project_desc") or ""), lang="en" if en else "fr")
+850         verb, subject = split_conventional(raw, lang="en" if en else "fr")
+874                          lang="en" if en else "fr")
+898 def resolve_one(p, index):
+928 def select_top(projs, top_n, docs_dir=None):
+946 def select_only(projs, names, docs_dir=None):
+969 def write_drafts(selected, outputs_dir, today=None, lang="fr", write_hub=True):
+971     lang fr (annexes) ou en (hub). Longues toujours en FR (serveur francophone).
+989         post = format_post_safe(p["name"], p["pct"], p["status"], f, lang=lang)
+1016                                         top["project"]["status"], top["facts"], lang=lang) or ""
+1033 def main(argv=None):

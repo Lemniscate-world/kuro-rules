@@ -1,0 +1,110 @@
+881     cur_flow, cur_ctx, cur_link = list(flow), ctx, link
+882     post = _render(cur_flow, cur_ctx, cur_link)
+883     # Ordre de sacrifice : thèmes surnuméraires, coupe au mot, présentation, lien.
+884     while len(cur_flow) > 1 and x_len(_render(cur_flow, cur_ctx, cur_link)) > 280:
+885         cur_flow = cur_flow[:-1]
+886     post = _render(cur_flow, cur_ctx, cur_link)
+887     if x_len(post) > 280:
+888         overflow = x_len(post) - 280
+889         cut = _cut_words(" ; ".join(cur_flow), max(20, len(" ; ".join(cur_flow)) - overflow))
+890         post = _render([cut], cur_ctx, cur_link)
+891         if x_len(post) > 280 and cur_ctx:
+892             post = _render([cut], "", cur_link)
+893         if x_len(post) > 280 and cur_link:
+894             post = _render([cut], "", "")
+895     return post
+896 
+897 
+898 def resolve_one(p, index):
+899     """Pipeline complete pour UN projet Epingle. Retourne (entry, None) si
+900     eligible ou (None, (nom, raison)) sinon. Ne leve jamais."""
+901     name = p.get("name", "?")
+902     try:
+903         if p.get("external_section"):
+904             return None, (name, "section-externe")
+905         repo = find_repo(name, index)
+906         if repo is None:
+907             return None, (name, "no-local-repo")
+908         ownership = get_ownership(repo)
+909         if ownership != "OWNED":
+910             return None, (name, f"ownership-{ownership}")
+911         if not is_eligible(p.get("status"), ownership):
+912             return None, (name, "statut-{}".format(p.get("status")))
+913         facts = collect_velocity(repo)
+914         if facts is None:
+915             return None, (name, "no-git-facts")
+916         if days_since(facts.get("date", "")) > FRESH_DAYS:
+917             return None, (name, "stale")
+918         facts["themes"] = week_themes(repo)
+919         facts["theme_verbs"] = theme_verbs(repo)
+920         facts["project_desc"] = p.get("desc", "")
+921         facts["next"] = next_step(repo)
+922         return ({"project": p, "facts": facts, "ownership": ownership,
+923                  "score": velocity_score(facts)}, None)
+924     except Exception as exc:
+925         return None, (name, f"erreur-{exc}")
+926 
+927 
+928 def select_top(projs, top_n, docs_dir=None):
+929     """Selection top-velocite OWNED-only. Filtres cheap d'abord (section, repo,
+930     ownership, statut) puis git lourd uniquement pour les candidats. Retourne
+931     (selected, skipped). Ne leve jamais (CI-safe)."""
+932     top_n = max(1, top_n or 3)
+933     index = build_repo_index(docs_dir if docs_dir is not None else DOCS)
+934     ranked = []
+935     skipped = []
+936     for p in projs or []:
+937         entry, skip = resolve_one(p, index)
+938         if entry is not None:
+939             ranked.append(entry)
+940         elif skip is not None:
+941             skipped.append(skip)
+942     ranked.sort(key=lambda r: (r["score"], r["facts"]["c7"]), reverse=True)
+943     return ranked[:top_n], skipped
+944 
+945 
+946 def select_only(projs, names, docs_dir=None):
+947     """Drafts forces pour projets nommes (ex: --only Helium). Memes gates
+948     (ownership, statut, fraicheur), sans cutoff top-N. Retourne (selected, skipped)."""
+949     index = build_repo_index(docs_dir if docs_dir is not None else DOCS)
+950     wanted = [(n or "").lower() for n in names or []]
+951     by_name = {}
+952     for p in projs or []:
+953         by_name.setdefault((p.get("name") or "").lower(), p)
+954     selected, skipped = [], []
+955     for w, raw in zip(wanted, names or []):
+956         p = by_name.get(w)
+957         if p is None:
+958             skipped.append((raw, "inconnu-epingle"))
+959             continue
+960         entry, skip = resolve_one(p, index)
+961         if entry is not None:
+962             selected.append(entry)
+963         elif skip is not None:
+964             skipped.append(skip)
+965     selected.sort(key=lambda r: (r["score"], r["facts"]["c7"]), reverse=True)
+966     return selected, skipped
+967 
+968 
+969 def write_drafts(selected, outputs_dir, today=None, lang="fr", write_hub=True):
+970     """Ecrit drafts X (sûrs, lintés) + versions longues Discord + hub (optionnel).
+971     lang fr (annexes) ou en (hub). Longues toujours en FR (serveur francophone).
+972     Slugs dedupliques. Lint bloquant -> pas de fichier (raison console).
+973     Selection vide -> []."""
+974     if not selected:
+975         return []
+976     today = today or date.today().isoformat()
+977     out = Path(outputs_dir)
+978     out.mkdir(parents=True, exist_ok=True)
+979     (out / "assets").mkdir(parents=True, exist_ok=True)
+980     written = []
+981     used_slugs = set()
+982     for r in selected:
+983         p, f = r["project"], r["facts"]
+984         if "themes" in f and not f["themes"]:
+985             # Pipeline réelle : rien de publiable cette semaine -> pas de draft du tout.
+986             # (Appels legacy sans clé "themes" gardent le repli dernier-commit.)
+987             print("  [SKIP] {} : rien de publiable (que du trivia 7j).".format(p["name"]))
+988             continue
+989         post = format_post_safe(p["name"], p["pct"], p["status"], f, lang=lang)
+990         if post is None:

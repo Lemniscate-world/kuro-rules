@@ -1,0 +1,14 @@
+﻿[evals] OK   bon-post-helium                  score= 80
+[evals] OK   openquant-edge-musel             score= 80
+[evals] OK   openquant-backtest-musel         score= 73
+[evals] OK   lifetrack-medoc-musel            score= 73
+[evals] OK   forma-assure-musel               score= 80
+[evals] OK   fuite-email                      score= 73
+[evals] OK   fuite-secret                     score= 73
+[evals] OK   fuite-ip-privee                  score= 63
+[evals] OK   fuite-chemin-local               score= 63
+[evals] OK   fuite-montant                    score= 63
+[evals] OK   trop-court                       score= 53
+[evals] OK   aucun-theme                      score= 35
+[evals] 12/12 cas OK (pass_rate=100%)
+EXIT=0

@@ -1,0 +1,106 @@
+110     # Recherche non publiée : jamais de piste de publication.
+111     "horcruxe labs": {
+112         "reveal": ["commits", "tests", "progrès"],
+113         "never": ["soumission", "manuscrit", "relecteur", "confidentiel"],
+114         "generic_fallback": True,
+115     },
+116 }
+117 DEFAULT_STRATEGY = {"reveal": ["commits", "tests", "livrables"],
+118                     "never": [], "generic_fallback": True}
+119 
+120 # Couche universelle : motifs techniques interdits dans TOUT post, tout projet.
+121 UNIVERSAL_PATTERNS = [
+122     ("email", r"[\w.+-]+@[\w-]+\.[\w.]+"),
+123     ("secret", r"(?i)(api[_-]?key|token|secret|password|passwd|pwd)\s*[:=]\s*\S+"),
+124     ("chemin-local", r"(?:[A-Za-z]:\\|/home/|/Users/)[^\s]*"),
+125     ("blob-secret", r"\b[a-f0-9]{32,}\b"),
+126     ("telephone", r"\+\d{2,3}(?:[\s.\-]?\d){6,}"),
+127     ("montant", r"(?:[$€]\s?\d[\d\s.,]*\d|\d[\d\s.,]*\s?[$€])"),
+128     ("ip-privee", r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b"),
+129 ]
+130 
+131 # Termes muselés à chaud via `post_brain.py flag` (additif, jamais destructif).
+132 try:
+133     from post_brain import apply_overrides as _apply_overrides
+134     _apply_overrides(POSTING_STRATEGIES)
+135 except Exception:
+136     pass
+137 
+138 TYPE_WORDS = {"feat": "fonctionnalités", "fix": "correctifs", "test": "tests",
+139               "docs": "documentation", "ci": "CI", "build": "build",
+140               "chore": "maintenance", "refactor": "refactorisation",
+141               "perf": "optimisations"}
+142 
+143 # Verbes d'annonce : un post explique, il ne recopie pas un commit.
+144 TYPE_VERBS = {"feat": "Nouveau", "fix": "Correctif", "test": "Tests",
+145               "docs": "Docs", "ci": "CI", "build": "Build",
+146               "chore": "Maintenance", "refactor": "Refonte", "perf": "Perf"}
+147 
+148 # Contexte une-ligne par projet (ce que le lecteur doit comprendre d'emblée).
+149 TAGLINES = {
+150     "neuraldbg": "debug causal PyTorch",
+151     "neuraldbg-engine": "moteur causal",
+152     "neural-agent": "agent auto-correcteur",
+153     "neuralprune": "diagnostic de pruning",
+154     "aladin": "recherche LLM",
+155     "prompt2model": "génération de modèles",
+156     "metatron-clean": "debugger IA",
+157     "oblivion": "IDE à 0 FCFA",
+158     "openquant": "trading quantitatif",
+159     "flow-regulator": "productivité",
+160     "lifetrack": "tracker d'habitudes",
+161     "hermes": "livraisons à Lomé",
+162     "g&s solutions": "fintech",
+163     "epure": "ingénierie augmentée IA",
+164     "forma": "assurance sinistres",
+165     "helium": "blockchain Rust",
+166     "sagittarius": "MLOps",
+167     "kuroguardian": "surveillance Kuro",
+168     "openmind": "journaling IA",
+169     "horcruxe labs": "labo de recherche",
+170     "russel-agent": "agent à mémoire",
+171     "solaris": "critique physique",
+172     "galt-flatcoin-concept": "flatcoin DeFi",
+173     "neurodose": "santé cognitive",
+174     "saasx": "SaaS",
+175     "opencmo": "marketing IA",
+176     "devipro": "devis artisans",
+177     "bodydouble": "focus à deux",
+178     "driftscape": "soundscape adaptatif",
+179     "dissect": "audit d'agents IA",
+180 }
+181 
+182 
+183 # Commits sans valeur publique : jamais la base d'un post (ni X ni Discord).
+184 TRIVIA_PATTERNS = [
+185     r"(?i)^chore(\(pre-commit\)|: fix pre-commit)",
+186     r"(?i)^merge\b",
+187     r"(?i)\bbump\b",
+188     r"(?i)^v?\d+\.\d+(\.\d+)?\s*:?\s*$",
+189     r"(?i)^(fix|docs|style)(\([^)]*\))?:\s*(typo|orthographe|faute)",
+190     r"(?i)(au lieu de|instead of)",
+191 ]
+192 # Types porteurs de sens public. fix/docs/test seuls = cas par cas via trivia.
+193 MEANINGFUL_TYPES = ("feat", "perf", "refactor", "release")
+194 
+195 # Verbes d'action anglais : un post EN raconte avec des verbes forts.
+196 EN_ACTION_VERBS = {"feat": "Shipped", "fix": "Fixed", "perf": "Sped up",
+197                    "refactor": "Reworked", "release": "Released"}
+198 
+199 # Marqueurs de français (anti-franglais dans les posts EN).
+200 FRENCH_MARKERS = re.compile(
+201     r"[àâäéèêëîïôöùûüç]|"
+202     r"\b(les|des|une|avec|dans|notre|votre|leurs|cette|aux|sont|pas|voici|chez)\b",
+203     re.IGNORECASE)
+204 
+205 
+206 def looks_french(text):
+207     return bool(FRENCH_MARKERS.search(text or ""))
+208 
+209 
+210 def collect_week_subjects(project_path, days=7, limit=30):
+211     """Sujets de commits des N derniers jours (git log, jamais de crash)."""
+212     if not (project_path / ".git").is_dir():
+213         return []
+214     out = run('git log --since="%d days ago" --format="%%s"' % days, cwd=project_path)
+215     return [line.strip() for line in (out or "").splitlines() if line.strip()][:limit]
