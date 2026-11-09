@@ -1,5 +1,1 @@
-Ce qu'on a appris sur KuroGuardian : Session cost tracking (#30 WS1) + sync targets + WIP launchers.
-
-2 commits 30j, 1 à 7j, 8% Actif.
-
-#KuroGuardian #BuildInPublic
+KuroGuardian: Suivi des coûts de session, sync cibles/launchers. 2 commits en 30 jours, activité récente (1-7 jours), 8% engagement. #KuroGuardian #BuildInPublic

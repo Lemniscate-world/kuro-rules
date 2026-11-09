@@ -1,8 +1,53 @@
 {
-  "generated_at": "2026-11-01T09:00:03.092260+00:00",
+  "generated_at": "2026-11-09T09:10:50.785220+00:00",
   "horizon_hours": 24,
   "late": [],
-  "due": [],
+  "due": [
+    {
+      "source": "github",
+      "repo": "lyogavin/airllm",
+      "number": "398",
+      "title": "Unofficial macOS app for AirLLM: OK to use the logo as its icon?",
+      "url": "https://github.com/lyogavin/airllm/issues/398",
+      "reason": "subscribed",
+      "priority": "normale",
+      "updated_at": "2026-11-09T04:29:11Z",
+      "age_hours": 4.7
+    },
+    {
+      "source": "github",
+      "repo": "lyogavin/airllm",
+      "number": "397",
+      "title": "Multi device loading",
+      "url": "https://github.com/lyogavin/airllm/issues/397",
+      "reason": "subscribed",
+      "priority": "normale",
+      "updated_at": "2026-11-09T01:33:06Z",
+      "age_hours": 7.6
+    },
+    {
+      "source": "github",
+      "repo": "LambdaSection/NeuralDBG",
+      "number": "692",
+      "title": "chore(main): release 1.6.0",
+      "url": "https://github.com/LambdaSection/NeuralDBG/pull/692",
+      "reason": "review_requested",
+      "priority": "haute",
+      "updated_at": "2026-11-08T16:26:36Z",
+      "age_hours": 16.7
+    },
+    {
+      "source": "github",
+      "repo": "LambdaSection/NeuralDBG",
+      "number": "695",
+      "title": "feat(integrations): add AirLLM observer for layer-streamed inference (#81)",
+      "url": "https://github.com/LambdaSection/NeuralDBG/pull/695",
+      "reason": "author",
+      "priority": "haute",
+      "updated_at": "2026-11-08T16:22:20Z",
+      "age_hours": 16.8
+    }
+  ],
   "unverified": [],
   "followups": [],
   "collabs": []

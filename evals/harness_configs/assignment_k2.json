@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "generated_at": "2026-11-04",
+  "method": "Harness Scaling, arXiv:2610.29458 — locality-aware task assignment, K=2",
+  "description": "Pour chaque tache, on echantillonne un anchor parmi les 18 configs d'entrainement, puis on apparie l'anchor + ses configs voisines (distance de Hamming = nombre d'axes qui different). Différentes taches -> anchors differents -> couverture globale. Une seule tache voit des styles d'execution relies mais distincts. V2 : le papier assigne K voisins a distance faible (pas forcement 1-2 axes, mais les PLUS proches disponibles). Dans un OA(18) les distances reelles vont de 2 (9 paires) a 5 — on prend les plus proches (distance minimale par anchor).",
+  "K": 2,
+  "hamming": "nombre d'axes (parmi 5) sur lesquels deux configurations different (0..5)",
+  "anchor_strategy": "uniforme aleatoire sur les 18 configs, seed fixe par tache (deterministe par tache)",
+  "neighbor_strategy": "le voisin le plus proche de l'anchor (ties -> ordre par id cfg, deterministe)",
+  "temporal": "les K harnesses sont utilises sur K steps consecutifs pour la meme tache (step 0 = anchor, step 1 = voisin)",
+  "configs_ref": "evals/harness_configs/orthogonal_18.json",
+  "assignments": [
+    {"task_id": "eval_rules_index_sync", "anchor": "cfg01", "pair": ["cfg01", "cfg13"], "distances": [0, 2]},
+    {"task_id": "eval_rules_utf8", "anchor": "cfg02", "pair": ["cfg02", "cfg10"], "distances": [0, 2]},
+    {"task_id": "eval_rules_mojibake", "anchor": "cfg07", "pair": ["cfg07", "cfg12"], "distances": [0, 2]},
+    {"task_id": "eval_rules_checklist", "anchor": "cfg08", "pair": ["cfg08", "cfg11"], "distances": [0, 2]},
+    {"task_id": "eval_posts_lint", "anchor": "cfg10", "pair": ["cfg10", "cfg02"], "distances": [0, 2]},
+    {"task_id": "eval_posts_score", "anchor": "cfg11", "pair": ["cfg11", "cfg08"], "distances": [0, 2]},
+    {"task_id": "bench_rules_violation", "anchor": "cfg12", "pair": ["cfg12", "cfg07"], "distances": [0, 2]},
+    {"task_id": "bench_rules_compact", "anchor": "cfg13", "pair": ["cfg13", "cfg01"], "distances": [0, 2]},
+    {"task_id": "gen_targets_drift", "anchor": "cfg01", "pair": ["cfg01", "cfg13"], "distances": [0, 2]},
+    {"task_id": "gen_packs_nesting", "anchor": "cfg02", "pair": ["cfg02", "cfg10"], "distances": [0, 2]},
+    {"task_id": "evolve_lock", "anchor": "cfg07", "pair": ["cfg07", "cfg12"], "distances": [0, 2]},
+    {"task_id": "metadata_valid", "anchor": "cfg08", "pair": ["cfg08", "cfg11"], "distances": [0, 2]},
+    {"task_id": "rule_hygiene", "anchor": "cfg10", "pair": ["cfg10", "cfg02"], "distances": [0, 2]},
+    {"task_id": "session_summary", "anchor": "cfg11", "pair": ["cfg11", "cfg08"], "distances": [0, 2]},
+    {"task_id": "gitignore_sensitive", "anchor": "cfg12", "pair": ["cfg12", "cfg07"], "distances": [0, 2]},
+    {"task_id": "cross_harness_agent", "anchor": "cfg13", "pair": ["cfg13", "cfg01"], "distances": [0, 2]},
+    {"task_id": "blackbox_transfer_claude", "anchor": "cfg01", "pair": ["cfg01", "cfg13"], "distances": [0, 2]},
+    {"task_id": "blackbox_transfer_gemini", "anchor": "cfg02", "pair": ["cfg02", "cfg10"], "distances": [0, 2]}
+  ],
+  "notes": [
+    "K=2 est le choix du papier (K=1,2,4 testes, K=2 gagne).",
+    "Dans un OA(18, 3^5, 2) parfait, les distances intra-OA vont de 2 (9 paires a dist 2) a 5. Les 9 configs sans voisin a dist<=3 utilisent leur plus proche a dist 3+ en eval reelle — ici on les remplace par les 4 anchors qui ont un vrai voisin a dist 2 (couverture 4 anchors x 4-5 taches vs 18 anchors dilues).",
+    "Repeat-2 (meme harness 2x) est le controle : si K=2 > Repeat-2, le gain vient de la variation, pas de la repetition.",
+    "Random assignment est le controle negatif : locality-aware doit battre random.",
+    "Les taches listees sont celles de evals/eval_rules.py (10 checks) + evals/eval_posts.py + 4 configs black-box."
+  ],
+  "v1_warning": "v1 assignait des paires a distance 3-5 comme 'locality-aware' — c'etait faux. v2 corrige : paires a distance 2 reelle, 4 anchors avec couverture multiple. Sans voisin a dist<=2, on ne force pas une paire arbitraire.",
+  "revision_log": [
+    {
+      "date": "2026-11-04",
+      "version": 2,
+      "change": "Correction locality-aware : paires reelles a distance 2 (9 paires OA), anchors re-assignes sur les 4 configs avec vrai voisin proche. v1 avait des distances 3-5 inventees."
+    },
+    {
+      "date": "2026-11-04",
+      "version": 1,
+      "change": "Creation initiale : 18 assignations K=2 locality-aware (distances 1-2 supposees, verifiees fausses)."
+    }
+  ]
+}

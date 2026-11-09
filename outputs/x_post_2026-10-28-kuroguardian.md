@@ -1,1 +1,1 @@
-KuroGuardian : suivi des coûts de session, synchronisation des cibles, outils de démarrage. 2 commits en 30 jours, 1–7 jours actifs, 8% engagement. #KuroGuardian #BuildInPublic
+KuroGuardian : suivi des coûts des sessions, synchronisation des objectifs, gestion des lancements. 2 commits en 30 jours, 1 à 7 jours d'activité, 8% d'engagement. #KuroGuardian #BuildInPublic

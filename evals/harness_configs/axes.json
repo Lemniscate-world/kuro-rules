@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-04",
+  "source": "Harness Scaling, arXiv:2610.29458 — factorisation des harnesses Kuro",
+  "note": "Fichier canonique des 5 axes x 3 niveaux. Toute bench cross-harness doit referencer cette version. Ne pas editer a la main : regenerer avec evals/harness_configs/oa_gen.py puis re-valider avec evals/harness_bench.py.",
+  "axes": {
+    "A": {
+      "name": "system_prompt",
+      "label": "Prompt systeme / redirecteurs",
+      "levels": {
+        "0": {
+          "id": "A0_agents_full",
+          "label": "AGENTS.md complet (index ~125 regles)",
+          "file": "AGENTS.md",
+          "tokens_est_approx": 4200,
+          "desc": "Le harness de reference : R1 first + index exhaustif."
+        },
+        "1": {
+          "id": "A1_stub_universal",
+          "label": "Stub universel (CLAUDE.md / GEMINI.md / .cursorrules / copilot-instructions.md)",
+          "file": "CLAUDE.md",
+          "tokens_est_approx": 40,
+          "desc": "Renvoi minimal : lire AGENTS.md, contrat obligatoire. Ne contient pas l'index. Couverture MCP faible, tools differents selon l'outil."
+        },
+        "2": {
+          "id": "A2_packs",
+          "label": "Pack budgete (packs/AGENTS_{lite,medium,heavy}.md)",
+          "file": "packs/AGENTS_medium.md",
+          "tokens_est_approx": 1800,
+          "desc": "Operating point HarnessPro : sous-ensemble selon budget. Lite = mandatory seule, heavy = tout."
+        }
+      }
+    },
+    "B": {
+      "name": "tool_interface",
+      "label": "Interface d'outils",
+      "levels": {
+        "0": {
+          "id": "B0_view_file",
+          "label": "view_file (Claude-like, AGENTS.md canonical)",
+          "file": "AGENTS.md",
+          "desc": "Tool canonique documente dans AGENTS.md : 'use your view_file tool'. Suppression/renommage d'outil casse le harness."
+        },
+        "1": {
+          "id": "B1_mcp_graph",
+          "label": "MCP codebase-memory (search_graph, trace_path, get_code_snippet)",
+          "file": "rules/rule_112_standard_tooling.md",
+          "desc": "Interface MCP : decouverte par graphe, pas par grep. Tools differents, granularite differente."
+        },
+        "2": {
+          "id": "B2_opencode_direct",
+          "label": "OpenCode direct (read, grep, glob, edit, shell)",
+          "file": ".cursorrules",
+          "desc": "Tools explicites du harness OpenCode : noms differs (read/grep vs view_file), permissions, format d'erreur."
+        }
+      }
+    },
+    "C": {
+      "name": "observation",
+      "label": "Format des observations (retours d'outils)",
+      "levels": {
+        "0": {
+          "id": "C0_markdown_brut",
+          "label": "Markdown brut (cat de fichier)",
+          "file": "AGENTS.md",
+          "desc": "Sortie outil = contenu brut du fichier, sans metadonnees. L'agent parse lui-meme le markdown."
+        },
+        "1": {
+          "id": "C1_json_structure",
+          "label": "JSON structure (eval_rules analyse, reports JSON)",
+          "file": "evals/rules_eval_report.json",
+          "desc": "Sortie outil = JSON structure avec checks, pass_rate, metadonnees. Parse different, erreurs structurees."
+        },
+        "2": {
+          "id": "C2_trunc_metrics",
+          "label": "Tronque + metriques (tokens, duree, pass_rate)",
+          "file": "evals/rules_eval_report.json",
+          "desc": "Sortie outil = resume + metriques chiffres (cout, pass_rate, delta). Pas de contenu brut, juste des chiffres."
+        }
+      }
+    },
+    "D": {
+      "name": "context_management",
+      "label": "Gestion du contexte (toutes les regles visibles)",
+      "levels": {
+        "0": {
+          "id": "D0_full_rules",
+          "label": "Full rules (~125 regles injectees)",
+          "file": "packs/AGENTS_heavy.md",
+          "tokens_est_approx": 45000,
+          "desc": "Contexte maximal : toutes les regles. Couteux mais complet."
+        },
+        "1": {
+          "id": "D1_index_r1first",
+          "label": "Index + R1-first (redirector seul)",
+          "file": "AGENTS.md",
+          "tokens_est_approx": 4200,
+          "desc": "Contexte moyen : index des regles, lecture a la demande (R1). L'agent choisit quoi charger."
+        },
+        "2": {
+          "id": "D2_lite_compressed",
+          "label": "Lite comprime (mandatory seule + resume compact)",
+          "file": "packs/AGENTS_lite.md",
+          "tokens_est_approx": 900,
+          "desc": "Contexte minimal : regles mandatory + resume de session (R79 <= 150 mots). Le plus fragilise aux combinaisons inattendues."
+        }
+      }
+    },
+    "E": {
+      "name": "workflow",
+      "label": "Procedure d'execution",
+      "levels": {
+        "0": {
+          "id": "E0_mom_test_gate",
+          "label": "Mom Test gate first (Rule 2)",
+          "file": "rules/rule_02_mom_test.md",
+          "desc": "Gate de validation avant toute action : peut-on expliquer ca a maman en 30s ? — bloque avant implementation."
+        },
+        "1": {
+          "id": "E1_babysit_loop",
+          "label": "Boucle babysit (PR-mergeable continue)",
+          "file": "rules/rule_111_finance_local.md",
+          "desc": "Boucle continue : triage commentaires, resolution conflits, CI en boucle jusqu'a mergeable. Workflow long-horizon."
+        },
+        "2": {
+          "id": "E2_validation_pipeline",
+          "label": "Validation pipeline R115 (gates progressives)",
+          "file": "rules/rule_115_validation_pipeline.md",
+          "desc": "Gates sequentielles : lint -> tests -> integration -> deploy. Chaque gate bloque la suivante."
+        }
+      }
+    }
+  },
+  "oa_design": {
+    "type": "OA(18, 3^5, 2)",
+    "full_factorial": 243,
+    "training_configs": 18,
+    "properties": {
+      "per_axis_balance": "chaque niveau apparait exactement 6 fois par axe",
+      "pairwise_balance": "chaque paire de niveaux (9 combinaisons) apparait exactement 2 fois pour chaque paire d'axes",
+      "strength": 2,
+      "origin": "greedy force-2 + interchange local deterministe, verifie dev=0"
+    },
+    "generator": "evals/harness_configs/oa_gen.py",
+    "verified_at": "2026-11-04"
+  },
+  "configs": [
+    {"id": "cfg00", "axes": [0, 1, 0, 0, 2], "name": "A0 B1 C0 D0 E2"},
+    {"id": "cfg01", "axes": [2, 2, 1, 1, 0], "name": "A2 B2 C1 D1 E0"},
+    {"id": "cfg02", "axes": [2, 0, 2, 2, 1], "name": "A2 B0 C2 D2 E1"},
+    {"id": "cfg03", "axes": [0, 0, 1, 2, 2], "name": "A0 B0 C1 D2 E2"},
+    {"id": "cfg04", "axes": [2, 1, 2, 0, 0], "name": "A2 B1 C2 D0 E0"},
+    {"id": "cfg05", "axes": [1, 2, 0, 1, 1], "name": "A1 B2 C0 D1 E1"},
+    {"id": "cfg06", "axes": [0, 2, 1, 0, 1], "name": "A0 B2 C1 D0 E1"},
+    {"id": "cfg07", "axes": [1, 0, 2, 1, 2], "name": "A1 B0 C2 D1 E2"},
+    {"id": "cfg08", "axes": [1, 1, 0, 2, 0], "name": "A1 B1 C0 D2 E0"},
+    {"id": "cfg09", "axes": [0, 2, 2, 2, 0], "name": "A0 B2 C2 D2 E0"},
+    {"id": "cfg10", "axes": [2, 0, 0, 0, 1], "name": "A2 B0 C0 D0 E1"},
+    {"id": "cfg11", "axes": [1, 1, 1, 2, 1], "name": "A1 B1 C1 D2 E1"},
+    {"id": "cfg12", "axes": [1, 2, 2, 0, 2], "name": "A1 B2 C2 D0 E2"},
+    {"id": "cfg13", "axes": [2, 1, 1, 1, 2], "name": "A2 B1 C1 D1 E2"},
+    {"id": "cfg14", "axes": [0, 0, 0, 1, 0], "name": "A0 B0 C0 D1 E0"},
+    {"id": "cfg15", "axes": [0, 1, 2, 1, 1], "name": "A0 B1 C2 D1 E1"},
+    {"id": "cfg16", "axes": [2, 2, 0, 2, 2], "name": "A2 B2 C0 D2 E2"},
+    {"id": "cfg17", "axes": [1, 0, 1, 0, 0], "name": "A1 B0 C1 D0 E0"}
+  ],
+  "held_out_configs": {
+    "note": "Les 225 combinaisons restantes (243 - 18) sont les configs tenues pour l'evaluation in-space. Aucune ne doit etre incluse dans l'entrainement/calibration.",
+    "count": 225
+  },
+  "revision_log": [
+    {
+      "date": "2026-11-04",
+      "version": 1,
+      "change": "Creation initiale : 5 axes Kuro x 3 niveaux, OA(18, 3^5, 2) verifie (chaque niveau 6x par axe, chaque paire de niveaux 2x par paire d'axes)."
+    }
+  ]
+}

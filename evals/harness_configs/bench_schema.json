@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-04",
+  "source": "Harness Scaling Kuro — schema du rapport de bench",
+  "report_file": "evals/harness_bench_report.json",
+  "schema": {
+    "generated_at": "ISO-8601",
+    "harness_scaling_version": "1",
+    "axes_ref": "evals/harness_configs/axes.json",
+    "oa_ref": "evals/harness_configs/orthogonal_18.json",
+    "assignment_ref": "evals/harness_configs/assignment_k2.json",
+    "blackbox_ref": "evals/harness_configs/blackbox_bench.json",
+    "in_space": {
+      "results": [
+        {
+          "config_id": "cfg00",
+          "axes": "A0 B1 C0 D0 E2",
+          "task_id": "eval_rules_index_sync",
+          "anchor": true,
+          "pass": true,
+          "check_id": "index_in_sync",
+          "detail": "..."
+        }
+      ],
+      "summary": {
+        "total": 0,
+        "passed": 0,
+        "pass_at_1": 0.0,
+        "by_config": {"cfg00": 0.0},
+        "by_axis": {
+          "A": {"A0_agents_full": 0.0, "A1_stub_universal": 0.0, "A2_packs": 0.0},
+          "B": {"B0_view_file": 0.0, "B1_mcp_graph": 0.0, "B2_opencode_direct": 0.0},
+          "C": {"C0_markdown_brut": 0.0, "C1_json_structure": 0.0, "C2_trunc_metrics": 0.0},
+          "D": {"D0_full_rules": 0.0, "D1_index_r1first": 0.0, "D2_lite_compressed": 0.0},
+          "E": {"E0_mom_test_gate": 0.0, "E1_babysit_loop": 0.0, "E2_validation_pipeline": 0.0}
+        },
+        "by_check": {"index_in_sync": 0.0}
+      }
+    },
+    "black_box": {
+      "harnesses": [
+        {
+          "id": "blackbox_claude_code",
+          "results": [],
+          "summary": {"total": 0, "passed": 0, "pass_at_1": 0.0}
+        }
+      ],
+      "comparison": {
+        "harness_scaling_pass_at_1": 0.0,
+        "sft_blackbox_mono_pass_at_1": 0.0,
+        "rl_blackbox_mono_pass_at_1": 0.0,
+        "beats_both": false
+      }
+    },
+    "controls": {
+      "repeat_2": {"pass_at_1": 0.0, "note": "meme harness 2x : doit etre < K=2"},
+      "random_assignment": {"pass_at_1": 0.0, "note": "assignation aleatoire : doit etre < locality-aware"},
+      "n_243": {"pass_at_1": 0.0, "note": "tout le factoriel : doit etre <= N=18"}
+    },
+    "conclusion": {
+      "in_space_gain_pts": 0.0,
+      "blackbox_gain_pts": 0.0,
+      "organized_diversity_wins": false,
+      "next_actions": []
+    }
+  },
+  "runner": "evals/harness_bench.py",
+  "usage": [
+    "python evals/harness_bench.py                      # bench complete, rapport JSON",
+    "python evals/harness_bench.py --check               # CI : exit 1 si Pass@1 < seuil",
+    "python evals/harness_bench.py --in-space-only       # in-space seulement",
+    "python evals/harness_bench.py --blackbox-only       # black-box seulement"
+  ],
+  "frozen_evaluator": "evals/eval_rules.py (scelle par hash, frozen_eval.lock.json) — le runner ne modifie jamais l'evaluateur, il l'appelle en lecture seule."
+}

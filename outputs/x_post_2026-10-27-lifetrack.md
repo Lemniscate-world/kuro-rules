@@ -1,1 +1,1 @@
-LifeTrack: Suivi des suppléments, analyse des effets, gestion des vitamines. 9 commits en 30 jours, 7 jours actif, 58% engagement. https://github.com/Lemniscate-world/LifeTrack #LifeTrack #Tauri #Health
+LifeTrack: Suivi des habitudes, analyse des nutriments et gestion des vitamines. 100% local et privé. 9 commits en 30 jours, 7 jours actif moyens, 58% engagement. https://github.com/Lemniscate-world/LifeTrack #LifeTrack #Tauri #Health

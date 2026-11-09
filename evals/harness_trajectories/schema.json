@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "source": "Harness Scaling, arXiv:2610.29458 — registre de trajectoires",
+  "file": "evals/harness_trajectories/trajectories.jsonl",
+  "description": "Append-only JSONL : chaque rollout = une ligne (trajectoire d'agent). Reproductible : trier par traj_id ou generated_at. Le reward est juge par eval_rules.py (fige), jamais par le provider.",
+  "schema": {
+    "traj_id": "string — traj_<sha12> deterministe (task_id|cfg_id|variant|seed)",
+    "task_id": "string — tache de assignment_k2.json",
+    "config_id": "string — cfg00..cfg17 ou full_* pour N=243",
+    "axes": "[int x 5] — niveaux A-E de la config",
+    "variant": "k2_locality | repeat2 | random_assignment | n243",
+    "seed": "int — seed fixe 2610 par defaut",
+    "provider": "simulated | subprocess | replay",
+    "generated_at": "ISO-8601 UTC",
+    "steps": [{"step": 0, "tool": "string", "args": {}, "observation": "string", "thought": "string"}],
+    "final_text": "string — texte final de l'agent",
+    "predicted_success": "bool — predit par le provider, juge ensuite par eval_one()"
+  },
+  "retention": "JSONL versionne par batch (ne pas committer des dumps > 1 MB). Les trajectoires simulees sont reproductibles via trajs_id + seed.",
+  "revision_log": [
+    {
+      "date": "2026-11-06",
+      "version": 1,
+      "change": "Creation : schema + registre vide (append-only, append par harness_rollout.write_trajectory)."
+    }
+  ]
+}

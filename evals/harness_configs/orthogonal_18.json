@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-04",
+  "source": "Harness Scaling, arXiv:2610.29458 — orthogonal_18.json Kuro",
+  "design": "OA(18, 3^5, 2) — force 2 : chaque niveau 6x/axe, chaque paire de niveaux 2x/paire d'axes",
+  "axes_ref": "evals/harness_configs/axes.json",
+  "configs": [
+    {"id": "cfg00", "axes": [0, 1, 0, 0, 2], "A": "A0_agents_full", "B": "B1_mcp_graph", "C": "C0_markdown_brut", "D": "D0_full_rules", "E": "E2_validation_pipeline"},
+    {"id": "cfg01", "axes": [2, 2, 1, 1, 0], "A": "A2_packs", "B": "B2_opencode_direct", "C": "C1_json_structure", "D": "D1_index_r1first", "E": "E0_mom_test_gate"},
+    {"id": "cfg02", "axes": [2, 0, 2, 2, 1], "A": "A2_packs", "B": "B0_view_file", "C": "C2_trunc_metrics", "D": "D2_lite_compressed", "E": "E1_babysit_loop"},
+    {"id": "cfg03", "axes": [0, 0, 1, 2, 2], "A": "A0_agents_full", "B": "B0_view_file", "C": "C1_json_structure", "D": "D2_lite_compressed", "E": "E2_validation_pipeline"},
+    {"id": "cfg04", "axes": [2, 1, 2, 0, 0], "A": "A2_packs", "B": "B1_mcp_graph", "C": "C2_trunc_metrics", "D": "D0_full_rules", "E": "E0_mom_test_gate"},
+    {"id": "cfg05", "axes": [1, 2, 0, 1, 1], "A": "A1_stub_universal", "B": "B2_opencode_direct", "C": "C0_markdown_brut", "D": "D1_index_r1first", "E": "E1_babysit_loop"},
+    {"id": "cfg06", "axes": [0, 2, 1, 0, 1], "A": "A0_agents_full", "B": "B2_opencode_direct", "C": "C1_json_structure", "D": "D0_full_rules", "E": "E1_babysit_loop"},
+    {"id": "cfg07", "axes": [1, 0, 2, 1, 2], "A": "A1_stub_universal", "B": "B0_view_file", "C": "C2_trunc_metrics", "D": "D1_index_r1first", "E": "E2_validation_pipeline"},
+    {"id": "cfg08", "axes": [1, 1, 0, 2, 0], "A": "A1_stub_universal", "B": "B1_mcp_graph", "C": "C0_markdown_brut", "D": "D2_lite_compressed", "E": "E0_mom_test_gate"},
+    {"id": "cfg09", "axes": [0, 2, 2, 2, 0], "A": "A0_agents_full", "B": "B2_opencode_direct", "C": "C2_trunc_metrics", "D": "D2_lite_compressed", "E": "E0_mom_test_gate"},
+    {"id": "cfg10", "axes": [2, 0, 0, 0, 1], "A": "A2_packs", "B": "B0_view_file", "C": "C0_markdown_brut", "D": "D0_full_rules", "E": "E1_babysit_loop"},
+    {"id": "cfg11", "axes": [1, 1, 1, 2, 1], "A": "A1_stub_universal", "B": "B1_mcp_graph", "C": "C1_json_structure", "D": "D2_lite_compressed", "E": "E1_babysit_loop"},
+    {"id": "cfg12", "axes": [1, 2, 2, 0, 2], "A": "A1_stub_universal", "B": "B2_opencode_direct", "C": "C2_trunc_metrics", "D": "D0_full_rules", "E": "E2_validation_pipeline"},
+    {"id": "cfg13", "axes": [2, 1, 1, 1, 2], "A": "A2_packs", "B": "B1_mcp_graph", "C": "C1_json_structure", "D": "D1_index_r1first", "E": "E2_validation_pipeline"},
+    {"id": "cfg14", "axes": [0, 0, 0, 1, 0], "A": "A0_agents_full", "B": "B0_view_file", "C": "C0_markdown_brut", "D": "D1_index_r1first", "E": "E0_mom_test_gate"},
+    {"id": "cfg15", "axes": [0, 1, 2, 1, 1], "A": "A0_agents_full", "B": "B1_mcp_graph", "C": "C2_trunc_metrics", "D": "D1_index_r1first", "E": "E1_babysit_loop"},
+    {"id": "cfg16", "axes": [2, 2, 0, 2, 2], "A": "A2_packs", "B": "B2_opencode_direct", "C": "C0_markdown_brut", "D": "D2_lite_compressed", "E": "E2_validation_pipeline"},
+    {"id": "cfg17", "axes": [1, 0, 1, 0, 0], "A": "A1_stub_universal", "B": "B0_view_file", "C": "C1_json_structure", "D": "D0_full_rules", "E": "E0_mom_test_gate"}
+  ],
+  "held_out_count": 225,
+  "verification": {
+    "method": "greedy force-2 + interchange local deterministe (evals/harness_configs/oa_gen.py)",
+    "result": "dev=0 : chaque niveau exactement 6x par axe, chaque paire de niveaux exactement 2x par paire d'axes",
+    "verified_at": "2026-11-04"
+  }
+}

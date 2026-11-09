@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-04",
+  "source": "Harness Scaling, arXiv:2610.29458 — bench de transfert black-box",
+  "description": "Transfer test : un harness externe jamais vu pendant l'entrainement/calibration. Le papier teste Claude Code (entraine sur OpenClaw). Ici, on teste nos harnesses stub (CLAUDE.md, GEMINI.md) jamais inclus dans les 18 configs d'entrainement.",
+  "external_harnesses": [
+    {
+      "id": "blackbox_claude_code",
+      "label": "Claude Code (CLAUDE.md stub)",
+      "file": "CLAUDE.md",
+      "system_prompt": "A1_stub_universal",
+      "tool_interface": "B0_view_file",
+      "observation": "C0_markdown_brut",
+      "context_management": "D1_index_r1first",
+      "workflow": "E2_validation_pipeline",
+      "seen_in_training": false,
+      "held_out_from": "orthogonal_18.json",
+      "eval_protocol": "Chaque tache de assignment_k2.json est executee dans ce harness. Score = Pass@1 (reussi / total). Compare avec : (a) SFT black-box mono-harness, (b) RL black-box mono-harness. Ici on utilise l'evaluateur fige eval_rules.py comme proxy deterministe."
+    },
+    {
+      "id": "blackbox_gemini_cli",
+      "label": "Gemini CLI (GEMINI.md stub)",
+      "file": "GEMINI.md",
+      "system_prompt": "A1_stub_universal",
+      "tool_interface": "B2_opencode_direct",
+      "observation": "C1_json_structure",
+      "context_management": "D1_index_r1first",
+      "workflow": "E0_mom_test_gate",
+      "seen_in_training": false,
+      "held_out_from": "orthogonal_18.json",
+      "eval_protocol": "Idem Claude Code. Deux harnesses externes independants = mesure de la generalisation, pas d'un seul harness."
+    },
+    {
+      "id": "blackbox_cursor",
+      "label": "Cursor (.cursorrules stub)",
+      "file": ".cursorrules",
+      "system_prompt": "A1_stub_universal",
+      "tool_interface": "B2_opencode_direct",
+      "observation": "C0_markdown_brut",
+      "context_management": "D1_index_r1first",
+      "workflow": "E1_babysit_loop",
+      "seen_in_training": false,
+      "held_out_from": "orthogonal_18.json",
+      "eval_protocol": "Troisieme harness externe. Si les 3 transferent, c'est de la generalisation ; si un seul transfere, c'est de la coïncidence."
+    }
+  ],
+  "baselines_to_beat": [
+    {
+      "id": "sft_blackbox_mono",
+      "label": "SFT mono-harness (OpenClaw-like : un seul harness complexe)",
+      "description": "Entraine/ecrit sur un seul harness externe (ex: Claude Code seul). Surfit au wrapper."
+    },
+    {
+      "id": "rl_blackbox_mono",
+      "label": "RL mono-harness (GRPO/PPO sur un seul harness externe)",
+      "description": "Reinforcement learning through un seul black-box harness. Mieux que SFT mais toujours mono-wrapper."
+    }
+  ],
+  "in_space_bench": {
+    "description": "Bench in-space : 18 configs tenues (held-out) de orthogonal_18.json, jamais vues pendant l'entrainement. Score = moyenne des Pass@1 sur les 18.",
+    "held_out_configs": "225 combinaisons restantes (243 - 18) — echantillonnees deterministiquement pour l'eval",
+    "metric": "Pass@1 moyen sur configs tenues (papier : +9.80 pts sur Qwen3-4B/GRPO)"
+  },
+  "success_criterion": {
+    "in_space": "Harness Scaling > mono-harness par > 5 points Pass@1 sur la bench in-space",
+    "black_box": "Harness Scaling > SFT black-box ET > RL black-box sur les 3 harnesses externes",
+    "controls": [
+      "Repeat-2 (meme harness 2x) doit etre inferieur a K=2 (variation)",
+      "Random assignment doit etre inferieure a locality-aware (organisation)",
+      "N=243 (tout le factoriel) doit etre inferieur ou egal a N=18 (pic a 18, pas a 243)"
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-11-04",
+      "version": 1,
+      "change": "Creation initiale : 3 harnesses externes (Claude Code, Gemini CLI, Cursor) jamais vus, 2 baselines mono-harness a battre, criteres in-space + black-box."
+    }
+  ]
+}

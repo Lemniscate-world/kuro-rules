@@ -1,1 +1,1 @@
-LifeTrack (suivi d'habitudes desktop, 100% local & privé) : Module Suppléments — suivi quotidien, bienfaits et composition. 9 commits/30j, 7 jours actif, 58% engagement. https://github.com/Lemniscate-world/LifeTrack #LifeTrack #Tauri #Health
+LifeTrack (Desktop habit tracker, 100% local & private) now includes a Supplement Module for daily tracking, benefits, and components. 9 commits/30d, 7 active days, 58% engagement. https://github.com/Lemniscate-world/LifeTrack #LifeTrack #Tauri #Health
