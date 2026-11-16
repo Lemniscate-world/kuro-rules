@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-09T09:20:52.453947+00:00",
+  "generated_at": "2026-11-16T08:59:48.280938+00:00",
   "mcp_endpoint": "https://mcp.any.do/sse",
   "usage": "Connecter Claude (Settings > Connectors > https://mcp.any.do/sse) puis coller les titres, ex: '@Any.do ajoute [titre] avec rappel lundi 10h'",
   "tasks": [
@@ -20,9 +20,9 @@
       "source": "strategy.decision",
       "date": "",
       "due": "",
-      "status": "OPEN",
-      "age_days": 1,
-      "tag": "J1"
+      "status": "NEW",
+      "age_days": 0,
+      "tag": "NEW"
     },
     {
       "title": "Pipeline vide cette semaine : planifier au moins 1 interview Mom Test (R2)",
@@ -30,8 +30,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 42,
-      "tag": "J42"
+      "age_days": 49,
+      "tag": "J49"
     },
     {
       "title": "OKR 'Interviews Mom Test / semaine' sous 50% (0.0/3.0) : plan d'action cette semaine",
@@ -39,8 +39,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 57,
-      "tag": "J57"
+      "age_days": 64,
+      "tag": "J64"
     },
     {
       "title": "OKR 'Premier revenu MRR (USD) — palier 1' sous 50% (0.0/10.0) : plan d'action cette semaine",
@@ -48,8 +48,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 57,
-      "tag": "J57"
+      "age_days": 64,
+      "tag": "J64"
     },
     {
       "title": "OKR 'MRR palier 2 (USD) — activé après palier 1' sous 50% (0.0/100.0) : plan d'action cette semaine",
@@ -57,17 +57,17 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 57,
-      "tag": "J57"
+      "age_days": 64,
+      "tag": "J64"
     },
     {
-      "title": "OKR 'Commits / semaine (moyenne repos actifs)' sous 50% (0.08/10.0) : plan d'action cette semaine",
+      "title": "OKR 'Commits / semaine (moyenne repos actifs)' sous 50% (0.14/10.0) : plan d'action cette semaine",
       "source": "strategy.decision",
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 57,
-      "tag": "J57"
+      "age_days": 64,
+      "tag": "J64"
     },
     {
       "title": "Vélocité moyenne < 1 commit/semaine : choisir UN projet focus et livrer",
@@ -75,8 +75,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 38,
-      "tag": "J38"
+      "age_days": 45,
+      "tag": "J45"
     },
     {
       "title": "CI : 1 check(s) en échec — le guardian diagnostique, corrige la cause racine",
@@ -84,8 +84,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 57,
-      "tag": "J57"
+      "age_days": 64,
+      "tag": "J64"
     }
   ]
 }

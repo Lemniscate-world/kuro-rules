@@ -22,3 +22,7 @@
 | 2026-10-27 | hub | KuroGuardian | KuroGuardian (Python + watchdog + SQLite): Tracks session co | 6ae115b24e914b3cee2b138b |
 | 2026-11-01 | hub | NeuralDBG | Ce qu'on a appris sur NeuralDBG : Pin release-please-action  | 6ae79e6572a19e82a39bf5a6 |
 | 2026-11-05 | hub | NeuralDBG | Ce qu'on a appris sur NeuralDBG : Pin release-please-action  | 6aece4a0be5773ab3706cbf6 |
+| 2026-11-09 | hub | NeuralDBG | Ce qu'on a appris sur NeuralDBG : Add AirLLM observer for la | 6af1932f936865624edf02ab |
+| 2026-11-11 | hub | Forma | Forma (AI-powered insurance claims processing): Ignores Git  | 6af4d7a7ea20f5e010e5978d |
+| 2026-11-12 | hub | Forma | Ce qu'on a appris sur Forma : un comparateur d'embeddings pr | 6af6217948a8bf93e422ca5b |
+| 2026-11-15 | hub | Epure | Epure (ingénierie assistée par IA) : Tests hermetiques, plan | 6af974d376c23bf1c76b81e9 |

@@ -1,1 +1,1 @@
-NeuralDBG : débogueur PyTorch expliquant les erreurs d'entraînement. Mise à jour GitHub : action release-please (issue #694). 2 commits en 30j, 2-7j, 62% actif. #NeuralDBG #ML #DeepLearning
+NeuralDBG : débogueur PyTorch expliquant les erreurs d'entraînement. Mise à jour GitHub : correction de bug (issue #694). 2 commits en 30 jours, intervalles de 2-7 jours, 62% d'activité. #NeuralDBG #ML #DeepLearning

@@ -1,4 +1,4 @@
-# TRUTH DAILY — 2026-11-09
+# TRUTH DAILY — 2026-11-16
 
 > **Auto-généré** chaque jour à partir de `git log` + comptage tests. Aucune estimation, que des faits.
 > **Projects scannés:** 67 | **Source:** `~/Documents` + `Epingle_Projets.md`
@@ -6,12 +6,13 @@
 | Projet | Dernier commit | Branche | Tests | LOC | 30j | Dirty |
 |--------|---------------|---------|-------|-----|-----|-------|
 | **contributors-models** | — `—` no commits | master | 0 (0 funcs) | 0 | 0 | ! |
+| **Epure** | 2026-11-14 `d4d7690` fix(test): tests hermetiques, plan genere a la dem | feature/dxf-finalization | 0 (0 funcs) | 0 | 10 | ! |
+| **Forma** | 2026-11-12 `f70a289` feat(eval): comparateur de modeles d'embedding (de | fix/scan-pc-opt-out | 0 (0 funcs) | 0 | 9 | ! |
 | **NeuralDBG** | 2026-11-08 `35845097` feat(integrations): add AirLLM observer for layer- | feat/airllm-observer | 0 (0 funcs) | 0 | 3 | ! |
 | **exo-fix** | 2026-11-06 `a60b956` Serve requests without the master: each request st | main | 0 (0 funcs) | 0 | 1 | ! |
 | **kuro** | 2026-10-27 `c81c41c` feat(daemon): session cost tracking (#30 WS1) + sy | master | 0 (0 funcs) | 0 | 1 |  |
-| **LifeTrack** | 2026-10-24 `a039c70` feat(supplements): module ðŸ’Š SupplÃ©ments â€” pr | fix/ci-r76-untrack-summary | 0 (0 funcs) | 0 | 8 | ! |
-| **OpenQuant** | 2026-10-20 `f40599b` fix(scheduler): launchers caches pour OpenQuantDis | feat/26-instrument-scope-edge-conditioning | 0 (0 funcs) | 0 | 2 | ! |
-| **Forma** | 2026-10-14 `d41b410` fix(biblio): scan-pc synchrone propage inclure_hor | fix/scan-pc-opt-out | 0 (0 funcs) | 0 | 3 | ! |
+| **LifeTrack** | 2026-10-24 `a039c70` feat(supplements): module ðŸ’Š SupplÃ©ments â€” pr | fix/ci-r76-untrack-summary | 0 (0 funcs) | 0 | 7 | ! |
+| **OpenQuant** | 2026-10-20 `f40599b` fix(scheduler): launchers caches pour OpenQuantDis | feat/26-instrument-scope-edge-conditioning | 0 (0 funcs) | 0 | 1 | ! |
 | **AEther** | 2026-10-08 `ce65c7e` docs(aether): demo Pages + checklist + README CTA | docs/aether-demo-cta | 0 (0 funcs) | 0 | 0 | ! |
 | **Helium** | 2026-10-07 `ab76936` feat(s1): compute Market API + auth token + worklo | feat/s1-compute-api | 0 (0 funcs) | 0 | 0 | ! |
 | **Charmed** | 2026-10-06 `700592a` fix(sonar): extrait useAlarmChecker, types partage | fix/sonar-pilot-charmed | 0 (0 funcs) | 0 | 0 | ! |
@@ -29,7 +30,6 @@
 | **DevisPro** | 2026-10-04 `2ff210b` chore(rules): sync compliance + manifest [kuro syn | master | 0 (0 funcs) | 0 | 0 | ! |
 | **driftscape** | 2026-10-04 `d8c4f79` chore(rules): sync compliance + manifest [kuro syn | master | 0 (0 funcs) | 0 | 0 | ! |
 | **EchoX** | 2026-10-04 `08207d8` chore(rules): sync compliance + manifest [kuro syn | main | 0 (0 funcs) | 0 | 0 | ! |
-| **Epure** | 2026-10-04 `af4b212` chore(rules): sync compliance + manifest [kuro syn | feature/dxf-finalization | 0 (0 funcs) | 0 | 0 | ! |
 | **GALT-Flatcoin-Concept** | 2026-10-04 `8e3883a` chore(rules): sync compliance + manifest [kuro syn | main | 0 (0 funcs) | 0 | 0 | ! |
 | **github-profile** | 2026-10-04 `e094659` chore(rules): sync compliance + manifest [kuro syn | main | 0 (0 funcs) | 0 | 0 | ! |
 | **Haki** | 2026-10-04 `d14cde1` chore(rules): sync compliance + manifest [kuro syn | master | 0 (0 funcs) | 0 | 0 | ! |
@@ -76,57 +76,58 @@
 ## Verite vs Epingle
 
 
-_Généré 2026-11-09T09:15:36.586503 | Script: `scripts/audit_truth_daily.py` | Prochain: `generate_portfolio.py`_
-## Signaux Radar + recommandations (semaine du 2026-11-09)
+_Généré 2026-11-16T08:56:36.749093 | Script: `scripts/audit_truth_daily.py` | Prochain: `generate_portfolio.py`_
+## Signaux Radar + recommandations (semaine du 2026-11-16)
 
 **Hacker News**
-- [Launch HN: Momentic (YC W24) – Agents that catch bugs by using your app](https://momentic.ai/) (167)
-- [LLMs are not superhuman at reading and writing neural network weights](https://www.seangoedecke.com/llms-are-not-superhuman-at-reading-and-writing-neural-network-weights/) (151)
-- [Show HN: Uncracked City, detective game where you question LLM suspects that lie](https://uncracked.city) (127)
-- [Memorilla: Latent Semantic Memory for LLMs](https://arxiv.org/abs/2610.21375) (124)
-- [Why I will not be using LLMs in my coding](https://www.polso.info/why-i-will-not-be-using-llms-coding) (113)
+- [I'm making LLMs work on small and old devices](https://github.com/hyperionaidev/smolmaxxing/) (481)
+- [Show HN: Yogurt – Free, private, open-source alternative to Granola](https://github.com/FrigadeHQ/yogurt) (305)
+- [Understanding Positional Embeddings in Modern LLMs](https://magazine.sebastianraschka.com/p/understanding-positional-embeddings) (227)
+- [LLMs Play Zachtronics' TIS-100](https://tis-100.wincon.dev/) (96)
+- [6 Hours of YouTube and 85 handtyped pages of notes on LLM Inference – Start here](https://github.com/samir-sarwar/samir-vllm) (80)
 
 **GitHub — nouveaux repos qui montent**
-- [Minireel/HGhub ★4485](https://github.com/Minireel/HGhub) (4485) — _YellowFruit third-party client_
-- [KKKKhazix/agent-autoloop ★4210](https://github.com/KKKKhazix/agent-autoloop) (4210) — _让你的命令行 Agent 在后台自己接活、自己跟进到底；平时不烦你，遇到拿不准的事才发卡片找你拍板。_
-- [NotRexed/Hookshot ★3561](https://github.com/NotRexed/Hookshot) (3561) — _A Native Recompilation Of The Legend Of Zelda: Ocarina Of Time Nintendo Switch 2 Remake_
-- [worldonlyu/Google_AI_Pro_2Year_ZeroCost_Auto ★3315](https://github.com/worldonlyu/Google_AI_Pro_2Year_ZeroCost_Auto) (3315) — _Google_AI_Pro_2Year_ZeroCost_Auto_
-- [govijr/terminal-mac ★2446](https://github.com/govijr/terminal-mac) (2446) — _Entire MacOS running in your terminal._
-- [JenkinWoo/sheeridVerify ★1897](https://github.com/JenkinWoo/sheeridVerify) (1897)
+- [deepseek-ai/chat-demo ★3684](https://github.com/deepseek-ai/chat-demo) (3684) — _Chat Demo_
+- [apex-compute/ANR ★2309](https://github.com/apex-compute/ANR) (2309) — _Apex Neural Rendering (ANR) by Apex Compute_
+- [Kianuni/Erosion-CN ★2167](https://github.com/Kianuni/Erosion-CN) (2167) — _iOS / iPadOS 系统配置与 MobileGestalt 研究工具箱（中英双语 · 防白苹果安全加固版） | Bootloop-safe iOS / iPadOS System Configuration & M_
+- [hitkeeen/blender-ai-mcp-addon ★1868](https://github.com/hitkeeen/blender-ai-mcp-addon) (1868) — _AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/G_
+- [FrigadeHQ/yogurt ★1730](https://github.com/FrigadeHQ/yogurt) (1730) — _Private AI meeting notes that stay on your computer. A free, open-source alternative to Granola for Mac, Windo_
+- [HybridRobotics/supermimic ★1623](https://github.com/HybridRobotics/supermimic) (1623) — _Humanoid whole-body motion tracking with one differentiable world model._
 
 **arXiv cs.AI**
-- [On Agentic Manipulation Policies](http://arxiv.org/abs/2611.09892v1)
-- [CPU-ARC: Agentic Reasoning Caching for on-CPU Reasoning Reuse](http://arxiv.org/abs/2611.09891v1)
-- [On the Reliability of Majority-Vote Pseudo-Labels in Test-Time Reinforcement Learning](http://arxiv.org/abs/2611.09872v1)
-- [GRAC: Graph-Based Retrieval-Augmented Captioning for Surgical Scene Description](http://arxiv.org/abs/2611.09866v1)
+- [WeightBench: Evaluating Language Models as Weight-Space Programmers](http://arxiv.org/abs/2611.18553v1)
+- [Imitation Bootstrapped Multi-Agent Reinforcement Learning](http://arxiv.org/abs/2611.18543v1)
+- [Elliptic Sampling: Optimal Interpolant Schedules for Gaussians and Beyond](http://arxiv.org/abs/2611.18542v1)
+- [ModHarness-RL: Recasting Harnesses as Learnable and Evolving Programs for Agentic RL](http://arxiv.org/abs/2611.18533v1)
 
 **Exa — veille sémantique web**
+- [LLM Model Updates: New AI Model Releases (November 2026)](https://llmbenchmark.ai/model-updates)
+- [LLM News Today (November 2026) â€“ AI Model Releases](https://llm-stats.com/ai-news)
+- [Large language model developments](https://pmc.ncbi.nlm.nih.gov/articles/PMC13730654/)
 - [Quant in the Age of AI: A Surrender to theâ€¦ | Cutter Associates](https://www.cutterassociates.com/insights/quant-in-the-age-of-ai-a-surrender-to-the-machines)
-- [LLMs opening up new alpha opportunities in systematic trading - The TRADE](https://www.thetradenews.com/tradeplus/llms-opening-up-new-alpha-opportunities-in-systematic-trading/)
-- [Quant Trading 2026: How It Works, Strategies & Firms | Quantt](https://www.quantt.co.uk/resources/quant-trading-complete-guide)
+- [Agentic Quantitative Trading: A Survey of Workflows, Systems, and Evaluation | Proceedings of the 7th ACM International Conference on AI in Finance](https://dl.acm.org/doi/10.1145/3858063.3858844)
 
 **Concurrents suivis**
-- [QuantConnect Lean ★22461 — dernier push 2026-11-06](https://github.com/QuantConnect/Lean) (22461) — _site: https://github.com/QuantConnect/Lean_
-- [hftbacktest ★5058 — dernier push 2025-12-23](https://github.com/nkaz001/hftbacktest) (5058) — _site: https://github.com/nkaz001/hftbacktest_
-- [HypEx causal ★136 — dernier push 2026-11-08](https://github.com/sb-ai-lab/HypEx) (136) — _site: https://github.com/sb-ai-lab/HypEx_
-- [pyvene interventions ★916 — dernier push 2026-03-06](https://github.com/stanfordnlp/pyvene) (916) — _site: https://github.com/stanfordnlp/pyvene_
+- [QuantConnect Lean ★22554 — dernier push 2026-11-15](https://github.com/QuantConnect/Lean) (22554) — _site: https://github.com/QuantConnect/Lean_
+- [hftbacktest ★5085 — dernier push 2025-12-23](https://github.com/nkaz001/hftbacktest) (5085) — _site: https://github.com/nkaz001/hftbacktest_
+- [HypEx causal ★138 — dernier push 2026-11-16](https://github.com/sb-ai-lab/HypEx) (138) — _site: https://github.com/sb-ai-lab/HypEx_
+- [pyvene interventions ★919 — dernier push 2026-03-06](https://github.com/stanfordnlp/pyvene) (919) — _site: https://github.com/stanfordnlp/pyvene_
 - [habit-watcher Tauri ★50 — dernier push 2022-12-11](https://github.com/n4ze3m/habit-watcher) (50) — _site: https://github.com/n4ze3m/habit-watcher_
 
-- **relancer avec `Nwt`** ← [Minireel/HGhub ★4485](https://github.com/Minireel/HGhub) (mots : party, third)
-- **intégrer dans `LifeTrack`** ← [worldonlyu/Google_AI_Pro_2Year_ZeroCost_Auto ★3315](https://github.com/worldonlyu/Google_AI_Pro_2Year_ZeroCost_Auto) (mots : auto, google)
-- **relancer avec `AEther`** ← [On the Reliability of Majority-Vote Pseudo-Labels in Test-Time Reinforcement Learning](http://arxiv.org/abs/2611.09872v1) (mots : test, time)
-- **intégrer dans `NeuralDBG`** ← [Launch HN: Momentic (YC W24) – Agents that catch bugs by using your app](https://momentic.ai/) (mots : agents, bugs)
-- **intégrer dans `Neural-Agent`** ← [LLMs are not superhuman at reading and writing neural network weights](https://www.seangoedecke.com/llms-are-not-superhuman-at-reading-and-writing-neural-network-weights/) (mots : network, neural)
-- **relancer avec `Console`** ← [LLMs opening up new alpha opportunities in systematic trading - The TRADE](https://www.thetradenews.com/tradeplus/llms-opening-up-new-alpha-opportunities-in-systematic-trading/) (mots : alpha, trading)
-- **À surveiller pour `NeuralDBG-Engine`** ← [Show HN: Uncracked City, detective game where you question LLM suspects that lie](https://uncracked.city) (llm)
-- **À surveiller pour `Aladin`** ← [KKKKhazix/agent-autoloop ★4210](https://github.com/KKKKhazix/agent-autoloop) (agent)
-**Idée de nouveau repo pour la section S-2** : [Quant Trading 2026: How It Works, Strategies & Firms | Quantt](https://www.quantt.co.uk/resources/quant-trading-complete-guide)
+- **intégrer dans `NeuralDBG-Engine`** ← [HypEx causal ★138 — dernier push 2026-11-16](https://github.com/sb-ai-lab/HypEx) (mots : causal, github)
+- **intégrer dans `LifeTrack`** ← [habit-watcher Tauri ★50 — dernier push 2022-12-11](https://github.com/n4ze3m/habit-watcher) (mots : habit, tauri)
+- **relancer avec `DataLint`** ← [Imitation Bootstrapped Multi-Agent Reinforcement Learning](http://arxiv.org/abs/2611.18543v1) (mots : agent, learning, multi)
+- **intégrer dans `Aladin`** ← [6 Hours of YouTube and 85 handtyped pages of notes on LLM Inference – Start here](https://github.com/samir-sarwar/samir-vllm) (mots : inference, llm)
+- **relancer avec `Astral`** ← [hitkeeen/blender-ai-mcp-addon ★1868](https://github.com/hitkeeen/blender-ai-mcp-addon) (mots : agent, multi)
+- **relancer avec `Odin`** ← [LLM Model Updates: New AI Model Releases (November 2026)](https://llmbenchmark.ai/model-updates) (mots : llm, model)
+- **relancer avec `Prompt2Model`** ← [LLM News Today (November 2026) â€“ AI Model Releases](https://llm-stats.com/ai-news) (mots : llm, model)
+- **relancer avec `Metatron`** ← [Large language model developments](https://pmc.ncbi.nlm.nih.gov/articles/PMC13730654/) (mots : language, model)
 
-- **NeuralDBG** : Intégrer l'agent de Momentic pour détecter des bugs en temps réel dans les applications PyTorch ← [Hacker News] Momentic  
-- **Neural-Agent** : Améliorer la gestion des poids de réseaux neuronaux en s'appuyant sur l'article sur les limites des LLM ← [Hacker News] LLMs are not superhuman  
-- **Metatron-clean** : Ajouter une logique d'abductive reasoning pour expliquer les erreurs et suivre les régressions ← [Concurrents suivis] Metatron  
-- **OpenQuant** : Intégrer des stratégies de trading systématique basées sur les opportunités d'alpha mentionnées par Exa ← [Exa — veille sémantique web] LLMs opening up new alpha  
-- **Aladin** : Explorer la réutilisation de raisonnements via CPU-ARC pour optimiser les architectures LLM ← [arXiv cs.AI] CPU-ARC  
-- **NeuralPrune** : Utiliser des techniques de quantification et de redondance inspirées de Memorilla pour pruner les modèles ← [arXiv cs.AI] Memorilla  
-- **Oblivion** : Développer un IDE Tauri + Monaco avec des fonctionnalités de monitoring observabilité (Onlook) ← [Concurrents suivis] Oblivion  
-- **TokenWise** : Implémenter un système de réduction des coûts token basé sur l'analyse de HGhub et des optimisations GitHub ← [GitHub — nouveaux repos qui montent] HGhub
+- **NeuralDBG-Engine** : Intégrer les techniques de "Weight-Space Programming" pour debugger les modèles via manipulation directe des poids ← arXiv: WeightBench
+- **OpenQuant** : Adopter l'architecture "Imitation Bootstrapped MARL" pour MiroFish (swarm LLM) afin d'améliorer la coordination multi-agents ← arXiv: Imitation Bootstrapped Multi-Agent RL
+- **Oblivion** : Implémenter le routeur multi-providers avec fallback auto inspiré de smolmaxxing pour l'inférence locale sur machines modestes ← HN: smolmaxxing (LLMs on small/old devices)
+- **Neural-Agent** : Utiliser "Elliptic Sampling" comme nouvel scheduler d'interpolation optimal pour l'auto-correction d'entraînement (stabilité convergence) ← arXiv: Elliptic Sampling
+- **Aladin** : Intégrer les embeddings positionnels modernes (RoPE, ALiBi, YaRN) analysés par Sebastian Raschka pour améliorer l'architecture Transformer recherche ← HN: Understanding Positional Embeddings
+- **Aquarium** : Développer un addon MCP "Blender-style" pour visualiser/scénariser les graphes de calcul PyTorch en 3D dans l'IDE Tauri ← GitHub: blender-ai-mcp-addon
+- **NeuroDose** : Créer un module "Cognitive Quant" s'inspirant de "Quant in the Age of AI" pour modéliser l'impact des suppléments sur la performance décisionnelle trading ← Exa: Quant in the Age of AI
+- **Console** : Intégrer le backtest harness HFT (hftbacktest) et l'architecture Lean (QuantConnect) comme backends d'exécution natifs pour la R&D quantitative ← Concurrents: hftbacktest, QuantConnect Lean
