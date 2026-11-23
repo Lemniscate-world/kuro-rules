@@ -1,31 +1,8 @@
 {
-  "generated_at": "2026-11-16T09:00:03.168136+00:00",
+  "generated_at": "2026-11-22T09:05:02.282858+00:00",
   "horizon_hours": 24,
   "late": [],
-  "due": [
-    {
-      "source": "github",
-      "repo": "exo-explore/exo",
-      "number": "2299",
-      "title": "Support for shared storage backend",
-      "url": "https://github.com/exo-explore/exo/issues/2299",
-      "reason": "mention",
-      "priority": "haute",
-      "updated_at": "2026-11-16T03:01:05Z",
-      "age_hours": 6.0
-    },
-    {
-      "source": "github",
-      "repo": "Lemniscate-world/kuro-rules",
-      "number": "",
-      "title": "Kuro workflow run failed for master branch",
-      "url": "https://api.github.com/notifications/threads/27244842978",
-      "reason": "ci_activity",
-      "priority": "normale",
-      "updated_at": "2026-11-16T00:12:24Z",
-      "age_hours": 8.8
-    }
-  ],
+  "due": [],
   "unverified": [],
   "followups": [],
   "collabs": []

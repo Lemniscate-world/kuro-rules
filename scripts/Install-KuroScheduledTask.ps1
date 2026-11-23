@@ -6,6 +6,7 @@
 #     SEUL orchestrant X. HeliumMarketing est supprime (merge).
 # Utilise schtasks.exe (les cmdlets ScheduledTasks echouent si WMI est corrompu).
 # Quotidien 06:00 : kuro_automate.py --daily            -> logs\kuro-daily.log
+# Quotidien 07:30 : kuro_review.py digest --post       -> logs\kuro-review.log (R126)
 # Lundi 07:00    : kuro_automate.py --daily --weekly --full -> logs\kuro-weekly.log
 # Dimanche 04:00 : Sync-ReposServer.ps1 (miroir ~/Documents -> serveur ~/repos)
 # Samedi 05:00   : fleet_sync_scheduled.ps1
@@ -123,6 +124,7 @@ $DbBackup = Join-Path $Root "scripts\kuro_db_backup.ps1"
 $CoworkPick = Join-Path $Root "run-cowork-pick.ps1"
 $Replica = Join-Path $Root "scripts\kuro_replica_push.py"
 $Replies = Join-Path $Root "scripts\kuro_replies.py"
+$Review = Join-Path $Root "scripts\kuro_review.py"
 $Watchdog = Join-Path $Root "scripts\kuro_watchdog_win.ps1"
 $ReplicaLog = Join-Path $env:USERPROFILE ".kuro\replica-push.log"
 
@@ -137,6 +139,7 @@ $Defs = @(
   @{ N = "KuroDbBackup"; TR = (Write-PsLauncher "KuroDbBackup" $DbBackup ""); SC = "DAILY"; At = "12:00" },
   @{ N = "KuroOracle"; TR = (Write-PsLauncher "KuroOracle" $CoworkPick ""); SC = "DAILY"; At = "08:00" },
   @{ N = "KuroReplies"; TR = (Write-PyLauncher "KuroReplies" $Replies "--gh --x --write" (Join-Path $Logs "kuro-replies.log")); SC = "DAILY"; At = "09:00" },
+  @{ N = "KuroReview"; TR = (Write-PyLauncher "KuroReview" $Review "digest --post" (Join-Path $Logs "kuro-review.log")); SC = "DAILY"; At = "07:30" },
   @{ N = "KuroReplicaPush"; TR = (Write-PyLauncher "KuroReplicaPush" $Replica "" $ReplicaLog); SC = "MINUTE"; At = "00:00"; Mo = "5" },
   # NOTE 24/10 : la tache du watchdog reseau avait DISPARU (log fige au 02/10,
   # serveur 192.168.1.84 down sans aucune alerte). Elle appartient au perimetre
@@ -170,5 +173,5 @@ foreach ($d in $Defs) {
 
 Write-Host "Installe (fenetres cachees) : KuroDaily 06:00, KuroWeekly lun 07:00, KuroSyncRepos dim 04:00,"
 Write-Host "KuroFleetSync sam 05:00, KuroXDaily 20:00 (X unifie hub+Helium), KuroDbBackup 12:00,"
-Write-Host "KuroOracle 08:00, KuroReplies 09:00, KuroReplicaPush /5min, KuroWatchdogWin /15min."
+Write-Host "KuroOracle 08:00, KuroReplies 09:00, KuroReview 07:30 (R126), KuroReplicaPush /5min, KuroWatchdogWin /15min."
 Write-Host "HeliumMarketing supprime (merge dans KuroXDaily). Robustesse : rattrapage creneaux + batterie."

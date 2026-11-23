@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -117,6 +117,30 @@ def db_epingle_divergence(epingle: Path) -> list[str]:
     return out
 
 
+def review_summary() -> list[str]:
+    """KPI R126 depuis ~/.kuro/review_state.json (silencieux si absent)."""
+    base = Path(os.environ.get("KURO_STATE_DIR", str(Path.home() / ".kuro")))
+    path = base / "review_state.json"
+    if not path.exists():
+        return []
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import kuro_review
+
+        state = kuro_review.load_state(path)
+        stats = kuro_review.compute_stats(state, date.today(), 30)
+    except Exception as exc:
+        return [f"(lecture revue impossible: {exc})"]
+    return [
+        "**Revue espacée (R126)**",
+        f"- Couverture {stats['coverage']:.0%} globale · "
+        f"{stats['coverage_active']:.0%} actifs · rétention {stats['retention']:.0%} · "
+        f"drift {stats['drift_rate']:.0%} · ponctualité {stats['punctuality']:.0%}",
+        f"- Backlog {stats['due']}/{stats['eligible']} · jamais revus {stats['never_reviewed']} · "
+        f"commits non revus {stats['changed_pending']}",
+    ]
+
+
 def actions_week(log_path: Path, days: int = 7) -> list[str]:
     """Lignes du journal des actions Kuro des N derniers jours."""
     if not log_path.exists():
@@ -167,6 +191,10 @@ def main() -> int:
     if divergence:
         lines += ["", "**Divergences daemon vs Epingle (>=15pts)**"]
         lines += divergence[:10]
+
+    review = review_summary()
+    if review:
+        lines += [""] + review
 
     if args.actions_log:
         acts = actions_week(Path(args.actions_log))

@@ -306,11 +306,13 @@ def test_hidden_tasks_health_tout_vert():
     # Perimetre v3 : 11 tâches Kuro (KuroReplies ajouté en session) + les 2
     # tâches OpenQuant RECREEES le 20/10 avec launchers caches (voir NOTE).
     # 24/10 : KuroWatchdogWin recréée (sa tâche avait disparu, log figé 02/10).
+    # 20/11 : KuroReview ajoutée (digest R126 quotidien).
     assert "KuroReplies" in doctor.HIDDEN_TASKS
+    assert "KuroReview" in doctor.HIDDEN_TASKS
     assert "OpenQuantWatchdog" in doctor.HIDDEN_TASKS
     assert "OpenQuantDiscovery" in doctor.HIDDEN_TASKS
     assert "KuroWatchdogWin" in doctor.HIDDEN_TASKS
-    assert len(doctor.HIDDEN_TASKS) == 14
+    assert len(doctor.HIDDEN_TASKS) == 15
 
 
 def test_hidden_tasks_health_fenetre_visible_signalee():

@@ -1,1 +1,1 @@
-NeuralDBG ajoute un observer AirLLM pour l'inférence par couches. 3 commits en 30j (1-7j), 62% d'activité. #NeuralDBG #ML #DeepLearning
+NeuralDBG boost la transparence avec un suivi des couches de traitement via AirLLM. 3 commits en 30 jours, 62% d'activité. #NeuralDBG #ML #DeepLearning

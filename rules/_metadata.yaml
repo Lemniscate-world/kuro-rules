@@ -142,3 +142,13 @@ overrides:
   rule_99_acquisition_tracker:
     packs: [lite, medium, heavy]
     description: "Acquisition tracker mandatory rule"
+
+  # Revue espacée du portfolio — always on (R126).
+  rule_126_ebbinghaus_review:
+    scope: company
+    priority: 3
+    trigger: always
+    paths: []
+    globs: []
+    description: "Revue espacée Ebbinghaus du portfolio — MANDATORY"
+    alwaysApply: true

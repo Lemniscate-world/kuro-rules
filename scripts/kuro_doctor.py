@@ -282,7 +282,7 @@ def scheduled_tasks_health(info, ok_results=TASK_OK_RESULTS):
 # powershell -WindowStyle Hidden) — elles reentrent au perimetre doctor.
 HIDDEN_TASKS = ("KuroAutoSync", "KuroDataSync", "KuroDaily", "KuroWeekly",
                 "KuroSyncRepos", "KuroFleetSync", "KuroXDaily", "KuroDbBackup",
-                "KuroOracle", "KuroReplies", "KuroReplicaPush",
+                "KuroOracle", "KuroReplies", "KuroReview", "KuroReplicaPush",
                 "OpenQuantDiscovery", "OpenQuantWatchdog",
                 # NOTE 24/10 : KuroWatchdogWin surveille le serveur Linux (15 min)
                 # mais sa tâche avait DISPARU — log figé au 02/10, serveur down

@@ -139,6 +139,9 @@ def main():
     fails += sh([PY, str(SCRIPTS / "generate_portfolio.py")], dry_run=a.dry_run)
     fails += sh([PY, str(SCRIPTS / "generate_blog.py"), "--apply" if write else "--dry-run"],
                 dry_run=a.dry_run)
+    # 3b. Revue espacée R126 : aligne l'état sur l'Épinglé (git au weekly).
+    fails += sh([PY, str(SCRIPTS / "kuro_review.py"), "sync", "--no-git"]
+                + (["--apply"] if write else []), dry_run=a.dry_run)
     # 4. Securite : PATCH reel seulement si write
     if write:
         fails += sh([PY, str(SCRIPTS / "kuro_security.py")], dry_run=a.dry_run)
@@ -178,6 +181,9 @@ def main():
         # 7. Resync agent : % Epingle recalculés depuis les faits git (R85).
         fails += sh([PY, str(SCRIPTS / "compute_progress.py"),
                      "--apply" if write else "--dry-run"], dry_run=a.dry_run)
+        # R126 : scan git hebdo (les commits invalident la mémoire du projet).
+        fails += sh([PY, str(SCRIPTS / "kuro_review.py"), "sync"]
+                    + (["--apply"] if write else []), dry_run=a.dry_run)
         fails += sh([PY, str(SCRIPTS / "kuro_radar.py"),
                      "--epingle", str(ROOT / "Epingle_Projets.md"),
                      "--append-truth", str(ROOT / "TRUTH_DAILY.md")], dry_run=a.dry_run)

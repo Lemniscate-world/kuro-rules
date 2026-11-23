@@ -1,1 +1,1 @@
-NeuralDBG (debugger PyTorch) ajoute un suivi d'AirLLM pour l'inférence en streaming (#81). 3 commits en 30 jours, 62% d'engagement. [link] #NeuralDBG #ML #DeepLearning
+NeuralDBG (debugger PyTorch) enhances live model performance with AirLLM for real-time monitoring (#81). 3 commits in 30 days, 62% engagement. [link] #NeuralDBG #ML #DeepLearning
