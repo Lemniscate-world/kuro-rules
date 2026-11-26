@@ -1,6 +1,8 @@
 """Tests kuro_strategy — OKR, pipeline, décisions (logique pure)."""
 
+import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
@@ -88,6 +90,43 @@ def test_resolve_metric_manual():
 
 def test_resolve_metric_pipeline():
     assert ks.resolve_metric("pipeline.interviews_7d", {}, FINANCE, METRICS, PIPELINE) == 1.0
+
+
+def test_resolve_metric_tresorerie_et_cash():
+    assert ks.resolve_metric("finance.treasury", {}, {"cash": 12.5}, METRICS, PIPELINE) == 12.5
+    assert ks.resolve_metric("finance.cash", {}, {"starting_cash": 3.0}, METRICS, PIPELINE) == 3.0
+    assert ks.resolve_metric("finance.treasury", {}, {"starting_cash": 7.0}, METRICS, PIPELINE) == 7.0
+    assert ks.resolve_metric("finance.treasury", {}, {}, METRICS, PIPELINE) is None
+
+
+def test_collect_pipeline_compte_les_signaux(tmp_path, monkeypatch):
+    today = date.today().isoformat()
+    old = (date.today() - timedelta(days=30)).isoformat()
+    p = tmp_path / "pipeline.local.json"
+    p.write_text(json.dumps({"entries": [
+        {"date": today, "type": "dm", "insight": "x"},
+        {"date": today, "type": "interview", "insight": "y"},
+        {"date": old, "type": "dm", "insight": "vieux"},
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(ks, "PIPELINE_FILE", p)
+    out = ks.collect_pipeline()
+    assert out["signals_7d"] == 2 and out["interviews_7d"] == 1
+
+
+def test_plan_compliance_separe_actifs_et_dormants(tmp_path, monkeypatch):
+    (tmp_path / "Actif" / ".git").mkdir(parents=True)
+    (tmp_path / "Dormant" / ".git").mkdir(parents=True)
+    import kuro_metrics
+    monkeypatch.setattr(kuro_metrics, "build_payload",
+                        lambda **k: {"projects": [
+                            {"name": "Actif", "velocity_per_week": 2.0, "tracked": True},
+                            {"name": "Dormant", "velocity_per_week": 0.0, "tracked": True},
+                        ]})
+    out = ks.plan_compliance(tmp_path)
+    assert out["sans_plan_actifs"] == ["Actif"]
+    assert out["dormants_sans_plan"] == 1
+    d = ks.decisions(FINANCE, METRICS, {"overall": "green", "total": 10, "failures": 0}, [], {"signals_7d": 2}, out)
+    assert any("1 repo(s) actif(s) sans PLAN.md" in x for x in d)
 
 
 def test_okr_progress_hit_et_miss():

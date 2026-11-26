@@ -33,6 +33,17 @@ def test_burn_et_runway_critiques(tmp_path):
     assert payload["status"] == "critical"
 
 
+def test_abonnements_engages_separes_du_burn(tmp_path):
+    data = base_data(subscriptions=[
+        {"label": "opencode", "amount": 10},
+        {"label": "deepseek", "amount": 10},
+    ])
+    payload = kf.compute(data, source_file=tmp_path / "f.json")
+    assert payload["subscriptions_monthly"] == 20.0
+    assert payload["burn_rate_monthly"] == 25.0, "le burn constate ne doit pas etre invente"
+    assert kf.compute(base_data(), source_file=tmp_path / "f.json")["subscriptions_monthly"] == 0.0
+
+
 def test_runway_infini_si_les_revenus_couvrent_le_burn(tmp_path):
     data = base_data()
     data["months"][0]["revenues"] = [{"label": "vente", "amount": 100}]

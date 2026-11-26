@@ -80,6 +80,26 @@ def month_list(data: dict) -> list[dict]:
     return parsed
 
 
+def subscriptions_monthly(data: dict) -> float:
+    """Somme des abonnements declares = engagement mensuel (pas le burn constate).
+
+    Le burn reste la moyenne des depenses reelles : on n'invente pas une depense
+    qui n'a pas encore ete payee. Les deux chiffres sont affiches separement.
+    """
+    subs = data.get("subscriptions")
+    if not isinstance(subs, list):
+        return 0.0
+    total = 0.0
+    for sub in subs:
+        if not isinstance(sub, dict):
+            continue
+        try:
+            total += float(sub.get("amount", 0) or 0)
+        except (TypeError, ValueError):
+            continue
+    return round(total, 2)
+
+
 def compute(data: dict, window: int = WINDOW_MONTHS, source_file: Path | None = None) -> dict:
     currency = str(data.get("currency", "USD")).upper()
     starting_cash = float(data.get("starting_cash", 0))
@@ -118,6 +138,7 @@ def compute(data: dict, window: int = WINDOW_MONTHS, source_file: Path | None = 
         "starting_cash": starting_cash,
         "months_analyzed": n,
         "burn_rate_monthly": burn_rate,
+        "subscriptions_monthly": subscriptions_monthly(data),
         "mrr_monthly": mrr,
         "net_burn_monthly": net_burn,
         "runway_months": runway_months,
@@ -241,6 +262,8 @@ def render(payload: dict) -> str:
         f"  Trésorerie   : {fmt_amount(payload['starting_cash'], cur)}",
         f"  Burn mensuel : {fmt_amount(payload['burn_rate_monthly'], cur)}"
         f"  (fenêtre {payload['months_analyzed']} mois)",
+        f"  Engagé       : {fmt_amount(payload.get('subscriptions_monthly', 0), cur)}/mois"
+        f"  (abonnements déclarés)",
         f"  MRR          : {fmt_amount(payload['mrr_monthly'], cur)}",
         f"  Net burn     : {fmt_amount(payload['net_burn_monthly'], cur)}",
         f"  Runway       : {payload['runway_label']}",

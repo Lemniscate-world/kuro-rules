@@ -5,7 +5,7 @@ Fusionne en un rapport unique (10-20 lignes) :
   - Finance   : kuro_finance (burn, runway, MRR) — R111, local
   - Exécution : kuro_metrics (vélocité, lead time, CI)
   - OKR       : strategy.local.json (objectifs chiffrés vs réalité mesurée)
-  - Pipeline  : pipeline.local.json (interviews Mom Test, insights, leads)
+  - Pipeline  : pipeline.local.json (signaux clients, insights, leads)
   - CI        : ci-status.json (santé des repos)
 
 Les "décisions à prendre" sont des règles déterministes (pas d'IA, pas de
@@ -37,6 +37,14 @@ STRATEGY_FILE = ROOT_DIR / "strategy.local.json"
 PIPELINE_FILE = ROOT_DIR / "pipeline.local.json"
 CI_FILE = ROOT_DIR / "ci-status.json"
 DOCS_DIR = ROOT_DIR.parent
+
+# Un "signal client" = tout contact réel avec le monde, pas seulement une interview
+# Mom Test : DM, réponse, feedback, usage propre, support. Même intention (R2),
+# canal plus large — sinon la métrique reste à 0 et ne mesure plus rien.
+SIGNAL_TYPES = {
+    "interview", "signal", "feedback", "insight",
+    "dm", "reply", "usage", "call", "email", "support",
+}
 
 
 def _load(path: Path) -> dict:
@@ -90,18 +98,24 @@ def collect_pipeline() -> dict:
     now = datetime.now()
     week_ago = now - timedelta(days=7)
     interviews_7d = 0
+    signals_7d = 0
     for e in entries:
+        try:
+            fresh = datetime.fromisoformat(str(e.get("date", ""))) >= week_ago
+        except ValueError:
+            continue
+        if not fresh:
+            continue
         if e.get("type") == "interview":
-            try:
-                if datetime.fromisoformat(str(e.get("date", ""))) >= week_ago:
-                    interviews_7d += 1
-            except ValueError:
-                continue
+            interviews_7d += 1
+        if e.get("type") in SIGNAL_TYPES:
+            signals_7d += 1
     last = max(entries, key=lambda e: str(e.get("date", ""))) if entries else None
     next_steps = [e for e in entries if e.get("next_step")][-3:]
     return {
         "total": len(entries),
         "interviews_7d": interviews_7d,
+        "signals_7d": signals_7d,
         "last": last,
         "next_steps": next_steps,
     }
@@ -120,12 +134,18 @@ def resolve_metric(key: str, obj: dict, finance: dict, metrics: dict, pipeline: 
     if key == "finance.runway":
         v = finance.get("runway_months")
         return None if v is None else float(v)
+    if key in ("finance.treasury", "finance.cash"):
+        # kuro_finance expose starting_cash ; build_payload l'alias en "cash".
+        v = finance.get("cash", finance.get("starting_cash"))
+        return None if v is None else float(v)
     if key == "metrics.velocity":
         return float((metrics.get("averages") or {}).get("velocity_per_week") or 0)
     if key == "metrics.lead_time":
         return (metrics.get("averages") or {}).get("lead_time_days")
     if key == "pipeline.interviews_7d":
         return float(pipeline.get("interviews_7d") or 0)
+    if key == "pipeline.signals_7d":
+        return float(pipeline.get("signals_7d", pipeline.get("interviews_7d")) or 0)
     return None
 
 
@@ -181,20 +201,32 @@ def plan_compliance(docs_dir: Path | None = None) -> dict[str, Any]:
                        if (child / "docs").exists() else list(child.glob("PLAN_*_2ANS.md"))) > 0)
         if not has_cap:
             sans_sousplan.append(child.name)
-    # Ne reclamer un cap 2 ans que pour les repos actifs (velocite > 0).
-    actifs_sans_cap: list[str] = []
-    if sans_sousplan:
+    # Activite reelle = velocite > 0. La date du dernier commit est polluee par
+    # les syncs de masse (32 repos "recents" a exactement 52 jours) : inutilisable.
+    vel: dict[str, float] = {}
+    tracked: dict[str, bool] = {}
+    if sans_plan or sans_sousplan:
         try:
             import kuro_metrics
             payload = kuro_metrics.build_payload()
-            vel = {str(p.get("name", "")).lower(): float(p.get("velocity_per_week") or 0)
-                   for p in payload.get("projects", [])}
+            for p in payload.get("projects", []):
+                name = str(p.get("name", "")).lower()
+                vel[name] = float(p.get("velocity_per_week") or 0)
+                tracked[name] = bool(p.get("tracked", True))
         except Exception:
-            vel = {}
-        actifs_sans_cap = [n for n in sans_sousplan if vel.get(n.lower(), 0) > 0]
+            pass
+
+    def _actif(name: str) -> bool:
+        key = name.lower()
+        return vel.get(key, 0) > 0 and tracked.get(key, True)
+
+    sans_plan_actifs = sorted([n for n in sans_plan if _actif(n)], key=str.lower)
+    actifs_sans_cap = sorted([n for n in sans_sousplan if _actif(n)], key=str.lower)
     return {"total": len(sans_plan) + len(avec_plan),
             "sans_plan": sorted(sans_plan, key=str.lower),
-            "actifs_sans_cap": sorted(actifs_sans_cap, key=str.lower)}
+            "sans_plan_actifs": sans_plan_actifs,
+            "dormants_sans_plan": len(sans_plan) - len(sans_plan_actifs),
+            "actifs_sans_cap": actifs_sans_cap}
 
 
 def campaign(metrics: dict, okrs: list[dict], pipeline: dict, plans: dict | None = None) -> dict[str, str]:
@@ -237,8 +269,9 @@ def campaign(metrics: dict, okrs: list[dict], pipeline: dict, plans: dict | None
         arene = f"{len(pivots)} candidat(s) pivot endormis — 1 signal Radar a reconvertir avant d'ouvrir un front"
     else:
         arene = "aucun signal dehors — lancer 1 ecoute Radar (R69) avant d'ouvrir un front"
-    if (plans.get("sans_plan") or []):
-        arene += f" · {len(plans['sans_plan'])} repos sans PLAN.md : pas de bataille sans carte"
+    sans_plan = plans.get("sans_plan_actifs", plans.get("sans_plan") or []) or []
+    if sans_plan:
+        arene += f" · {len(sans_plan)} repo(s) actif(s) sans PLAN.md : pas de bataille sans carte"
     return {"guerre": guerre, "bataille": bataille, "arene": arene,
             "gate_necessite": gate_n, "gate_consequences": gate_c}
 
@@ -253,11 +286,14 @@ def keyed_decisions(finance: dict, metrics: dict, ci: dict, okrs: list[dict], pi
     if runway is not None and runway < 3:
         out.append((
             "runway",
-            "Runway critique (< 3 mois) : priorité absolue revenus — lancer les "
-            "interviews R2 vers des clients payants avant toute nouvelle feature",
+            "Runway critique (< 3 mois) : priorité absolue revenus — parler à de vrais "
+            "prospects (DM, réponses, feedback) avant toute nouvelle feature",
         ))
-    if pipeline.get("interviews_7d", 0) == 0:
-        out.append(("pipeline_empty", "Pipeline vide cette semaine : planifier au moins 1 interview Mom Test (R2)"))
+    signals_7d = pipeline.get("signals_7d", pipeline.get("interviews_7d", 0))
+    if signals_7d == 0:
+        out.append(("pipeline_empty",
+                    "Pipeline vide cette semaine : aucun signal client (DM, réponse, feedback) — "
+                    "1 contact réel minimum, même court (R2)"))
     for o in okrs:
         if o["current"] is not None and not o["hit"] and (o["pct"] or 0) < 50:
             out.append((f"okr:{o['key']}",
@@ -268,10 +304,18 @@ def keyed_decisions(finance: dict, metrics: dict, ci: dict, okrs: list[dict], pi
     if ci and ci.get("failures"):
         out.append(("ci", f"CI : {ci['failures']} check(s) en échec — le guardian diagnostique, corrige la cause racine"))
     plans = plans or {}
-    sans_plan = plans.get("sans_plan") or []
+    # On ne reclame un PLAN.md qu'aux repos qui bougent vraiment : exiger 41 plans
+    # de repos dormants fabrique une dette qui ne se paie jamais (decision R12).
+    if "sans_plan_actifs" in plans:
+        sans_plan = plans.get("sans_plan_actifs") or []
+        dormants = int(plans.get("dormants_sans_plan") or 0)
+    else:
+        sans_plan = plans.get("sans_plan") or []
+        dormants = 0
     if sans_plan:
         top = ", ".join(sans_plan[:5]) + ("…" if len(sans_plan) > 5 else "")
-        out.append(("plans", f"Plans : {len(sans_plan)} repos sans PLAN.md ({top}) — ecrire la carte avant le pick, sinon le worker tourne aveugle (R12)"))
+        suffix = f" · {dormants} dormant(s) hors périmètre" if dormants else ""
+        out.append(("plans", f"Plans : {len(sans_plan)} repo(s) actif(s) sans PLAN.md ({top}){suffix} — ecrire la carte avant le pick, sinon le worker tourne aveugle (R12)"))
     sans_cap = plans.get("actifs_sans_cap") or []
     if sans_cap:
         top = ", ".join(sans_cap[:5]) + ("…" if len(sans_cap) > 5 else "")
@@ -564,6 +608,7 @@ def build_payload(track: bool = True) -> dict[str, Any]:
             "runway_months": finance.get("runway_months"),
             "burn_rate_monthly": finance.get("burn_rate_monthly"),
             "mrr_monthly": finance.get("mrr_monthly"),
+            "committed_monthly": finance.get("subscriptions_monthly"),
         },
         "execution": {
             "velocity": (metrics.get("averages") or {}).get("velocity_per_week"),
@@ -574,6 +619,7 @@ def build_payload(track: bool = True) -> dict[str, Any]:
         "pipeline": {
             "total": pipeline.get("total", 0),
             "interviews_7d": pipeline.get("interviews_7d", 0),
+            "signals_7d": pipeline.get("signals_7d", pipeline.get("interviews_7d", 0)),
             "last_insight": (pipeline.get("last") or {}).get("insight"),
             "next_steps": [e.get("next_step") for e in pipeline.get("next_steps", []) if e.get("next_step")],
         },
@@ -587,9 +633,12 @@ def build_payload(track: bool = True) -> dict[str, Any]:
 def render(payload: dict[str, Any]) -> str:
     f, ex = payload["finance"], payload["execution"]
     cur = "USD"
+    finance_line = f"  Finance  : caisse {f['cash']} {cur} · burn {f['burn']} · MRR {f['mrr']} · runway {f['runway_label']}"
+    if f.get("committed_monthly") is not None:
+        finance_line += f" · engagé {f['committed_monthly']} {cur}/mois"
     lines = [
         f"DIGEST STRATÉGIQUE — {payload['generated_at'][:10]}",
-        f"  Finance  : caisse {f['cash']} {cur} · burn {f['burn']} · MRR {f['mrr']} · runway {f['runway_label']}",
+        finance_line,
         f"  Exécution: vélocité {ex['velocity']} c/sem · lead time {ex['lead_time']} j"
         f" · CI {ex['ci'].get('total', 0) - ex['ci'].get('failures', 0)}/{ex['ci'].get('total', 0)} vert",
         "  OKR:",
@@ -597,7 +646,8 @@ def render(payload: dict[str, Any]) -> str:
     for o in payload["okr"]:
         lines.append(_fmt_okr(o))
     p = payload["pipeline"]
-    lines.append(f"  Pipeline : {p['total']} entrée(s) · {p['interviews_7d']} interview(s) 7j")
+    signals = p.get("signals_7d", p.get("interviews_7d", 0))
+    lines.append(f"  Pipeline : {p['total']} entrée(s) · {signals} signal(aux) client 7j")
     if p["last_insight"]:
         lines.append(f"    Dernière insight : {p['last_insight']}")
     for ns in p["next_steps"]:
@@ -611,9 +661,12 @@ def render(payload: dict[str, Any]) -> str:
         lines.append(f"    Gate : {camp.get('gate_necessite')}")
         lines.append(f"           {camp.get('gate_consequences')}")
     pl = payload.get("plans") or {}
-    if pl and (pl.get("sans_plan") or pl.get("actifs_sans_cap")):
-        lines.append(f"  Plans : {len(pl.get('sans_plan') or [])} sans PLAN.md · "
-                     f"{len(pl.get('actifs_sans_cap') or [])} actifs sans cap 2 ans")
+    actifs_sans_plan = pl.get("sans_plan_actifs", pl.get("sans_plan") or [])
+    if pl and (actifs_sans_plan or pl.get("actifs_sans_cap")):
+        dormant = int(pl.get("dormants_sans_plan") or 0)
+        suffix = f" · {dormant} dormants hors périmètre" if dormant else ""
+        lines.append(f"  Plans : {len(actifs_sans_plan)} actif(s) sans PLAN.md"
+                     f" · {len(pl.get('actifs_sans_cap') or [])} actifs sans cap 2 ans{suffix}")
     lines.extend(_fmt_decisions(payload.get("decisions") or []))
     lines.extend(_fmt_resolved(payload.get("resolved") or []))
     return "\n".join(lines)
