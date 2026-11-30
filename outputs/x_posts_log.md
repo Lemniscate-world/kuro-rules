@@ -26,3 +26,4 @@
 | 2026-11-11 | hub | Forma | Forma (AI-powered insurance claims processing): Ignores Git  | 6af4d7a7ea20f5e010e5978d |
 | 2026-11-12 | hub | Forma | Ce qu'on a appris sur Forma : un comparateur d'embeddings pr | 6af6217948a8bf93e422ca5b |
 | 2026-11-15 | hub | Epure | Epure (ingénierie assistée par IA) : Tests hermetiques, plan | 6af974d376c23bf1c76b81e9 |
+| 2026-11-29 | hub | Horcruxe Labs | Horcruxe Labs (laboratoire de recherche personnelle) : Tests | 6b0c880329c771e720d3c075 |

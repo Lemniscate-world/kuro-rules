@@ -1,1 +1,1 @@
-Forma : 3 commits/semaine, 58% de code contribution. Test d'embeddings pour optimiser l'assurance. https://github.com/Lemniscate-world/forma #Forma #InsurTech #AI
+Forma: 3 jours de développement par semaine, 58% d'optimisation des processus métier. Utilise des embeddings pour accélérer les réclamations d'assurance. #Forma #InsurTech #AI

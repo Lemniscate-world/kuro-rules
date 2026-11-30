@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T07:52:43.165172+00:00",
+  "generated_at": "2026-11-30T10:40:49.907141+00:00",
   "mcp_endpoint": "https://mcp.any.do/sse",
   "usage": "Connecter Claude (Settings > Connectors > https://mcp.any.do/sse) puis coller les titres, ex: '@Any.do ajoute [titre] avec rappel lundi 10h'",
   "tasks": [
@@ -16,7 +16,7 @@
       "due": ""
     },
     {
-      "title": "Runway critique (< 3 mois) : priorité absolue revenus — lancer les interviews R2 vers des clients payants avant toute no",
+      "title": "Runway critique (< 3 mois) : priorité absolue revenus — parler à de vrais prospects (DM, réponses, feedback) avant toute",
       "source": "strategy.decision",
       "date": "",
       "due": "",
@@ -25,22 +25,22 @@
       "tag": "NEW"
     },
     {
-      "title": "Pipeline vide cette semaine : planifier au moins 1 interview Mom Test (R2)",
+      "title": "Pipeline vide cette semaine : aucun signal client (DM, réponse, feedback) — 1 contact réel minimum, même court (R2)",
       "source": "strategy.decision",
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 56,
-      "tag": "J56"
+      "age_days": 63,
+      "tag": "J63"
     },
     {
-      "title": "OKR 'Interviews Mom Test / semaine' sous 50% (0.0/3.0) : plan d'action cette semaine",
+      "title": "OKR 'Signaux clients (DM, réponses, feedback) / semaine' sous 50% (0.0/3.0) : plan d'action cette semaine",
       "source": "strategy.decision",
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 71,
-      "tag": "J71"
+      "age_days": 4,
+      "tag": "J4"
     },
     {
       "title": "OKR 'Premier revenu MRR (USD) — palier 1' sous 50% (0.0/10.0) : plan d'action cette semaine",
@@ -48,8 +48,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 71,
-      "tag": "J71"
+      "age_days": 78,
+      "tag": "J78"
     },
     {
       "title": "OKR 'MRR palier 2 (USD) — activé après palier 1' sous 50% (0.0/100.0) : plan d'action cette semaine",
@@ -57,8 +57,17 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 71,
-      "tag": "J71"
+      "age_days": 78,
+      "tag": "J78"
+    },
+    {
+      "title": "OKR 'Trésorerie minimale (USD) — couvrir 6 mois de burn' sous 50% (0.0/150.0) : plan d'action cette semaine",
+      "source": "strategy.decision",
+      "date": "",
+      "due": "",
+      "status": "NEW",
+      "age_days": 0,
+      "tag": "NEW"
     },
     {
       "title": "OKR 'Commits / semaine (moyenne repos actifs)' sous 50% (0.13/10.0) : plan d'action cette semaine",
@@ -66,8 +75,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 71,
-      "tag": "J71"
+      "age_days": 78,
+      "tag": "J78"
     },
     {
       "title": "Vélocité moyenne < 1 commit/semaine : choisir UN projet focus et livrer",
@@ -75,17 +84,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 52,
-      "tag": "J52"
-    },
-    {
-      "title": "CI : 1 check(s) en échec — le guardian diagnostique, corrige la cause racine",
-      "source": "strategy.decision",
-      "date": "",
-      "due": "",
-      "status": "OPEN",
-      "age_days": 71,
-      "tag": "J71"
+      "age_days": 59,
+      "tag": "J59"
     }
   ]
 }

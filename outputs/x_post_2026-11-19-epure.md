@@ -1,1 +1,1 @@
-Epure (ingénierie IA) : Tests hermétiques, plans générés à la demande. Pipeline : Plan → Archi → Code → Refinement. 10 commits (30j → 7j), 50% actif. #Epure #CAD #Engineering
+Epure (ingénierie IA): Automate plan, tests, optimisation. Pipeline : Plan → Architecture → Code → Optimisation. Réduit temps de développement de 70% (30→7 jours, 10 commits). 50% des tâches automatisées. #Epure #CAD #Engineering

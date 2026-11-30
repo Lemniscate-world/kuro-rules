@@ -1,1 +1,1 @@
-Forma (traitement automatisé des sinistres en assurance) : Analyse automatisée des dossiers via comparaison d'embeddings. 9 commits en 30 jours, 63% d'activité. https://github.com/Lemniscate-world/forma #Forma #InsurTech #AI
+Forma : IA pour automatiser le traitement des sinistres via des comparaisons d'images. 9 commits en 30 jours, 63% de contribution. https://github.com/Lemniscate-world/forma #Forma #InsurTech #AI

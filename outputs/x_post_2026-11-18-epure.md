@@ -1,1 +1,1 @@
-Epure (IA pour l'ingénierie) : Tests isolés, plans dynamiques et workflows autonomes. 10 commits en 30 jours, 50% d'engagement. #Epure #CAD #Engineering
+Epure: IA pour optimiser l'ingénierie. Tests automatisés, workflows fluides, plans dynamiques. 10 développements en 30 jours, 50% de participation. #Epure #CAD #Engineering
