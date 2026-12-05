@@ -1,446 +1,138 @@
 {
-  "generated_at": "2026-09-14T13:36:02+00:00",
-  "overall": "red",
+  "generated_at": "2026-12-05T13:31:25+00:00",
+  "overall": "green",
   "repos": [
-    {
-      "name": "Lemniscate-world/kuro-rules",
-      "health": "red",
-      "workflows": [
-        {
-          "name": "Kuro Rules Compliance",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/34835155732",
-          "updated_at": "2026-09-14T10:50:34Z"
-        },
-        {
-          "name": "Rules Audit",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/34835155669",
-          "updated_at": "2026-09-14T10:50:32Z"
-        },
-        {
-          "name": "Push on master",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/34835155160",
-          "updated_at": "2026-09-14T10:51:47Z"
-        },
-        {
-          "name": "Kuro",
-          "status": "completed",
-          "conclusion": "failure",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/34831750638",
-          "updated_at": "2026-09-14T10:11:42Z"
-        },
-        {
-          "name": "kuro-rules-guard",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/34827578960",
-          "updated_at": "2026-09-14T09:22:34Z"
-        },
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/34682632436",
-          "updated_at": "2026-09-12T08:13:01Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Astral",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Astral/actions/runs/34783667368",
-          "updated_at": "2026-09-13T21:24:38Z"
-        },
-        {
-          "name": "kuro-rules-compliance",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Astral/actions/runs/32950662866",
-          "updated_at": "2026-08-26T09:00:18Z"
-        },
-        {
-          "name": "Push on main",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Astral/actions/runs/32950660567",
-          "updated_at": "2026-08-26T09:01:31Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Astral/actions/runs/32563703584",
-          "updated_at": "2026-08-22T09:00:18Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Automatons",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Automatons/actions/runs/34778979780",
-          "updated_at": "2026-09-13T19:53:00Z"
-        },
-        {
-          "name": "kuro-rules-compliance",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Automatons/actions/runs/32950672057",
-          "updated_at": "2026-08-26T09:00:21Z"
-        },
-        {
-          "name": "Push on main",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Automatons/actions/runs/32950670659",
-          "updated_at": "2026-08-26T09:01:12Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Automatons/actions/runs/32563704675",
-          "updated_at": "2026-08-22T09:00:06Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Datalint",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Datalint/actions/runs/34415036956",
-          "updated_at": "2026-09-09T23:02:41Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Datalint/actions/runs/32563706454",
-          "updated_at": "2026-08-22T08:59:54Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Logos",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Logos/actions/runs/34404810629",
-          "updated_at": "2026-09-09T21:05:48Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Logos/actions/runs/32563707536",
-          "updated_at": "2026-08-22T09:00:20Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Metatron",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Metatron/actions/runs/34683978715",
-          "updated_at": "2026-09-12T08:44:09Z"
-        },
-        {
-          "name": "Build",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Metatron/actions/runs/32666563433",
-          "updated_at": "2026-08-23T21:08:29Z"
-        },
-        {
-          "name": "Push on main",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Metatron/actions/runs/32666563241",
-          "updated_at": "2026-08-23T21:09:33Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Metatron/actions/runs/32563709121",
-          "updated_at": "2026-08-22T09:00:22Z"
-        }
-      ]
-    },
     {
       "name": "LambdaSection/NeuralDBG",
       "health": "green",
       "workflows": [
         {
+          "name": "Code Quality: Scheduled",
+          "status": "completed",
+          "conclusion": "success",
+          "attempt": 1,
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/47501338689",
+          "updated_at": "2026-12-05T08:53:52Z"
+        },
+        {
+          "name": "Scheduled",
+          "status": "completed",
+          "conclusion": "success",
+          "attempt": 1,
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/47501337477",
+          "updated_at": "2026-12-05T08:53:50Z"
+        },
+        {
+          "name": "Kuro Rules Compliance",
+          "status": "completed",
+          "conclusion": "success",
+          "attempt": 1,
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/47378716874",
+          "updated_at": "2026-12-04T16:41:32Z"
+        },
+        {
           "name": "Validation Pipeline (R108)",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34841936461",
-          "updated_at": "2026-09-14T12:11:44Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/47354485268",
+          "updated_at": "2026-12-04T14:31:10Z"
         },
         {
           "name": "Pre-commit",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778426",
-          "updated_at": "2026-09-14T11:00:06Z"
-        },
-        {
-          "name": "Qodo Code Review",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778395",
-          "updated_at": "2026-09-14T10:58:54Z"
-        },
-        {
-          "name": "Codacy",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778381",
-          "updated_at": "2026-09-14T11:08:58Z"
-        },
-        {
-          "name": "Code Quality Review",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778369",
-          "updated_at": "2026-09-14T10:59:57Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499525170",
+          "updated_at": "2026-11-08T16:24:27Z"
         },
         {
           "name": "CI",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778340",
-          "updated_at": "2026-09-14T11:00:55Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499525111",
+          "updated_at": "2026-11-08T16:24:51Z"
         },
         {
-          "name": "Build",
+          "name": "kuro-rules-compliance",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778336",
-          "updated_at": "2026-09-14T10:58:27Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499525051",
+          "updated_at": "2026-11-08T16:22:11Z"
+        },
+        {
+          "name": "Code Quality Review",
+          "status": "completed",
+          "conclusion": "success",
+          "attempt": 1,
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499525010",
+          "updated_at": "2026-11-08T16:23:01Z"
         },
         {
           "name": "Security Scans (Bandit, Safety & Trivy)",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778333",
-          "updated_at": "2026-09-14T10:58:50Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499525007",
+          "updated_at": "2026-11-08T16:22:40Z"
         },
         {
-          "name": "Kuro Rules Compliance",
+          "name": "Codacy",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778324",
-          "updated_at": "2026-09-14T10:58:18Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524970",
+          "updated_at": "2026-11-08T16:30:51Z"
         },
         {
-          "name": "kuro-rules-compliance",
+          "name": "Qodo Code Review",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835778308",
-          "updated_at": "2026-09-14T10:58:10Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524959",
+          "updated_at": "2026-11-08T16:22:40Z"
+        },
+        {
+          "name": "Release Please",
+          "status": "completed",
+          "conclusion": "success",
+          "attempt": 1,
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524956",
+          "updated_at": "2026-11-08T16:25:13Z"
         },
         {
           "name": "Code Quality: Push on main",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835777601",
-          "updated_at": "2026-09-14T10:59:35Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524936",
+          "updated_at": "2026-11-08T16:23:42Z"
+        },
+        {
+          "name": "Build",
+          "status": "completed",
+          "conclusion": "success",
+          "attempt": 1,
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524895",
+          "updated_at": "2026-11-08T16:22:32Z"
         },
         {
           "name": "Push on main",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835777599",
-          "updated_at": "2026-09-14T11:00:11Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524725",
+          "updated_at": "2026-11-08T16:23:54Z"
         },
         {
           "name": "pages build and deployment",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34835777261",
-          "updated_at": "2026-09-14T10:59:00Z"
-        },
-        {
-          "name": "Code Quality: Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34684426306",
-          "updated_at": "2026-09-12T08:54:27Z"
-        },
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/34684425532",
-          "updated_at": "2026-09-12T08:54:50Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/NeuralPaper",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralPaper/actions/runs/34577082012",
-          "updated_at": "2026-09-11T08:02:04Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/NeuralPaper/actions/runs/32563710986",
-          "updated_at": "2026-08-22T09:00:25Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Odin",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Odin/actions/runs/34759314713",
-          "updated_at": "2026-09-13T13:16:36Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Odin/actions/runs/32563712550",
-          "updated_at": "2026-08-22T09:00:24Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/Sugar",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Sugar/actions/runs/34326638980",
-          "updated_at": "2026-09-09T08:00:11Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/Sugar/actions/runs/32563713940",
-          "updated_at": "2026-08-22T09:00:34Z"
-        }
-      ]
-    },
-    {
-      "name": "LambdaSection/TokenWise",
-      "health": "green",
-      "workflows": [
-        {
-          "name": "Scheduled",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/TokenWise/actions/runs/34542714749",
-          "updated_at": "2026-09-10T23:34:57Z"
-        },
-        {
-          "name": "kuro-rules-compliance",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/TokenWise/actions/runs/32950760468",
-          "updated_at": "2026-08-26T09:01:17Z"
-        },
-        {
-          "name": "Push on master",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/TokenWise/actions/runs/32950759199",
-          "updated_at": "2026-08-26T09:02:10Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/LambdaSection/TokenWise/actions/runs/32563715643",
-          "updated_at": "2026-08-22T09:00:10Z"
+          "url": "https://github.com/LambdaSection/NeuralDBG/actions/runs/42499524026",
+          "updated_at": "2026-11-08T16:23:01Z"
         }
       ]
     },
@@ -453,32 +145,24 @@
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/34829152731",
-          "updated_at": "2026-09-14T09:40:50Z"
+          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/47501229732",
+          "updated_at": "2026-12-05T08:52:24Z"
         },
         {
           "name": "pages build and deployment",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/34829152205",
-          "updated_at": "2026-09-14T09:40:23Z"
+          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/47501229564",
+          "updated_at": "2026-12-05T08:52:13Z"
         },
         {
           "name": "Scheduled",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/34522413515",
-          "updated_at": "2026-09-10T19:48:02Z"
-        },
-        {
-          "name": "CodeQL",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/34391044602",
-          "updated_at": "2026-09-09T18:47:38Z"
+          "url": "https://github.com/Lemniscate-world/Lemniscate-world/actions/runs/47165215249",
+          "updated_at": "2026-12-03T17:42:15Z"
         }
       ]
     },
@@ -487,74 +171,67 @@
       "health": "green",
       "workflows": [
         {
-          "name": "CI",
+          "name": "github_actions in /. - Update #1744892384",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/34833138648",
-          "updated_at": "2026-09-14T10:27:18Z"
+          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/46698159209",
+          "updated_at": "2026-12-01T17:02:02Z"
         },
         {
-          "name": "kuro-rules-compliance",
+          "name": "github_actions in /. - Update #1670679245",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/34833138635",
-          "updated_at": "2026-09-14T10:26:02Z"
+          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/41327112453",
+          "updated_at": "2026-11-01T16:36:10Z"
+        }
+      ]
+    },
+    {
+      "name": "Lemniscate-world/kuro-rules",
+      "health": "green",
+      "workflows": [
+        {
+          "name": "Kuro",
+          "status": "in_progress",
+          "conclusion": null,
+          "attempt": 1,
+          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/47525359421",
+          "updated_at": "2026-12-05T13:30:29Z"
         },
         {
-          "name": "Push on master",
+          "name": "kuro-rules-guard",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/34833137538",
-          "updated_at": "2026-09-14T10:32:19Z"
+          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/47521430824",
+          "updated_at": "2026-12-05T12:46:39Z"
         },
         {
-          "name": "Scheduled",
+          "name": "Kuro Rules Compliance",
           "status": "completed",
           "conclusion": "success",
           "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/34558466333",
-          "updated_at": "2026-09-11T03:32:18Z"
-        },
-        {
-          "name": "github_actions in /. - Update #1549899233",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/33533152269",
-          "updated_at": "2026-09-01T16:40:33Z"
-        },
-        {
-          "name": "CodeQL Setup",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/32563719839",
-          "updated_at": "2026-08-22T09:01:25Z"
-        },
-        {
-          "name": "github_actions in /. - Update #1499386501",
-          "status": "completed",
-          "conclusion": "success",
-          "attempt": 1,
-          "url": "https://github.com/Lemniscate-world/LifeTrack/actions/runs/30708485672",
-          "updated_at": "2026-08-01T16:36:28Z"
+          "url": "https://github.com/Lemniscate-world/kuro-rules/actions/runs/47378782983",
+          "updated_at": "2026-12-04T16:41:41Z"
         }
       ]
     }
   ],
   "no_ci": [
     "LambdaSection/.github",
-    "LambdaSection/Cesium"
+    "LambdaSection/Astral",
+    "LambdaSection/Automatons",
+    "LambdaSection/Cesium",
+    "LambdaSection/Datalint",
+    "LambdaSection/Logos",
+    "LambdaSection/Metatron",
+    "LambdaSection/NeuralPaper",
+    "LambdaSection/Odin",
+    "LambdaSection/Sugar",
+    "LambdaSection/TokenWise",
+    "Lemniscate-world/Horcruxe-Labs"
   ],
-  "actions": [
-    {
-      "repo": "Lemniscate-world/kuro-rules",
-      "workflow": "Kuro",
-      "action": "rerun_would_trigger",
-      "detail": "dry-run: rerun run 34831750638"
-    }
-  ]
+  "actions": []
 }
