@@ -160,5 +160,6 @@ overrides:
     trigger: always
     paths: []
     globs: []
+    packs: [lite, medium, heavy]
     description: "Un seul problème à la fois — backlog, preuve, garde-fou, puis suivant"
     alwaysApply: true

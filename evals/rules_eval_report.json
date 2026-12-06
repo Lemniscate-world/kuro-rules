@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-08T16:09:45+00:00",
+  "generated_at": "2026-12-06T23:12:18+00:00",
   "total": 10,
   "passed": 10,
   "failed": 0,
@@ -18,7 +18,7 @@
     {
       "id": "index_in_sync",
       "ok": true,
-      "detail": "63 regles indexees"
+      "detail": "65 regles indexees"
     },
     {
       "id": "checklist_no_violated",
@@ -28,7 +28,7 @@
     {
       "id": "checklist_mandatory_listed",
       "ok": true,
-      "detail": "17 mandatory listees"
+      "detail": "18 mandatory listees"
     },
     {
       "id": "session_summary_exists",
@@ -48,7 +48,7 @@
     {
       "id": "metadata_valid",
       "ok": true,
-      "detail": "17 overrides valides"
+      "detail": "19 overrides valides"
     },
     {
       "id": "rule_files_hygiene",

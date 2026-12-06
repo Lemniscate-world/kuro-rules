@@ -40,7 +40,7 @@ LOCK_PATH = ROOT / "evals" / "frozen_eval.lock.json"
 # Regles mandatory (COMPLIANCE_CHECKLIST section 🔴🔴) — spec figee de l'eval.
 MANDATORY_RULES = [
     "R1", "R4", "R7", "R8", "R11", "R36", "R41", "R42", "R67",
-    "R74", "R76", "R79", "R82", "R89", "R94", "R99", "R100",
+    "R74", "R76", "R79", "R82", "R89", "R94", "R99", "R100", "R127",
 ]
 
 REDIRECTOR_RE = re.compile(r"^-\s+\*\*(rule_[A-Za-z0-9_]+)\*\*", flags=re.M)

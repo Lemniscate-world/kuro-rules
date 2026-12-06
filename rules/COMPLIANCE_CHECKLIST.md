@@ -29,6 +29,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R94 | ✅ DONE | Daily X Post generated at session end |
 | R99 | ✅ DONE | Acquisition Tracker updated after each marketing action |
 | R100 | ✅ DONE | Compliance Checklist verified at session start (rules/rule_100_session_compliance.md) |
+| R127 | ✅ DONE | Un seul problème à la fois — backlog, preuve, garde-fou (rules/rule_127_one_error_at_a_time.md) |
 
 ## 🔵 RÈGLES OPTIONNELLES (N-A autorisé si non applicable)
 

@@ -50,7 +50,7 @@ def test_rule_numbers_parsing():
 
 
 def test_mandatory_files_are_exactly_lite():
-    """Les 17 IDs mandatory decomptent en 11 fichiers — tous en pack lite.
+    """Les 18 IDs mandatory decomptent en 12 fichiers — tous en pack lite.
 
     Contre-preuve du bug 29/10 : le matching errone en classait 55/63,
     ce qui ecrasait la perf de lite a 19% alors qu'il couvre 100% des
@@ -58,10 +58,10 @@ def test_mandatory_files_are_exactly_lite():
     """
     membership = gen_rule_packs.rule_packs(gen_rule_packs.load_metadata())
     mand_nums = gen_rule_packs.mandatory_rule_numbers()
-    assert len(mand_nums) == 17
+    assert len(mand_nums) == 18
     mand_files = sorted(n for n in membership
                         if gen_rule_packs.rule_numbers(n) & mand_nums)
-    assert len(mand_files) == 11
+    assert len(mand_files) == 12
     lite = sorted(n for n, packs in membership.items() if "lite" in packs)
     assert lite == mand_files
 
