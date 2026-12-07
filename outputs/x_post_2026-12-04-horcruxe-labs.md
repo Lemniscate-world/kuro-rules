@@ -1,0 +1,1 @@
+Horcruxe Labs : Tests portables + surveillance d'inactivité (sans event_bus). Logique de calcul T1-T4 + mécanisation de pivots. 5 commits en 30 jours (5-7j), 35% d'activité. https://github.com/Lemniscate-world/Horcruxe-Labs #HorcruxeLabs #Research #Memory

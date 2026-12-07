@@ -1,1 +1,1 @@
-Forma: 3 jours de développement par semaine, 58% d'optimisation des processus métier. Utilise des embeddings pour accélérer les réclamations d'assurance. #Forma #InsurTech #AI
+Forma utilise l’IA pour accélérer le traitement des réclamations d’assurance, avec 58 % d’optimisation des processus. #Forma #InsurTech #AI

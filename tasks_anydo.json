@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T10:40:49.907141+00:00",
+  "generated_at": "2026-12-07T08:46:52.535166+00:00",
   "mcp_endpoint": "https://mcp.any.do/sse",
   "usage": "Connecter Claude (Settings > Connectors > https://mcp.any.do/sse) puis coller les titres, ex: '@Any.do ajoute [titre] avec rappel lundi 10h'",
   "tasks": [
@@ -30,8 +30,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 63,
-      "tag": "J63"
+      "age_days": 70,
+      "tag": "J70"
     },
     {
       "title": "OKR 'Signaux clients (DM, réponses, feedback) / semaine' sous 50% (0.0/3.0) : plan d'action cette semaine",
@@ -39,8 +39,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 4,
-      "tag": "J4"
+      "age_days": 11,
+      "tag": "J11"
     },
     {
       "title": "OKR 'Premier revenu MRR (USD) — palier 1' sous 50% (0.0/10.0) : plan d'action cette semaine",
@@ -48,8 +48,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 78,
-      "tag": "J78"
+      "age_days": 85,
+      "tag": "J85"
     },
     {
       "title": "OKR 'MRR palier 2 (USD) — activé après palier 1' sous 50% (0.0/100.0) : plan d'action cette semaine",
@@ -57,8 +57,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 78,
-      "tag": "J78"
+      "age_days": 85,
+      "tag": "J85"
     },
     {
       "title": "OKR 'Trésorerie minimale (USD) — couvrir 6 mois de burn' sous 50% (0.0/150.0) : plan d'action cette semaine",
@@ -70,13 +70,13 @@
       "tag": "NEW"
     },
     {
-      "title": "OKR 'Commits / semaine (moyenne repos actifs)' sous 50% (0.13/10.0) : plan d'action cette semaine",
+      "title": "OKR 'Commits / semaine (moyenne repos actifs)' sous 50% (0.12/10.0) : plan d'action cette semaine",
       "source": "strategy.decision",
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 78,
-      "tag": "J78"
+      "age_days": 85,
+      "tag": "J85"
     },
     {
       "title": "Vélocité moyenne < 1 commit/semaine : choisir UN projet focus et livrer",
@@ -84,8 +84,8 @@
       "date": "",
       "due": "",
       "status": "OPEN",
-      "age_days": 59,
-      "tag": "J59"
+      "age_days": 66,
+      "tag": "J66"
     }
   ]
 }

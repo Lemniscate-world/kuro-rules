@@ -1,0 +1,1 @@
+Horcruxe Labs : tests portables (conftest) + surveillance d'inactivité sans bus d'événements. 5 commits en 30j (5-7j), 35% d'activité. https://github.com/Lemniscate-world/Horcruxe-Labs #HorcruxeLabs #Research #Memory

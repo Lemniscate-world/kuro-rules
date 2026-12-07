@@ -1,17 +1,18 @@
-# TRUTH DAILY — 2026-11-30
+# TRUTH DAILY — 2026-12-07
 
 > **Auto-généré** chaque jour à partir de `git log` + comptage tests. Aucune estimation, que des faits.
-> **Projects scannés:** 67 | **Source:** `~/Documents` + `Epingle_Projets.md`
+> **Projects scannés:** 68 | **Source:** `~/Documents` + `Epingle_Projets.md`
 
 | Projet | Dernier commit | Branche | Tests | LOC | 30j | Dirty |
 |--------|---------------|---------|-------|-----|-----|-------|
 | **contributors-models** | — `—` no commits | master | 0 (0 funcs) | 0 | 0 | ! |
+| **Resync** | 2026-12-06 `fb314eb` docs: cadrage produit, faisabilite API et architec | main | 0 (0 funcs) | 0 | 1 | ! |
 | **Horcruxe Labs** | 2026-11-29 `c785c4f` fix(001): tests portables (conftest) + idle watche | 001-araignee | 0 (0 funcs) | 0 | 5 | ! |
 | **Epure** | 2026-11-26 `e534dd5` docs(plan): cap 24 mois Epure - premier client pay | feature/dxf-finalization | 0 (0 funcs) | 0 | 11 | ! |
-| **kuro** | 2026-11-26 `03a79b4` docs(plan): cap 24 mois Kuro - outil sobre, archiv | master | 0 (0 funcs) | 0 | 1 |  |
-| **NeuralDBG** | 2026-11-26 `91c001a1` docs(plan): cap 24 mois avec criteres d'arret (3 u | feat/airllm-observer | 0 (0 funcs) | 0 | 4 | ! |
+| **kuro** | 2026-11-26 `03a79b4` docs(plan): cap 24 mois Kuro - outil sobre, archiv | master | 0 (0 funcs) | 0 | 1 | ! |
+| **NeuralDBG** | 2026-11-26 `91c001a1` docs(plan): cap 24 mois avec criteres d'arret (3 u | feat/airllm-observer | 0 (0 funcs) | 0 | 2 | ! |
 | **Forma** | 2026-11-12 `f70a289` feat(eval): comparateur de modeles d'embedding (de | fix/scan-pc-opt-out | 0 (0 funcs) | 0 | 9 | ! |
-| **exo-fix** | 2026-11-06 `a60b956` Serve requests without the master: each request st | main | 0 (0 funcs) | 0 | 1 | ! |
+| **exo-fix** | 2026-11-06 `a60b956` Serve requests without the master: each request st | main | 0 (0 funcs) | 0 | 0 | ! |
 | **LifeTrack** | 2026-10-24 `a039c70` feat(supplements): module ðŸ’Š SupplÃ©ments â€” pr | fix/ci-r76-untrack-summary | 0 (0 funcs) | 0 | 0 | ! |
 | **OpenQuant** | 2026-10-20 `f40599b` fix(scheduler): launchers caches pour OpenQuantDis | feat/26-instrument-scope-edge-conditioning | 0 (0 funcs) | 0 | 0 | ! |
 | **AEther** | 2026-10-08 `ce65c7e` docs(aether): demo Pages + checklist + README CTA | docs/aether-demo-cta | 0 (0 funcs) | 0 | 0 | ! |
@@ -76,58 +77,57 @@
 ## Verite vs Epingle
 
 
-_Généré 2026-11-30T10:37:56.296536 | Script: `scripts/audit_truth_daily.py` | Prochain: `generate_portfolio.py`_
-## Signaux Radar + recommandations (semaine du 2026-11-30)
+_Généré 2026-12-07T08:41:05.046818 | Script: `scripts/audit_truth_daily.py` | Prochain: `generate_portfolio.py`_
+## Signaux Radar + recommandations (semaine du 2026-12-07)
 
 **Hacker News**
-- [LLM agents work for their parent companies, not for you](https://michaelharley.net/posts/2026/11/01/llm-agents-work-for-their-parent-companies-not-for-you/) (1034)
-- [GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims](https://malspark.com/blog/malicious-gguf-models-hugging-face/) (321)
-- [Porting Rockbox to an undocumented $9 Aliexpress 'YP3' MP3 Player with LLMs](https://jayd.ml/2026/11/14/rockbox-on-yp3.html) (298)
-- [Top open problems in mathematics ranked by LLM-assessed importance](https://www.proofatlas.ai/open-problems/) (107)
-- [Latent Introspection: LLMs Can Detect Prior Concept Injections](https://arxiv.org/abs/2602.20031) (72)
+- [LLM UI smells and how to avoid them](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb) (931)
+- [I built an LLM where Gemini 4 wrote the initial weights as code](https://weights-as-code.pages.dev/) (536)
+- [DoorDash reduced LLM search costs by 98% without losing accuracy](https://careersatdoordash.com/blog/how-doordash-reduced-llm-search-costs-by-98-without-losing-accuracy/) (268)
+- [C64 3D first person game written in assembly by an LLM](https://github.com/needlestack/lest-c64) (129)
+- [Plato's Key-a rotation and a global scale let an LLM use other's representations](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (110)
 
 **GitHub — nouveaux repos qui montent**
-- [trustno1-coder/VIctory-NVIDIA ★10084](https://github.com/trustno1-coder/VIctory-NVIDIA) (10084) — _VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 2_
-- [nexu-io/opengame ★3927](https://github.com/nexu-io/opengame) (3927) — _The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, _
-- [alesha-pro/llm.asm ★3911](https://github.com/alesha-pro/llm.asm) (3911) — _Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Brai_
-- [Reukix/Reloc ★3787](https://github.com/Reukix/Reloc) (3787) — _iOS accessory-level location simulator(iAP2 / MFi-v3 / NMEA)_
-- [fxceless/victory-fork ★3398](https://github.com/fxceless/victory-fork) (3398) — _Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game file_
-- [gary23w/f-ck_data_brokers ★2713](https://github.com/gary23w/f-ck_data_brokers) (2713) — _f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data bro_
+- [wrong-nebula/forma ★11841](https://github.com/wrong-nebula/forma) (11841) — _A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP se_
+- [larpcity/larp ★7078](https://github.com/larpcity/larp) (7078) — _larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). _
+- [mxhm11cr/WSM ★4679](https://github.com/mxhm11cr/WSM) (4679) — _Run macOS applications on your Windows desktop, with a background runtime and integrated app windows._
+- [openai/mcpfs ★2737](https://github.com/openai/mcpfs) (2737) — _MCP Filesystem Tools_
+- [luka0x12/Lyra ★1753](https://github.com/luka0x12/Lyra) (1753) — _A 326M-parameter decoder-only Transformer trained from scratch on 6.4B tokens using a single RTX 3060 Ti. Incl_
+- [okimesem1983/blender-ai-mcp-addon ★1580](https://github.com/okimesem1983/blender-ai-mcp-addon) (1580) — _AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/G_
 
 **arXiv cs.AI**
-- [MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses](http://arxiv.org/abs/2611.37957v1)
-- [Grounded in Imagination: Belief-Guided Embodied Task Planning in Uncertain, Dynamic Environments](http://arxiv.org/abs/2611.37955v1)
-- [Local Matters: Calibration Requirements in Online Conformal Forecasting](http://arxiv.org/abs/2611.37953v1)
-- [Native Position Reindexing for Sparse Attention](http://arxiv.org/abs/2611.37952v1)
+- [AOPSI: Assisted On-Policy Self-Improvement for World Action Models](http://arxiv.org/abs/2612.07980v1)
+- [PANAME: An Open-Source Library for Evaluating the Privacy of AI Models](http://arxiv.org/abs/2612.07943v1)
+- [Denoising Predictive Coding: End-to-End Generative World Models](http://arxiv.org/abs/2612.07941v1)
+- [UnderPar: A Budget-Capped LLM Agent Harness for Lean Proof Optimization](http://arxiv.org/abs/2612.07926v1)
 
 **Exa — veille sémantique web**
-- [Large language model](https://en.wikipedia.org/wiki/Large_language_model)
-- [Large language model developments - PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC13730654/)
-- [Best LLM overall (2026) | BenchLeader](https://www.benchleader.com/best/llm)
-- [Agentic Quantitative Trading: A Survey of Workflows, Systems, and Evaluation | Proceedings of the 7th ACM International Conference on AI in Finance](https://dl.acm.org/doi/10.1145/3858063.3858844)
-- [Quant in the Age of AI: A Surrender to theâ€¦ | Cutter Associates](https://www.cutterassociates.com/insights/quant-in-the-age-of-ai-a-surrender-to-the-machines)
+- [Quant Trading 2026: How It Works, Strategies & Firms | Quantt](https://www.quantt.co.uk/resources/quant-trading-complete-guide)
+- [Systematic Trading: Strategies, Concepts & Quantitative Approach](https://www.quantinsti.com/articles/systematic-trading/)
+- [Quant Trading Strategies 2026 | Quantt](https://www.quantt.co.uk/resources/quant-trading-strategies-guide)
 
 **Concurrents suivis**
-- [QuantConnect Lean ★22794 — dernier push 2026-11-27](https://github.com/QuantConnect/Lean) (22794) — _site: https://github.com/QuantConnect/Lean_
-- [hftbacktest ★5162 — dernier push 2025-12-23](https://github.com/nkaz001/hftbacktest) (5162) — _site: https://github.com/nkaz001/hftbacktest_
-- [HypEx causal ★138 — dernier push 2026-11-30](https://github.com/sb-ai-lab/HypEx) (138) — _site: https://github.com/sb-ai-lab/HypEx_
-- [pyvene interventions ★921 — dernier push 2026-03-06](https://github.com/stanfordnlp/pyvene) (921) — _site: https://github.com/stanfordnlp/pyvene_
+- [QuantConnect Lean ★22924 — dernier push 2026-12-07](https://github.com/QuantConnect/Lean) (22924) — _site: https://github.com/QuantConnect/Lean_
+- [hftbacktest ★5196 — dernier push 2025-12-23](https://github.com/nkaz001/hftbacktest) (5196) — _site: https://github.com/nkaz001/hftbacktest_
+- [HypEx causal ★137 — dernier push 2026-12-05](https://github.com/sb-ai-lab/HypEx) (137) — _site: https://github.com/sb-ai-lab/HypEx_
+- [pyvene interventions ★922 — dernier push 2026-03-06](https://github.com/stanfordnlp/pyvene) (922) — _site: https://github.com/stanfordnlp/pyvene_
 - [habit-watcher Tauri ★51 — dernier push 2022-12-11](https://github.com/n4ze3m/habit-watcher) (51) — _site: https://github.com/n4ze3m/habit-watcher_
 
-- **relancer avec `Odin`** ← [Top open problems in mathematics ranked by LLM-assessed importance](https://www.proofatlas.ai/open-problems/) (mots : llm, open)
-- **intégrer dans `LifeTrack`** ← [habit-watcher Tauri ★51 — dernier push 2022-12-11](https://github.com/n4ze3m/habit-watcher) (mots : habit, tauri)
-- **relancer avec `KnowledgeOS`** ← [nexu-io/opengame ★3927](https://github.com/nexu-io/opengame) (mots : agent, agents, first)
-- **intégrer dans `Neural-Agent`** ← [alesha-pro/llm.asm ★3911](https://github.com/alesha-pro/llm.asm) (mots : gpt, inference, llm)
-- **intégrer dans `Aladin`** ← [LLM agents work for their parent companies, not for you](https://michaelharley.net/posts/2026/11/01/llm-agents-work-for-their-parent-companies-not-for-you/) (mots : agents, llm)
-- **relancer avec `Metatron`** ← [Large language model](https://en.wikipedia.org/wiki/Large_language_model) (mots : language, model)
-- **À surveiller pour `NeuralDBG`** ← [GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims](https://malspark.com/blog/malicious-gguf-models-hugging-face/) (llm)
-- **À surveiller pour `NeuralDBG-Engine`** ← [Large language model developments - PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC13730654/) (model)
+- **relancer avec `Odin`** ← [I built an LLM where Gemini 4 wrote the initial weights as code](https://weights-as-code.pages.dev/) (mots : code, llm)
+- **intégrer dans `LifeTrack`** ← [mxhm11cr/WSM ★4679](https://github.com/mxhm11cr/WSM) (mots : desktop, windows)
+- **intégrer dans `OpenQuant`** ← [UnderPar: A Budget-Capped LLM Agent Harness for Lean Proof Optimization](http://arxiv.org/abs/2612.07926v1) (mots : harness, llm)
+- **relancer avec `KnowledgeOS`** ← [C64 3D first person game written in assembly by an LLM](https://github.com/needlestack/lest-c64) (mots : first, llm)
+- **relancer avec `Metatron-clean`** ← [wrong-nebula/forma ★11841](https://github.com/wrong-nebula/forma) (mots : agents, cli)
+- **relancer avec `TokenWise`** ← [luka0x12/Lyra ★1753](https://github.com/luka0x12/Lyra) (mots : tokens, transformer)
+- **relancer avec `Astral`** ← [okimesem1983/blender-ai-mcp-addon ★1580](https://github.com/okimesem1983/blender-ai-mcp-addon) (mots : agent, multi)
+- **relancer avec `Console`** ← [Quant Trading 2026: How It Works, Strategies & Firms | Quantt](https://www.quantt.co.uk/resources/quant-trading-complete-guide) (mots : quant, trading)
+**Idée de nouveau repo pour la section S-2** : [Quant Trading Strategies 2026 | Quantt](https://www.quantt.co.uk/resources/quant-trading-strategies-guide)
 
-- **Neural-Agent** : Intégrer un benchmark d'évaluation "Real-World Task Delegation" (MultiVerse) pour valider la robustesse de l'auto-correction d'entraînement ← arXiv MultiVerse: A Trustworthy Tool-Use Benchmark
-- **OpenQuant** : Adopter l'architecture "swarm LLM" (MiroFish) pour structurer les agents de trading en essaim collaboratif avec évaluation ACM ← Exa Agentic Quantitative Trading: A Survey of Workflows
-- **Oblivion** : Implémenter le routeur multi-providers avec fallback auto en s'inspirant de l'architecture "20+ coding agents" (Claude Code, etc.) d'OpenGame ← GitHub nexu-io/opengame
-- **Metatron-clean** : Ajouter un module "Native Position Reindexing" pour gérer le contexte long lors du débogage de gros fichiers sans perte de repères ← arXiv Native Position Reindexing for Sparse Attention
-- **NeuralDBG-Engine** : Développer un backend d'inférence bare-metal (asm/bootable) pour debugger des modèles sur matériel nu sans OS ← GitHub alesha-pro/llm.asm
-- **Aladin** : Intégrer "Belief-Guided Embodied Task Planning" pour doter l'architecture Transformer de planification dans environnements incertains ← arXiv Grounded in Imagination: Belief-Guided Embodied Task Planning
-- **Damon** : Porter une couche de compatibilité type "Rockbox/VIctory" pour faire tourner des binaires Linux/Windows sur le kernel Arch custom ← GitHub trustno1-coder/VIctory-NVIDIA & HN Porting Rockbox to YP3
-- **NeuroDose** : Ajouter un module "Local Calibration/Conformal Forecasting" pour quantifier l'incertitude des prédictions de dosage cognitif ← arXiv Local Matters: Calibration Requirements in Online Conformal Forecasting
+- **OpenQuant** : Intégrer la technique de réduction de coûts LLM (caching sémantique + routing petit/modèle gros) pour l'inférence des agents MiroFish ← DoorDash reduced LLM search costs by 98%
+- **OpenQuant** : Adopter `hftbacktest` (Rust/Python) comme moteur de backtest HFT bas niveau pour valider les stratégies avant déploiement ← Concurrent hftbacktest ★5196
+- **NeuralDBG-Engine** : Implémenter un backend d'exécution symbolique/abductive inspiré de Metatron-clean pour "acheter du temps" sur la résolution de gradients explosifs ← Metatron-clean (17%, Actif) + Metatron (abductive reasoning)
+- **Aladin** : Utiliser `forma` (Rust, 1.2MB, B-rep) comme environnement de simulation 3D différentiable pour l'entraînement d'agents "World Action Models" ← GitHub forma ★11841 + arXiv AOPSI/Denoising Predictive Coding
+- **Oblivion** : Intégrer `mcpfs` (OpenAI) comme système de fichiers virtuel natif pour l'IDE, exposant le contexte projet aux agents via MCP standard ← GitHub openai/mcpfs ★2737
+- **Neural-Agent** : Ajouter un module "Self-Improvement On-Policy" (AOPSI) pour que l'agent corrige ses propres hyperparamètres d'entraînement sans intervention humaine ← arXiv AOPSI: Assisted On-Policy Self-Improvement
+- **Nouveau Projet - QuantPrivacy** : Créer une librairie d'audit de fuite de données (PII, alpha strategy) dans les logs/poids des modèles de trading via `PANAME` ← arXiv PANAME: Evaluating Privacy of AI Models
+- **Console** : Prototyper un "Bloomberg Terminal Lite" en Tauri/Monaco connecté à Lean (QuantConnect) pour la recherche interactive, utilisant `WSM` pour faire tourner des outils macOS-only localement ← GitHub WSM ★4679 + Concurrent QuantConnect Lean
