@@ -79,6 +79,15 @@ overrides:
     description: "PR-fix marketing: real fix + traceable PR"
     alwaysApply: false
 
+  rule_128_marketing_day:
+    scope: team
+    priority: 1
+    trigger: manual
+    paths: ["MARKETING_MEMORY/**", "docs/**"]
+    globs: ["MARKETING_MEMORY/**", "docs/**"]
+    description: "Marketing Day: one project, one proof, one publication, 3 contacts"
+    alwaysApply: false
+
   # Branch naming — only relevant on git operations.
   rule_30_branching:
     scope: company

@@ -6,4 +6,5 @@ expected outputs, rollback.
 
 ## Index
 
+- `marketing-day.md` — 75-minute weekly visibility session (one project, one proof, one publication).
 - `sync-rules.md` — regenerate + deploy rule targets to tracked projects.
