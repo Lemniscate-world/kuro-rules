@@ -192,7 +192,7 @@ def generate_daily_blog(dry_run=True):
         except Exception:
             title = p.stem
             d = ""
-        idx.append(f'<div class="post"><div style="font-weight:700"><a href="{p.name}">{title}</a></div><div class="meta">{d} · {p.name}</div></div>')
+        idx.append(f'<div class="post"><div style="font-weight:700"><a href="{p.stem}.html">{title}</a></div><div class="meta">{d} · {p.name}</div></div>')
     idx.append('<div style="text-align:center;color:var(--muted);font-size:0.7rem;margin-top:2rem">Auto-genere quotidiennement via generate_blog.py</div>')
     idx.append('</body></html>')
     (BLOG_DIR / "index.html").write_text("\n".join(idx), encoding="utf-8")
@@ -215,7 +215,7 @@ def generate_daily_blog(dry_run=True):
         except Exception:
             t, d = p.stem, ""
         import html as _h
-        rss.append(f'<item><title>{_h.escape(t)}</title><link>{base}{p.name}</link>'
+        rss.append(f'<item><title>{_h.escape(t)}</title><link>{base}{p.stem}.html</link>'
                    f'<guid>{p.name}</guid><pubDate>{d}</pubDate></item>')
     rss.append('</channel></rss>')
     (BLOG_DIR / "feed.xml").write_text("\n".join(rss), encoding="utf-8")
