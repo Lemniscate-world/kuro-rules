@@ -69,14 +69,18 @@ DEFAULT_GROQ_BASE = "https://api.groq.com/openai/v1"
 DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 
-# Cascade gratuite OpenRouter (oct 2026, $0) : le 1er qui repond gagne.
+# Cascade gratuite OpenRouter (verifiee le 2026-12-12 via /models) :
+# le 1er qui repond gagne. Anciens slugs retires car 404 / devenus payants :
+# qwen3-coder:free, deepseek-v4-flash:free, glm-4.5-air:free,
+# nemotron-3-super-120b-a12b:free.
 # Surchargeable via $OPENROUTER_MODELS (csv). $OPENROUTER_MODEL reste prioritaire.
 FREE_OPENROUTER_CASCADE = [
-    "qwen/qwen3-coder:free",
-    "deepseek/deepseek-v4-flash:free",
     "google/gemma-4-31b-it:free",
-    "z-ai/glm-4.5-air:free",
-    "nvidia/nemotron-3-super-120b-a12b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "meta/muse-ember-1.1:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "openrouter/free",
 ]
 
 # Uniquement des modèles cloud Ollama (suffixe :cloud) — jamais les locaux.
