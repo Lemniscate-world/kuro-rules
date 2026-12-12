@@ -946,3 +946,5 @@ Chaque scan ajoute une ligne de synthèse ; chaque auto-action est détaillée.
   - 2026-09-14T09:39Z | issue_updated (issue mise à jour) | Lemniscate-world/LifeTrack / kuro-rules-compliance | issue #21 mise à jour
   - 2026-09-14T09:39Z | issue_updated (issue mise à jour) | Lemniscate-world/LifeTrack / CI | issue #22 mise à jour
 - 2026-09-17T15:53Z | github_discovery | 9 repos desc+topics OK, release v1.3.2 NeuralDBG OK, blog profil KO (scope token, dead-end) | reports/discovery_audit_2026-09-17.md
+- 2026-12-12T05:20Z | scan red | 26 checks, 1 repo(s) rouge(s)
+  - 2026-12-12T05:20Z | issue_updated (issue mise à jour) | Lemniscate-world/Horcruxe-Labs / release-please | issue #1 mise à jour
