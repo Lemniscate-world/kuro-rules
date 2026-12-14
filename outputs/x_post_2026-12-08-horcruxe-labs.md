@@ -1,0 +1,1 @@
+Horcruxe Labs : H004 propagation - réseaux sparses performants, densité inefficace. Test de protection machine + preuve conceptuelle. 7 commits en 30 jours, activité 40% (2-7 jours). #HorcruxeLabs #Research #Memory

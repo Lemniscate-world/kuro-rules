@@ -1,1 +1,1 @@
-Horcruxe Labs teste des outils portables (conftest) et suit l'inactivité sans événement central. 5 commits en 30 jours, 5-7 jours d'activité, 30% d'engagement moyen. https://github.com/Lemniscate-world/Horcruxe-Labs #HorcruxeLabs #Research #Memory
+Horcruxe Labs développe des outils pour surveiller l'inactivité sans serveur central. 5 commits en 30 jours, 5-7 jours d'activité, 30% d'engagement moyen. https://github.com/Lemniscate-world/Horcruxe-Labs #HorcruxeLabs #Research #Memory

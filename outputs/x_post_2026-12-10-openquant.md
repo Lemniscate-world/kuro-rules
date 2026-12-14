@@ -1,0 +1,1 @@
+OpenQuant (recherche quantitative : systèmes de trading validés) : Stratégies de dégradation de boot + adoption sélective des orphelines. 2 commits/30j, 2-7j, 45% actif. https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading

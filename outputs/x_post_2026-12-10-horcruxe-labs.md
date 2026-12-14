@@ -1,0 +1,1 @@
+Horcruxe Labs : le réseau de mémoire tient en charge légère, s'effondre sous charge dense. Piste : indexation adaptative vs brute force. 7 commits/30j, 40% jours actifs. [lien] #HorcruxeLabs #Research #Memory

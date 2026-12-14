@@ -1,1 +1,1 @@
-Horcruxe Labs : 5 commits en 30 jours — Tests portables (conftest) + surveillance d'inactivité sans événement. 5 à 7 jours, 35% d'activité. #HorcruxeLabs #Research #Memory
+Horcruxe Labs : 5 commits en 30 jours pour optimiser les tests et mesurer l'engagement. +35% d'activité détectée. #HorcruxeLabs #Research #Memory

@@ -1,20 +1,8 @@
 {
-  "generated_at": "2026-12-06T15:04:13.436217+00:00",
+  "generated_at": "2026-12-13T12:05:17.842293+00:00",
   "horizon_hours": 24,
   "late": [],
-  "due": [
-    {
-      "source": "github",
-      "repo": "lyogavin/airllm",
-      "number": "425",
-      "title": "docs: fix typos",
-      "url": "https://github.com/lyogavin/airllm/pull/425",
-      "reason": "subscribed",
-      "priority": "normale",
-      "updated_at": "2026-12-05T15:25:27Z",
-      "age_hours": 23.6
-    }
-  ],
+  "due": [],
   "unverified": [],
   "followups": [],
   "collabs": []

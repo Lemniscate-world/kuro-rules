@@ -1,1 +1,1 @@
-Horcruxe Labs: 5 commits en 30 jours ! Tests portables avec conftest + suivi d'inactivité sans dépendances. 35% d'activité détectée. https://github.com/Lemniscate-world/Horcruxe-Labs #HorcruxeLabs #Research #Memory
+Horcruxe Labs: 35% d'activité détectée en 30 jours ! 5 commits, tests mobiles et suivi d'inactivité sans dépendances. https://github.com/Lemniscate-world/Horcruxe-Labs #HorcruxeLabs #Research #Memory

@@ -1,0 +1,8 @@
+[Search] Training a sabotaged model with NeuralDBG...
+
+[Analysis] NeuralDBG Analysis:
+  - [95%] Root cause candidate: gradient vanishing originated in 'ReLU_1' at step 0
+  - [95%] Root cause candidate: data distribution shift originated in 'Linear_0' at step 1
+  - [85%] Gradient vanishing originated in layer 'ReLU_1' at step 0
+
+[OK] Done! Check the 'neuraldbg_report.json' for the full report.

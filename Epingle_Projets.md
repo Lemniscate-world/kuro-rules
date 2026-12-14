@@ -73,7 +73,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **OpenQuant** |  45%  | Actif | Trading quantitatif avec MiroFish (swarm LLM). 18+ fichiers de test, backtest harness + 1-year Gold validation, NewsAPI integre. v0.3.0-kuro. Phase 4 backtest complete. |
+| **OpenQuant** |  50%  | Actif | Trading quantitatif avec MiroFish (swarm LLM). 18+ fichiers de test, backtest harness + 1-year Gold validation, NewsAPI integre. v0.3.0-kuro. Phase 4 backtest complete. |
 | Console |  2%  | Prototypage | Environnement de développement d'outils de trading quantitatifs et algorithmiques. |
 
 **Objectif 2026 — 5 modèles/an :**
@@ -112,8 +112,8 @@
 | Iroko |  2%  | Prototypage | Fintech. |
 | Kapok |  2%  | Prototypage | Insurtech. |
 | FCI | 0% | Prototypage | Accounting/Business solution pour client FCI (ex-SOGEXCO). |
-| **Epure** |  65%  | Actif | Cabinet d'Ingénierie Hybride IA (Togo, West Africa). Services de conception augmentés par IA. Frontend + backend + CAD service + Electron. Stack: React, TypeScript, Python, FreeCAD. |
-| **Forma** |  73%  | Actif | Système agentique de traitement des sinistres assurance (Vision + OCR, RAG sur contrats, validation humaine). v0.12.1, 200+ fichiers de test, 25 commits 30j. |
+| **Epure** |  70%  | Actif | Cabinet d'Ingénierie Hybride IA (Togo, West Africa). Services de conception augmentés par IA. Frontend + backend + CAD service + Electron. Stack: React, TypeScript, Python, FreeCAD. |
+| **Forma** |  63%  | Actif | Système agentique de traitement des sinistres assurance (Vision + OCR, RAG sur contrats, validation humaine). v0.12.1, 200+ fichiers de test, 25 commits 30j. |
 | **DevisPro** |  0%  | En Pause | Devis et factures en 60 secondes pour artisans (PDF, envoi WhatsApp). |
 
 ---
@@ -196,7 +196,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **AEther** |  5%  | En Pause | Minkowski Space-Time Visualizer, orienté exploration d'autres espaces-temps. 1 test. Branch: feat/setup-kuro-rules. |
+| **AEther** |  0%  | En Pause | Minkowski Space-Time Visualizer, orienté exploration d'autres espaces-temps. 1 test. Branch: feat/setup-kuro-rules. |
 | Logical Calculus | 0% | Recherche | Nouveau système de calcul infinitésimal basé sur la logique et le calcul de Newton. Formalisation en cours. → labo Horcruxe 002-calcul-logique. |
 | Math. Theorization of Linguistics | 0% | Recherche | Mathématisation du langage par théorie de Shannon, espaces de probabilités linguistiques. → labo Horcruxe 003-linguistique-mathematique. |
 | Project-Dirac |  2%  | Prototypage | Physics-inspired computational model. |
@@ -247,7 +247,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Horcruxe Labs** |  40%  | Actif | Labo de recherches personnelles (une recherche = un dossier isolé). Recherche 001 SpiderCache : cache mémoire en toile d'araignée — Toiles 1-3 prouvées dans russel-agent (RAM <1ms, watchers auto-refresh, warmup 60s), Toiles 4-7 à construire (Weaver cross-domain, LRU 2.0, Mmap, cron) + papier draft-001. Onboardé Kuro le 2026-09-20 (SESSION_SUMMARY, indexé daemon). |
+| **Horcruxe Labs** |  45%  | Actif | Labo de recherches personnelles (une recherche = un dossier isolé). Recherche 001 SpiderCache : cache mémoire en toile d'araignée — Toiles 1-3 prouvées dans russel-agent (RAM <1ms, watchers auto-refresh, warmup 60s), Toiles 4-7 à construire (Weaver cross-domain, LRU 2.0, Mmap, cron) + papier draft-001. Onboardé Kuro le 2026-09-20 (SESSION_SUMMARY, indexé daemon). |
 | **russel-agent** |  37%  | Actif | Agent d'origine de SpiderCache (memory/spider_cache.py, memory_tools, dashboard). Réservoir de provenance pour le labo — règle : on ne le modifie jamais depuis Horcruxe Labs. |
 
 ---

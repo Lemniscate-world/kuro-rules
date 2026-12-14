@@ -263,6 +263,18 @@
    "projet": "Horcruxe Labs",
    "hash": "",
    "id": ""
+  },
+  {
+   "date": "2026-12-08T20:15:46+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-12-11T20:17:50+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "",
+   "id": ""
   }
  ],
  "hub": [
@@ -403,6 +415,18 @@
    "projet": "Horcruxe Labs",
    "hash": "c785c4f",
    "id": "6b0c880329c771e720d3c075"
+  },
+  {
+   "date": "2026-12-07T20:23:36+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "18e7959",
+   "id": "6b1715c848e0166de66af5f7"
+  },
+  {
+   "date": "2026-12-08T20:20:09+00:00",
+   "projet": "OpenQuant",
+   "hash": "0902b1e",
+   "id": "6b186678707fdfd845aa1ec2"
   }
  ]
 }

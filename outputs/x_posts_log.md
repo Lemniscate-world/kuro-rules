@@ -27,3 +27,5 @@
 | 2026-11-12 | hub | Forma | Ce qu'on a appris sur Forma : un comparateur d'embeddings pr | 6af6217948a8bf93e422ca5b |
 | 2026-11-15 | hub | Epure | Epure (ingénierie assistée par IA) : Tests hermetiques, plan | 6af974d376c23bf1c76b81e9 |
 | 2026-11-29 | hub | Horcruxe Labs | Horcruxe Labs (laboratoire de recherche personnelle) : Tests | 6b0c880329c771e720d3c075 |
+| 2026-12-07 | hub | Horcruxe Labs | Horcruxe Labs (laboratoire de recherche personnelle) : H004  | 6b1715c848e0166de66af5f7 |
+| 2026-12-08 | hub | OpenQuant | Ce qu'on a appris sur OpenQuant : Boot degrade + adoption ex | 6b186678707fdfd845aa1ec2 |

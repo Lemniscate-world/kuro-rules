@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-08T16:09:45+00:00",
+  "generated_at": "2026-12-10T16:02:25+00:00",
   "harness_scaling_version": "1",
   "axes_ref": "evals/harness_configs/axes.json",
   "oa_ref": "evals/harness_configs/orthogonal_18.json",
@@ -26,7 +26,7 @@
       {
         "id": "index_in_sync",
         "ok": true,
-        "detail": "63 regles indexees"
+        "detail": "66 regles indexees"
       },
       {
         "id": "checklist_no_violated",
@@ -36,7 +36,7 @@
       {
         "id": "checklist_mandatory_listed",
         "ok": true,
-        "detail": "17 mandatory listees"
+        "detail": "18 mandatory listees"
       },
       {
         "id": "session_summary_exists",
@@ -56,7 +56,7 @@
       {
         "id": "metadata_valid",
         "ok": true,
-        "detail": "17 overrides valides"
+        "detail": "20 overrides valides"
       },
       {
         "id": "rule_files_hygiene",
@@ -364,7 +364,7 @@
             "harness_id": "blackbox_claude_code",
             "check_id": "index_in_sync",
             "pass": true,
-            "detail": "63 regles indexees",
+            "detail": "66 regles indexees",
             "seen_in_training": false
           },
           {
@@ -378,7 +378,7 @@
             "harness_id": "blackbox_claude_code",
             "check_id": "checklist_mandatory_listed",
             "pass": true,
-            "detail": "17 mandatory listees",
+            "detail": "18 mandatory listees",
             "seen_in_training": false
           },
           {
@@ -406,7 +406,7 @@
             "harness_id": "blackbox_claude_code",
             "check_id": "metadata_valid",
             "pass": true,
-            "detail": "17 overrides valides",
+            "detail": "20 overrides valides",
             "seen_in_training": false
           },
           {
@@ -447,7 +447,7 @@
             "harness_id": "blackbox_gemini_cli",
             "check_id": "index_in_sync",
             "pass": true,
-            "detail": "63 regles indexees",
+            "detail": "66 regles indexees",
             "seen_in_training": false
           },
           {
@@ -461,7 +461,7 @@
             "harness_id": "blackbox_gemini_cli",
             "check_id": "checklist_mandatory_listed",
             "pass": true,
-            "detail": "17 mandatory listees",
+            "detail": "18 mandatory listees",
             "seen_in_training": false
           },
           {
@@ -489,7 +489,7 @@
             "harness_id": "blackbox_gemini_cli",
             "check_id": "metadata_valid",
             "pass": true,
-            "detail": "17 overrides valides",
+            "detail": "20 overrides valides",
             "seen_in_training": false
           },
           {
@@ -530,7 +530,7 @@
             "harness_id": "blackbox_cursor",
             "check_id": "index_in_sync",
             "pass": true,
-            "detail": "63 regles indexees",
+            "detail": "66 regles indexees",
             "seen_in_training": false
           },
           {
@@ -544,7 +544,7 @@
             "harness_id": "blackbox_cursor",
             "check_id": "checklist_mandatory_listed",
             "pass": true,
-            "detail": "17 mandatory listees",
+            "detail": "18 mandatory listees",
             "seen_in_training": false
           },
           {
@@ -572,7 +572,7 @@
             "harness_id": "blackbox_cursor",
             "check_id": "metadata_valid",
             "pass": true,
-            "detail": "17 overrides valides",
+            "detail": "20 overrides valides",
             "seen_in_training": false
           },
           {
