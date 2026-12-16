@@ -112,6 +112,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R97 | ✅ DONE | Launch planning template used |
 | R98 | ✅ DONE | Pre-Launch MVP Verification Protocol (13/13 tests) |
 | R124 | 🔵 N-A | REA trigger — que si tâche sur binaire livré/sans source (rules/rule_124_rea_trigger.md) |
+| R129 | 🔵 N-A | Security gate — SECURITY_REVIEW.md avant L3, zéro Critical/High ouvert (rules/rule_129_security_gate.md) |
 
 ## Résumé
 
