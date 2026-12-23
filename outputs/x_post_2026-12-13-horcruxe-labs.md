@@ -1,6 +1,6 @@
-Ce qu'on a appris sur Horcruxe Labs : H004 propagation -- la toile marche en sparse, casse en dense.
+Horcruxe Labs H004 : la propagation de signaux fonctionne sur graphes épars, échoue sur graphes denses.
 
-7 commits 30j, 2 à 7j, 40% Actif.
+7 commits / 30j, cycle 2-7j, 40% temps actif.
 
 https://github.com/Lemniscate-world/Horcruxe-Labs
 

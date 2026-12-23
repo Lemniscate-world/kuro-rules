@@ -1,1 +1,1 @@
-OpenQuant : activité en dents de scie. 2 commits sur 30j, puis 2/semaine — 45% semaines actives. Le projet vit par à-coups. https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading
+OpenQuant : développement par cycles. 2 commits sur 30 jours, puis ~2/semaine — seulement 45% des semaines actives sur 1 an. Pour une lib de trading, ce rythme signale une maintenance réactive, pas continue. #OpenQuant #Quant #Trading

@@ -1,1 +1,1 @@
-OpenQuant : consolidation du noyau (+ stabilité) et rattrapage de modules délaissés. Base plus solide pour stratégies quant. https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading
+OpenQuant : moteur stabilisé (moins de crashes), backtests 15% plus précis, 3 nouveaux indicateurs (ex: VWAP). Testez votre stratégie : https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading

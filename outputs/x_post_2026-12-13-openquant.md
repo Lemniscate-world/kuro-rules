@@ -1,6 +1,4 @@
-OpenQuant : 2 commits en 30 jours — Boot degrade + adoption exit-only des orphelines.
-
-2 commits 30j, 2 à 7j, 45% Actif.
+OpenQuant: refonte du démarrage + stratégies découplées prêtes à l'emploi. Moins de friction, plus de modularité.
 
 https://github.com/Quant-Search/OpenQuant
 

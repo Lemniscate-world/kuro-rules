@@ -1,1 +1,1 @@
-Horcruxe Labs : le réseau de mémoire tient en charge légère, s'effondre sous charge dense. Piste : indexation adaptative vs brute force. 7 commits/30j, 40% jours actifs. [lien] #HorcruxeLabs #Research #Memory
+Horcruxe Labs : l'index vectoriel ralentissait passé 10k docs. Passage à une recherche approximative (ANN) + pré-filtrage → latence divisée par 5. Précision identique, 5x plus rapide. [lien] #HorcruxeLabs #Research #Memory

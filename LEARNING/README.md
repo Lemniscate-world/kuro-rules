@@ -39,22 +39,28 @@ Un seul concept par jour. Une seule question ouverte à la fois.
 
 Si tu ne peux pas expliquer, le concept est trop gros : le découper.
 
-## Le point du soir — 20:00 (Paris), ici dans OpenCode
+## Le rendez-vous du dimanche — 23:30 (Lomé), ici dans OpenCode
 
-Une automatisation ouvre ce fil chaque soir à 20:00. Pas par WhatsApp ni email.
-Trois questions, cinq minutes :
+Un seul rappel, chaque dimanche à 23:30, 10 minutes maximum. Pas de rappel
+quotidien.
 
-1. Qu'as-tu compris aujourd'hui, en une phrase ?
-2. Où as-tu bluffé ?
+Règle personnelle (2026-12-20) : **ne jamais mettre un rappel en pause**. Si
+l'horaire ne convient pas, on change l'heure, pas la suspension.
+
+Déroulé :
+
+- Semaine vide : pas de test, on propose un seul concept de 5 minutes (le gradient).
+- Notes remplies : test des 3 phrases sans notes (concept, exemple NeuralDBG
+  avec un chiffre, limite).
+- 3/3 : plan d'article de 500 mots + capture ; sinon carnet de recherche et on
+  repousse.
+- Ne rien publier sans validation humaine (R120).
+
+Trois questions quand il y a du travail :
+
+1. Qu'as-tu compris, en une phrase ?
+2. Où as-tu l'impression de bluffer ?
 3. Quelle question reste ouverte ?
-
-Je réponds avec une explication de 3 phrases, un exemple NeuralDBG et une
-vérification de 2 minutes. Je logge la note. Si tu n'as rien fait, je ne
-culpabilise pas : je pose une seule question simple.
-
-Le dimanche à 17:00, une seconde automatisation fait le test des 3 phrases et
-prépare la publication ou le carnet. Si 20:00 ne te va pas, dis-le : je change
-l'heure ou le fuseau en une ligne.
 
 ## Où le blog est publié
 

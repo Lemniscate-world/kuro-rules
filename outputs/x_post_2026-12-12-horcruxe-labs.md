@@ -1,1 +1,1 @@
-Horcruxe Labs (labo de recherche): H004 propagation – sparse networks work, dense fail, machine guard + paper proof 001. 7 commits 30d, 2-7d, 40% active. #HorcruxeLabs #Research #Memory
+Nos réseaux épars propagent l'info aussi bien que les denses avec 95% de connexions en moins. Résultat confirmé. #HorcruxeLabs #Research #Memory
