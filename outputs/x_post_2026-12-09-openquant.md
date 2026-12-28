@@ -1,1 +1,1 @@
-OpenQuant : moteur stabilisé (moins de crashes), backtests 15% plus précis, 3 nouveaux indicateurs (ex: VWAP). Testez votre stratégie : https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading
+OpenQuant : stabilité renforcée, backtests 15% plus précis, 3 indicateurs dont VWAP. Lancez vos backtests : https://github.com/Quant-Search/OpenQuant #OpenQuant #Quant #Trading

@@ -478,29 +478,48 @@ _USAGE_COST_PER_MTOK = {
     "local": 0.0,
 }
 _PRICING_CACHE: dict = {}
+_FREE_LEG_NAMES = {"ollama-local", "ollama", "local", "pollinations",
+                   "groq", "nvidia", "gemini", "hf", "mistral",
+                   "cache", "deterministe"}
 
 
-def _pricing_table() -> tuple[dict, int, str]:
-    """(rates, version, updated) depuis llm_pricing.json, sinon repli integre."""
+def _pricing_doc() -> dict:
+    """Document prix complet (rates legacy + models in/cached/out), avec repli."""
+    if _PRICING_CACHE.get("rates"):
+        return _PRICING_CACHE
     try:
-        if _PRICING_CACHE.get("rates"):
-            cached = _PRICING_CACHE
-            return cached["rates"], cached["version"], cached["updated"]
         path = Path(__file__).resolve().parent / "llm_pricing.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         rates = data.get("rates") if isinstance(data, dict) else None
         if not isinstance(rates, dict) or not rates:
             raise ValueError("table vide")
-        version = int(data.get("version", 0) or 0)
-        updated = str(data.get("updated") or "?")
-        _PRICING_CACHE.update({"rates": rates, "version": version,
-                               "updated": updated})
-        return rates, version, updated
+        _PRICING_CACHE.update({
+            "rates": rates,
+            "version": int(data.get("version", 0) or 0),
+            "updated": str(data.get("updated") or "?"),
+            "models": data.get("models") if isinstance(data.get("models"), dict) else {},
+            "free_providers": data.get("free_providers")
+            if isinstance(data.get("free_providers"), list) else [],
+            "providers": data.get("providers")
+            if isinstance(data.get("providers"), dict) else {},
+        })
+        return _PRICING_CACHE
     except Exception:
-        _PRICING_CACHE.update({"rates": dict(_USAGE_COST_PER_MTOK),
-                               "version": 0, "updated": "built-in"})
-        cached = _PRICING_CACHE
-        return cached["rates"], cached["version"], cached["updated"]
+        _PRICING_CACHE.update({
+            "rates": dict(_USAGE_COST_PER_MTOK),
+            "version": 0,
+            "updated": "built-in",
+            "models": {},
+            "free_providers": [],
+            "providers": {},
+        })
+        return _PRICING_CACHE
+
+
+def _pricing_table() -> tuple[dict, int, str]:
+    """(rates, version, updated) depuis llm_pricing.json, sinon repli integre."""
+    doc = _pricing_doc()
+    return doc["rates"], doc["version"], doc["updated"]
 
 
 def pricing_version() -> str:
@@ -536,37 +555,166 @@ def _model_rate(model: str, engine: str | None) -> float | None:
         return rates.get(engine.lower().split("/")[0], None)
     return None
 
+
+def _provider_of(engine: str | None, model: str = "") -> str:
+    """Provider normalise (litellm: prefix retire, camp de l URL retire)."""
+    e = (engine or "").strip().lower()
+    if e.startswith("litellm:"):
+        e = e.split(":", 1)[1]
+    e = e.split("/")[0].strip()
+    if e in ("", "?"):
+        m = (model or "").strip().lower()
+        if "/" in m:
+            e = m.split("/", 1)[0]
+    return e
+
+
+def _model_rates(model: str, engine: str | None) -> dict | None:
+    """Tarifs par tokens {input, cached_input, output} $/MTok, ou None.
+
+    Regle honnete : modele :free / provider gratuit -> zero explicite ;
+    provider payant (openrouter/gpt-4o, modal inconnu...) -> None.
+    """
+    m = (model or "").strip().lower()
+    if ":free" in m or m in ("openrouter/free", "free"):
+        return {"input": 0.0, "cached_input": 0.0, "output": 0.0,
+                "key": m or "free", "label": m}
+    doc = _pricing_doc()
+    models = doc.get("models") or {}
+    provider = _provider_of(engine, model)
+    slug = m
+    if provider and slug.startswith(provider + "/"):
+        slug = slug[len(provider) + 1:]
+    candidates: list[str] = []
+    if provider and slug:
+        candidates.append(f"{provider}/{slug}")
+    if provider and m:
+        candidates.append(m)
+    if m:
+        candidates.append(m)
+    for cand in candidates:
+        entry = models.get(cand)
+        if isinstance(entry, dict):
+            try:
+                inp = float(entry.get("input", 0.0))
+                out = float(entry.get("output", 0.0))
+                cached = float(entry.get("cached_input", inp))
+                return {
+                    "input": inp, "cached_input": cached, "output": out,
+                    "key": cand.lower(),
+                    "label": str(entry.get("label") or cand),
+                }
+            except (TypeError, ValueError):
+                continue
+    if slug and "/" not in slug:
+        matches = [k for k in models if k.lower().endswith("/" + slug)]
+        if len(matches) == 1 and isinstance(models[matches[0]], dict):
+            entry = models[matches[0]]
+            try:
+                inp = float(entry.get("input", 0.0))
+                out = float(entry.get("output", 0.0))
+                cached = float(entry.get("cached_input", inp))
+                return {
+                    "input": inp, "cached_input": cached, "output": out,
+                    "key": matches[0].lower(),
+                    "label": str(entry.get("label") or matches[0]),
+                }
+            except (TypeError, ValueError):
+                pass
+    free_providers = {str(x).lower() for x in (doc.get("free_providers") or [])}
+    if provider in _FREE_LEG_NAMES or provider in free_providers:
+        return {"input": 0.0, "cached_input": 0.0, "output": 0.0,
+                "key": provider, "label": provider}
+    return None
+
+
+def _usage_cost(model: str, engine: str | None, total_tokens: int,
+                in_tok: int | None = None, out_tok: int | None = None,
+                cached_tokens: int = 0) -> tuple[float | None, str]:
+    """(cout_usd, methode) : per_token > gratuit > blended legacy > inconnu."""
+    rates = _model_rates(model, engine)
+    if rates is not None:
+        if rates["input"] == 0.0 and rates["output"] == 0.0:
+            return 0.0, "free"
+        if in_tok is not None and out_tok is not None:
+            inp = max(0, int(in_tok))
+            out = max(0, int(out_tok))
+            cached = max(0, min(int(cached_tokens or 0), inp))
+            raw = ((inp - cached) * rates["input"]
+                   + cached * rates["cached_input"]
+                   + out * rates["output"])
+            return round(raw / 1_000_000, 6), "per_token"
+    rate = _model_rate(model, engine)
+    if rate is None:
+        return None, "unknown"
+    cost = round(max(0, int(total_tokens or 0)) * rate / 1_000_000, 6)
+    return cost, ("free" if rate == 0.0 else "blended")
+
+
 # Compteurs reels du dernier appel, par thread (l API est multi-thread) :
-# les jambes y deposent {"total_tokens": N}, _done les consomme et efface.
+# les jambes y deposent {"total_tokens": N, "prompt_tokens": ..,
+# "completion_tokens": .., "cached_tokens": ..}, _done les consomme et efface.
 _TLS = threading.local()
 
 
+def _int_or_none(value) -> int | None:
+    try:
+        return None if value is None else int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _openai_usage(data: dict) -> dict | None:
-    """total_tokens d une reponse OpenAI-like (None si absent)."""
+    """Tokens d une reponse OpenAI-like, separes in/out/cached (None si absent)."""
     try:
         u = data.get("usage") or {}
-        total = int(u.get("total_tokens", 0)) or (
-            int(u.get("prompt_tokens", 0)) + int(u.get("completion_tokens", 0)))
-        return {"total_tokens": total} if total > 0 else None
+        if not isinstance(u, dict):
+            return None
+        prompt = _int_or_none(u.get("prompt_tokens"))
+        completion = _int_or_none(u.get("completion_tokens"))
+        total = _int_or_none(u.get("total_tokens"))
+        if not total or total <= 0:
+            total = (prompt or 0) + (completion or 0)
+        if total <= 0:
+            return None
+        details = u.get("prompt_tokens_details") or u.get("input_tokens_details") or {}
+        cached = 0
+        if isinstance(details, dict):
+            cached = _int_or_none(details.get("cached_tokens")) or 0
+        if not cached:
+            cached = (_int_or_none(u.get("prompt_cache_hit_tokens"))
+                      or _int_or_none(u.get("cached_tokens")) or 0)
+        return {
+            "total_tokens": total,
+            "prompt_tokens": prompt,
+            "completion_tokens": completion,
+            "cached_tokens": max(0, int(cached or 0)),
+        }
     except Exception:
         return None
 
 
 def _ollama_usage(data: dict) -> dict | None:
-    """total_tokens d une reponse Ollama /api/generate (None si absent)."""
+    """Tokens d une reponse Ollama /api/generate (None si absent)."""
     try:
-        total = int(data.get("prompt_eval_count", 0)) + int(data.get("eval_count", 0))
-        return {"total_tokens": total} if total > 0 else None
+        prompt = int(data.get("prompt_eval_count", 0) or 0)
+        completion = int(data.get("eval_count", 0) or 0)
+        total = prompt + completion
+        return ({"total_tokens": total, "prompt_tokens": prompt,
+                 "completion_tokens": completion, "cached_tokens": 0}
+                if total > 0 else None)
     except Exception:
         return None
 
 
 def _record_usage(engine: str | None, seconds: float, prompt: str = "",
                   text: str | None = None, total_tokens: int | None = None,
-                  legs: list | None = None, model: str = "") -> None:
+                  legs: list | None = None, model: str = "",
+                  usage: dict | None = None) -> None:
     """Une ligne JSON par appel LLM (lu par Xenon : couts estimes).
 
-    Tokens reels si fournis, sinon estimes ~ caracteres/4 (convention).
+    Tokens reels si fournis (in/out/cached separes quand le provider les
+    expose), sinon estimes ~ caracteres/4 (convention).
     legs = [[jambe, statut]...] de la tentative (vide si routeur/cache).
     model = label complet pour le cout et l affichage ("" si inconnu).
     est_cost_usd = null quand le prix est inconnu (jamais 0 par defaut).
@@ -575,23 +723,46 @@ def _record_usage(engine: str | None, seconds: float, prompt: str = "",
     try:
         prompt_chars = len(prompt or "")
         resp_chars = len(text or "")
+        u = usage if isinstance(usage, dict) else {}
+        in_tok = _int_or_none(u.get("prompt_tokens"))
+        out_tok = _int_or_none(u.get("completion_tokens"))
+        cached = max(0, int(_int_or_none(u.get("cached_tokens")) or 0))
         if total_tokens is None:
             total_tokens = round((prompt_chars + resp_chars) / 4)
             reels = False
+            if in_tok is None:
+                in_tok = round(prompt_chars / 4)
+                out_tok = max(0, total_tokens - in_tok)
+            elif out_tok is None:
+                out_tok = max(0, total_tokens - in_tok)
         else:
             reels = True
-        rate = _model_rate(model, engine)
-        cost = None if rate is None else round(total_tokens * rate / 1_000_000, 6)
+            if in_tok is not None and out_tok is None:
+                out_tok = max(0, int(total_tokens) - in_tok)
+            elif out_tok is not None and in_tok is None:
+                in_tok = max(0, int(total_tokens) - out_tok)
+        if cached and in_tok is not None:
+            cached = min(cached, max(0, int(in_tok)))
+        cost, cost_method = _usage_cost(
+            model, engine, int(total_tokens or 0), in_tok, out_tok, cached)
         path = _usage_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         entry = {"day": time.strftime("%Y-%m-%d"),
                  "at": time.strftime("%Y-%m-%d %H:%M:%S"),
                  "engine": engine or "deterministe",
+                 "provider": _provider_of(engine, model),
                  "model": model or "",
                  "latency_s": round(seconds, 1),
                  "prompt_chars": prompt_chars, "resp_chars": resp_chars,
-                 "tokens": total_tokens, "tokens_reels": reels,
+                 "tokens": total_tokens,
+                 "tokens_in": in_tok,
+                 "tokens_out": out_tok,
+                 "tokens_cached": cached,
+                 "tokens_reels": reels,
+                 "ok": text is not None,
                  "legs": [[str(a), str(b)] for a, b in (legs or [])][:8],
+                 "price_version": pricing_version(),
+                 "cost_method": cost_method,
                  "est_cost_usd": cost}
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry) + "\n")
@@ -661,8 +832,19 @@ def _litellm_router(prompt: str, system: str) -> tuple[str | None, str]:
         text = (resp.choices[0].message.content or "").strip()
         try:
             raw = resp.usage
-            _TLS.usage = {"total_tokens": int(raw.prompt_tokens)
-                          + int(raw.completion_tokens)}
+            prompt_tok = _int_or_none(getattr(raw, "prompt_tokens", None))
+            completion_tok = _int_or_none(getattr(raw, "completion_tokens", None))
+            cached = 0
+            details = getattr(raw, "prompt_tokens_details", None)
+            if details is not None:
+                cached = _int_or_none(getattr(details, "cached_tokens", None)) or 0
+            total_tok = (prompt_tok or 0) + (completion_tok or 0)
+            _TLS.usage = {
+                "total_tokens": total_tok,
+                "prompt_tokens": prompt_tok,
+                "completion_tokens": completion_tok,
+                "cached_tokens": max(0, cached),
+            } if total_tok > 0 else None
         except Exception:
             _TLS.usage = None
         if text:
@@ -942,7 +1124,7 @@ def ask(prompt: str, system: str = "Tu es l'analyste du studio lambda-Section.",
             tokens = None
         _record_brain(engine if text else None, seconds, prompt, model)
         _record_usage(engine if text else None, seconds, prompt, text, tokens,
-                      trail or [], model)
+                      trail or [], model, usage=usage)
         if text:
             _cache_store(prompt, text)
         return text
@@ -1108,17 +1290,13 @@ def available() -> str | None:
     return None
 
 
-def stats_command(since: str = "", as_json: bool = False) -> int:
-    """Stats du journal d usage : appels/couts/latence par moteur (+ cache a part).
-
-    Meme regle d honestete que le TUI : seuls les vrais appels comptent,
-    couts inconnus comptes a part, jamais $0 menteur.
-    """
-    rows: list[dict] = []
+def _read_usage_rows(since: str = "", until: str = "", limit: int = 2000) -> list[dict]:
+    """Lignes du journal d usage dans la fenetre [since, until] (inclus)."""
     try:
-        lines = _usage_path().read_text(encoding="utf-8").splitlines()[-2000:]
+        lines = _usage_path().read_text(encoding="utf-8").splitlines()[-limit:]
     except Exception:
         lines = []
+    rows: list[dict] = []
     for line in lines:
         try:
             entry = json.loads(line)
@@ -1129,45 +1307,303 @@ def stats_command(since: str = "", as_json: bool = False) -> int:
         day = str(entry.get("day") or "")
         if since and day < since:
             continue
+        if until and day > until:
+            continue
         rows.append(entry)
-    real = [e for e in rows if str(e.get("engine") or "?") not in
-            ("", "cache", "deterministe")]
-    cache = len(rows) - len(real)
-    by_engine: dict[str, dict] = {}
-    for e in real:
-        eng = str(e.get("engine") or "?")
-        slot = by_engine.setdefault(eng, {"calls": 0, "cost": 0.0,
-                                         "unknown": 0, "lat": []})
-        slot["calls"] += 1
-        raw = e.get("est_cost_usd")
-        if raw is None:
-            slot["unknown"] += 1
+    return rows
+
+
+def _entry_tokens(entry: dict) -> tuple[int, int, int, int]:
+    """(total, in, out, cached) ; split estime par chars pour lignes legacy."""
+    total = _int_or_none(entry.get("tokens"))
+    in_tok = _int_or_none(entry.get("tokens_in"))
+    out_tok = _int_or_none(entry.get("tokens_out"))
+    cached = max(0, int(_int_or_none(entry.get("tokens_cached")) or 0))
+    if in_tok is None and out_tok is None:
+        total = int(total or 0)
+        pchars = _int_or_none(entry.get("prompt_chars")) or 0
+        rchars = _int_or_none(entry.get("resp_chars")) or 0
+        if total > 0 and (pchars + rchars) > 0:
+            in_tok = round(total * pchars / (pchars + rchars))
+            out_tok = total - in_tok
         else:
-            try:
-                slot["cost"] += float(raw or 0.0)
-            except Exception:
-                pass
+            in_tok, out_tok = total, 0
+    else:
+        in_tok = int(in_tok or 0)
+        out_tok = int(out_tok or 0)
+        if total is None or total <= 0:
+            total = in_tok + out_tok
+    cached = min(cached, max(0, in_tok))
+    return int(total or 0), int(in_tok or 0), int(out_tok or 0), cached
+
+
+def _new_stat_slot() -> dict:
+    return {"calls": 0, "failures": 0, "fallbacks": 0, "cost": 0.0,
+            "unknown": 0, "tokens": 0, "tokens_in": 0, "tokens_out": 0,
+            "tokens_cached": 0, "lat": []}
+
+
+def _accumulate_stat(slot: dict, entry: dict) -> None:
+    slot["calls"] += 1
+    total, in_tok, out_tok, cached = _entry_tokens(entry)
+    slot["tokens"] += total
+    slot["tokens_in"] += in_tok
+    slot["tokens_out"] += out_tok
+    slot["tokens_cached"] += cached
+    legs = entry.get("legs") or []
+    if entry.get("fallback") or len(legs) > 1:
+        slot["fallbacks"] += 1
+    raw = entry.get("est_cost_usd")
+    if raw is None:
+        slot["unknown"] += 1
+    else:
         try:
-            slot["lat"].append(float(e.get("latency_s") or 0.0))
-        except Exception:
-            pass
-    for slot in by_engine.values():
+            slot["cost"] += float(raw or 0.0)
+        except (TypeError, ValueError):
+            slot["unknown"] += 1
+    try:
+        slot["lat"].append(float(entry.get("latency_s") or 0.0))
+    except (TypeError, ValueError):
+        pass
+
+
+def _finalize_stat_slots(slots: dict[str, dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for key, slot in slots.items():
         lats = sorted(slot.pop("lat"))
-        slot["cost"] = round(slot["cost"], 6)
-        slot["p50"] = lats[len(lats) // 2] if lats else None
-        slot["p95"] = lats[min(len(lats) - 1, int(len(lats) * 0.95))] if lats else None
-    payload = {"entries": len(rows), "real_calls": len(real),
-               "cache_hits": cache, "by_engine": by_engine,
-               "pricing": pricing_version()}
+        item = dict(slot)
+        item["cost"] = round(float(slot["cost"]), 6)
+        item["p50"] = lats[len(lats) // 2] if lats else None
+        item["p95"] = lats[min(len(lats) - 1, int(len(lats) * 0.95))] if lats else None
+        out[key] = item
+    return out
+
+
+def stats_command(since: str = "", as_json: bool = False, until: str = "") -> int:
+    """Stats du journal d usage : appels/couts/tokens/latence par moteur,
+    provider et modele (+ cache et echecs a part).
+
+    Meme regle d honestete que le TUI : seuls les vrais appels comptent,
+    couts inconnus comptes a part, jamais $0 menteur.
+    """
+    rows = _read_usage_rows(since=since, until=until)
+    real: list[dict] = []
+    failures = 0
+    cache = 0
+    estimated_split = 0
+    by_leg: dict[str, dict[str, int]] = {}
+    for entry in rows:
+        for pair in entry.get("legs") or []:
+            try:
+                leg, status = str(pair[0]), str(pair[1])
+            except Exception:
+                continue
+            bucket = by_leg.setdefault(leg, {})
+            bucket[status] = bucket.get(status, 0) + 1
+        eng = str(entry.get("engine") or "?")
+        if eng == "cache":
+            cache += 1
+            continue
+        if eng in ("", "deterministe"):
+            failures += 1
+            continue
+        if entry.get("ok") is False:
+            failures += 1
+            continue
+        real.append(entry)
+        if entry.get("tokens_in") is None:
+            estimated_split += 1
+
+    by_engine: dict[str, dict] = {}
+    by_model: dict[str, dict] = {}
+    by_provider: dict[str, dict] = {}
+    for entry in real:
+        eng = str(entry.get("engine") or "?")
+        model = str(entry.get("model") or "?")
+        provider = str(entry.get("provider") or _provider_of(eng, model) or "unknown")
+        for bucket, key in ((by_engine, eng), (by_model, model), (by_provider, provider)):
+            slot = bucket.get(key)
+            if slot is None:
+                slot = bucket[key] = _new_stat_slot()
+            _accumulate_stat(slot, entry)
+    final_engine = _finalize_stat_slots(by_engine)
+    final_model = _finalize_stat_slots(by_model)
+    final_provider = _finalize_stat_slots(by_provider)
+    totals = _new_stat_slot()
+    for entry in real:
+        _accumulate_stat(totals, entry)
+    total_slot = _finalize_stat_slots({"@": totals})["@"]
+    fallback_calls = int(total_slot.get("fallbacks", 0))
+    payload = {
+        "entries": len(rows),
+        "real_calls": len(real),
+        "failed_calls": failures,
+        "cache_hits": cache,
+        "success_rate": round(len(real) / (len(real) + failures), 3)
+        if (len(real) + failures) else None,
+        "fallback_calls": fallback_calls,
+        "split_estimated_calls": estimated_split,
+        "tokens": {
+            "input": total_slot["tokens_in"],
+            "cached_input": total_slot["tokens_cached"],
+            "output": total_slot["tokens_out"],
+            "total": total_slot["tokens"],
+        },
+        "by_engine": final_engine,
+        "by_model": final_model,
+        "by_provider": final_provider,
+        "by_leg": by_leg,
+        "pricing": pricing_version(),
+    }
     if as_json:
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
-    print(f"Journal : {len(rows)} entrees ({len(real)} appels reels, {cache} hits cache)")
-    for eng in sorted(by_engine, key=lambda k: -by_engine[k]["calls"]):
-        s = by_engine[eng]
+    print(f"Journal : {len(rows)} entrees ({len(real)} appels reels, "
+          f"{failures} echecs, {cache} hits cache)")
+    for eng in sorted(final_engine, key=lambda k: -final_engine[k]["calls"]):
+        s = final_engine[eng]
         unk = f" +{s['unknown']} cout inconnu" if s["unknown"] else ""
         print(f"  {eng:<16} {s['calls']:>4} appels  ~${s['cost']:.4f}{unk}  "
+              f"in={s['tokens_in']} out={s['tokens_out']} cached={s['tokens_cached']}  "
               f"p50 {s['p50']}s p95 {s['p95']}s")
+    if len(final_model) > 1 or (final_model and next(iter(final_model)) != "?"):
+        print("Par modele :")
+        for key in sorted(final_model, key=lambda k: -final_model[k]["calls"]):
+            s = final_model[key]
+            unk = f" +{s['unknown']} inconnu" if s["unknown"] else ""
+            print(f"  {key:<40} {s['calls']:>4} appels  ~${s['cost']:.4f}{unk}  "
+                  f"in={s['tokens_in']} out={s['tokens_out']} cached={s['tokens_cached']}")
+    print(f"Tarifs : {payload['pricing']}")
+    return 0
+
+
+def _period_days(rows: list[dict], since: str = "", until: str = "") -> int:
+    from datetime import date
+
+    dates = []
+    for entry in rows:
+        raw = str(entry.get("day") or "")[:10]
+        try:
+            dates.append(date.fromisoformat(raw))
+        except Exception:
+            continue
+    today = date.today()
+    try:
+        start = date.fromisoformat(since[:10]) if since else (min(dates) if dates else today)
+    except Exception:
+        start = min(dates) if dates else today
+    if until:
+        try:
+            end = date.fromisoformat(until[:10])
+        except Exception:
+            end = max(dates) if dates else today
+    else:
+        end = today if since else (max(dates) if dates else start)
+    return max(1, (end - start).days + 1)
+
+
+def compare_command(models: str, since: str = "", as_json: bool = False,
+                    until: str = "") -> int:
+    """What-if : applique le volume reel observe aux prix de modeles candidats."""
+    specs = [m.strip() for m in (models or "").split(",") if m.strip()]
+    rows = _read_usage_rows(since=since, until=until)
+    real = [e for e in rows
+            if str(e.get("engine") or "?") not in ("", "cache", "deterministe")
+            and e.get("ok") is not False]
+    obs_in = obs_out = obs_cached = 0
+    obs_cost = 0.0
+    obs_unknown = 0
+    for entry in real:
+        total, in_tok, out_tok, cached = _entry_tokens(entry)
+        obs_in += in_tok
+        obs_out += out_tok
+        obs_cached += cached
+        raw = entry.get("est_cost_usd")
+        if raw is None:
+            obs_unknown += 1
+        else:
+            try:
+                obs_cost += float(raw or 0.0)
+            except (TypeError, ValueError):
+                obs_unknown += 1
+    period_days = _period_days(real, since=since, until=until)
+    candidates: list[dict] = []
+    for spec in specs:
+        provider = spec.split("/")[0] if "/" in spec else spec
+        rates = _model_rates(spec, provider)
+        if rates is not None:
+            key = str(rates.get("key") or spec)
+            prov, _, slug = key.partition("/")
+            cached = min(obs_cached, max(0, obs_in))
+            raw_cost = ((max(0, obs_in - cached) * rates["input"]
+                         + cached * rates["cached_input"]
+                         + max(0, obs_out) * rates["output"]) / 1_000_000)
+            cost = round(raw_cost, 6)
+            candidates.append({
+                "spec": spec, "priced": True,
+                "provider": prov, "model": slug,
+                "label": rates.get("label") or key,
+                "pricing_mode": "per_token",
+                "cost_usd": cost,
+                "monthly_usd": round(cost * 30 / period_days, 6),
+                "price": {
+                    "input": rates["input"],
+                    "cached_input": rates["cached_input"],
+                    "output": rates["output"],
+                },
+            })
+            continue
+        legacy_rate = _model_rate(spec if "/" in spec else "", provider) if provider else None
+        if legacy_rate is not None:
+            cost = round((obs_in + obs_out) * legacy_rate / 1_000_000, 6)
+            candidates.append({
+                "spec": spec, "priced": True,
+                "provider": provider,
+                "model": spec.partition("/")[2] if "/" in spec else spec,
+                "label": spec, "pricing_mode": "blended",
+                "cost_usd": cost,
+                "monthly_usd": round(cost * 30 / period_days, 6),
+                "price": None, "blended_per_mtok": legacy_rate,
+            })
+        else:
+            candidates.append({
+                "spec": spec, "priced": False, "cost_usd": None,
+                "monthly_usd": None, "price": None,
+            })
+    payload = {
+        "pricing": pricing_version(),
+        "since": since,
+        "until": until,
+        "period_days": period_days,
+        "observed": {
+            "calls": len(real),
+            "tokens_in": obs_in,
+            "tokens_cached": obs_cached,
+            "tokens_out": obs_out,
+            "cost_usd": round(obs_cost, 6),
+            "unknown_cost_calls": obs_unknown,
+        },
+        "candidates": candidates,
+    }
+    if as_json:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+    print(f"What-if {since or '?'} -> {until or '?'} ({period_days} j) "
+          f"— {len(real)} appels, in={obs_in} cached={obs_cached} out={obs_out}")
+    for cand in candidates:
+        if not cand.get("priced"):
+            print(f"  {cand['spec']:<36} prix inconnu (non chiffre)")
+            continue
+        mode = cand.get("pricing_mode")
+        extra = ""
+        price = cand.get("price")
+        if price:
+            extra = (f" (${price['input']}/${price['cached_input']}/"
+                     f"${price['output']} par MTok)")
+        elif mode == "blended":
+            extra = f" (~${cand.get('blended_per_mtok')}/MTok blend)"
+        print(f"  {cand['spec']:<36} ~${cand['cost_usd']:.6f} /periode  "
+              f"~${cand['monthly_usd']:.4f} /30j{extra}")
     print(f"Tarifs : {payload['pricing']}")
     return 0
 
@@ -1187,6 +1623,27 @@ if __name__ == "__main__":
             since = ""
         raise SystemExit(stats_command(
             since=since, as_json="--json" in sys.argv))
+    elif "--compare" in sys.argv:
+        try:
+            models = sys.argv[sys.argv.index("--compare") + 1]
+            if models.startswith("-"):
+                models = ""
+        except (ValueError, IndexError):
+            models = ""
+        since = ""
+        until = ""
+        if "--since" in sys.argv:
+            try:
+                since = sys.argv[sys.argv.index("--since") + 1]
+            except (ValueError, IndexError):
+                since = ""
+        if "--until" in sys.argv:
+            try:
+                until = sys.argv[sys.argv.index("--until") + 1]
+            except (ValueError, IndexError):
+                until = ""
+        raise SystemExit(compare_command(
+            models, since=since, as_json="--json" in sys.argv, until=until))
     else:
         engine = available()
         print(f"moteur disponible: {engine or 'aucun (mode déterministe)'}")

@@ -1,1 +1,1 @@
-Nos réseaux épars propagent l'info aussi bien que les denses avec 95% de connexions en moins. Résultat confirmé. #HorcruxeLabs #Research #Memory
+Recherche Horcruxe Labs : des réseaux 95% moins denses diffusent l'information tout aussi bien que les denses. Résultat validé. #HorcruxeLabs #Research #Memory

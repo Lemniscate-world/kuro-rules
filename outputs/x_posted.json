@@ -275,6 +275,30 @@
    "projet": "Horcruxe Labs",
    "hash": "",
    "id": ""
+  },
+  {
+   "date": "2026-12-23T21:48:15+00:00",
+   "projet": "KuroGuardian",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-12-25T20:07:29+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-12-26T20:06:37+00:00",
+   "projet": "KuroGuardian",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-12-27T20:35:38+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "",
+   "id": ""
   }
  ],
  "hub": [
@@ -427,6 +451,18 @@
    "projet": "OpenQuant",
    "hash": "0902b1e",
    "id": "6b186678707fdfd845aa1ec2"
+  },
+  {
+   "date": "2026-12-23T21:52:18+00:00",
+   "projet": "KuroGuardian",
+   "hash": "8312ccb",
+   "id": "6b2c4292a67e7d5caa51b66b"
+  },
+  {
+   "date": "2026-12-25T20:08:21+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "1d67fe1",
+   "id": "6b2ecd341190b2fe84ba577b"
   }
  ]
 }

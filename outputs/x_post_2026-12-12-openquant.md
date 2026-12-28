@@ -1,1 +1,1 @@
-OpenQuant : développement par cycles. 2 commits sur 30 jours, puis ~2/semaine — seulement 45% des semaines actives sur 1 an. Pour une lib de trading, ce rythme signale une maintenance réactive, pas continue. #OpenQuant #Quant #Trading
+OpenQuant : activité par à-coups. 2 commits en 30 j, puis ~2/sem — seulement 45% des semaines actives sur 1 an. Pour une lib trading, ce rythme suggère une maintenance ponctuelle, pas continue. #OpenQuant #Quant #Trading
