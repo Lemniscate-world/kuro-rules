@@ -182,14 +182,3 @@ overrides:
     globs: ["SECURITY_REVIEW.md", "docs/launch*", "docs/verification_report*", "SESSION_SUMMARY.md"]
     description: "Security gate: SECURITY_REVIEW.md, zero Critical/High open before launch"
     alwaysApply: false
-
-  # Tableau progressif des liens — always on (R130).
-  rule_130_progressive_table:
-    scope: company
-    priority: 4
-    trigger: always
-    paths: []
-    globs: []
-    packs: [lite, medium, heavy]
-    description: "Tableau progressif des liens mis à jour à chaque prompt — MANDATORY"
-    alwaysApply: true
