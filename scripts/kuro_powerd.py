@@ -23,9 +23,12 @@ import logging
 import logging.handlers
 import os
 import re
+import select
 import signal
+import struct
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -53,6 +56,10 @@ DEFAULTS: dict[str, str] = {
     "METRICS_EVERY": "4",
     "BACKLIGHT_DEVICE": "intel_backlight",
     "BACKLIGHT_BRIGHTNESS": "0",
+    "SCREEN_AUTO_WAKE": "1",
+    "SCREEN_AWAKE_MINUTES": "5",
+    "SCREEN_ON_BRIGHTNESS": "0",
+    "KEYBOARD_GLOBS": "/dev/input/by-path/*-event-kbd",
     "INHIBIT_FILE": "/home/gad/.kuro/power-inhibit",
     "STATUS_FILE": "/run/kuro-power/status.json",
     "OPERATOR_STATUS_FILE": "/home/gad/.kuro/power-status.json",
@@ -395,11 +402,16 @@ class CpuController:
         return desired
 
 
-def apply_base(cfg: dict[str, str], dry_run: bool = False) -> dict[str, object]:
-    """Applique les reglages de base idempotents. Retourne un rapport."""
+def apply_base(
+    cfg: dict[str, str], dry_run: bool = False, brightness: int | None = None
+) -> dict[str, object]:
+    """Applique les reglages de base idempotents. Retourne un rapport.
+
+    `brightness` surcharge BACKLIGHT_BRIGHTNESS (ecran réveillé par le clavier).
+    """
     result: dict[str, object] = {}
     bl_path = Path("/sys/class/backlight") / cfg["BACKLIGHT_DEVICE"] / "brightness"
-    want_bl = cfg_int(cfg, "BACKLIGHT_BRIGHTNESS")
+    want_bl = cfg_int(cfg, "BACKLIGHT_BRIGHTNESS") if brightness is None else brightness
     if bl_path.exists():
         try:
             cur = int(bl_path.read_text(encoding="utf-8").strip())
@@ -438,6 +450,96 @@ def apply_base(cfg: dict[str, str], dry_run: bool = False) -> dict[str, object]:
             continue
     result["epp_power_written"] = epp_written
     return result
+
+
+EVENT_STRUCT = struct.Struct("llHHi")
+EV_KEY = 1
+
+
+def parse_input_event(raw: bytes) -> tuple[int, int, int] | None:
+    """Decode un struct input_event Linux (remplace le binding python-evdev)."""
+    if len(raw) < EVENT_STRUCT.size:
+        return None
+    _sec, _usec, ev_type, code, value = EVENT_STRUCT.unpack_from(raw)
+    return ev_type, code, value
+
+
+def is_key_activity(event: tuple[int, int, int] | None) -> bool:
+    """Vrai pour un appui ou un autorepeat de touche clavier."""
+    return event is not None and event[0] == EV_KEY and event[2] in (1, 2)
+
+
+def find_keyboard_devices(pattern: str) -> list[Path]:
+    """Trouve les peripheriques clavier evdev (symlinks by-path resolus, dedupliques)."""
+    paths: list[Path] = []
+    seen: set[str] = set()
+    for raw in sorted(glob.glob(pattern)):
+        try:
+            real = Path(raw).resolve()
+        except OSError:
+            continue
+        if real.exists() and str(real) not in seen:
+            seen.add(str(real))
+            paths.append(real)
+    return paths
+
+
+class ScreenWatcher(threading.Thread):
+    """Surveille les evenements clavier (evdev) pour rallumer l'ecran local."""
+
+    def __init__(
+        self,
+        cfg: dict[str, str],
+        on_activity: object,
+        logger: logging.Logger,
+    ):
+        super().__init__(name="kuro-screen-watcher", daemon=True)
+        self.cfg = cfg
+        self.on_activity = on_activity
+        self.log = logger
+        self._stop_event = threading.Event()
+        self.fds: dict[int, str] = {}
+
+    def stop(self) -> None:
+        self._stop_event.set()
+
+    def run(self) -> None:
+        pattern = self.cfg.get("KEYBOARD_GLOBS", DEFAULTS["KEYBOARD_GLOBS"])
+        for path in find_keyboard_devices(pattern):
+            try:
+                fd = os.open(str(path), os.O_RDONLY | os.O_NONBLOCK)
+                self.fds[fd] = str(path)
+            except OSError as exc:
+                self.log.warning("screen watcher: ouverture %s impossible: %s", path, exc)
+        if not self.fds:
+            self.log.warning("screen watcher: aucun clavier evdev (%s)", pattern)
+            return
+        self.log.info("screen watcher pret: %s", ", ".join(self.fds.values()))
+        try:
+            while not self._stop_event.is_set():
+                try:
+                    ready, _, _ = select.select(list(self.fds), [], [], 0.5)
+                except (OSError, ValueError):
+                    time.sleep(0.5)
+                    continue
+                for fd in ready:
+                    try:
+                        data = os.read(fd, EVENT_STRUCT.size * 64)
+                    except OSError:
+                        continue
+                    for offset in range(0, len(data), EVENT_STRUCT.size):
+                        event = parse_input_event(data[offset : offset + EVENT_STRUCT.size])
+                        if is_key_activity(event):
+                            try:
+                                self.on_activity(event[1])  # type: ignore[operator]
+                            except Exception as exc:  # noqa: BLE001
+                                self.log.warning("screen watcher callback: %s", exc)
+        finally:
+            for fd in self.fds:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
 
 
 def list_who_sessions() -> list[str]:
@@ -637,6 +739,52 @@ class PowerDaemon:
         self.load1 = 0.0
         self.prev_cpu = read_cpu_times()
         self.prev_cpu_ts = time.time()
+        self._bright_lock = threading.Lock()
+        self.screen_awake_until = 0.0
+        self.screen_watcher: ScreenWatcher | None = None
+        self.screen_on_brightness = self._compute_screen_on_brightness()
+
+    def _backlight_path(self) -> Path:
+        return Path("/sys/class/backlight") / self.cfg["BACKLIGHT_DEVICE"] / "brightness"
+
+    def _compute_screen_on_brightness(self) -> int:
+        configured = cfg_int(self.cfg, "SCREEN_ON_BRIGHTNESS")
+        if configured > 0:
+            return configured
+        try:
+            max_path = self._backlight_path().parent / "max_brightness"
+            return int(max_path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            return 4882
+
+    def _screen_is_awake(self, now_epoch: float | None = None) -> bool:
+        now_epoch = time.time() if now_epoch is None else now_epoch
+        return cfg_bool(self.cfg, "SCREEN_AUTO_WAKE") and now_epoch < self.screen_awake_until
+
+    def _set_brightness(self, value: int) -> None:
+        with self._bright_lock:
+            path = self._backlight_path()
+            try:
+                current = int(path.read_text(encoding="utf-8").strip())
+                if current != value:
+                    path.write_text(f"{value}\n", encoding="utf-8")
+            except (OSError, ValueError):
+                return
+
+    def on_key_activity(self, key_code: int) -> None:
+        """Appelé par ScreenWatcher : rallume l'écran et prolonge la fenêtre éveillée."""
+        now_epoch = time.time()
+        was_awake = self._screen_is_awake(now_epoch)
+        minutes = max(1, cfg_int(self.cfg, "SCREEN_AWAKE_MINUTES"))
+        self.screen_awake_until = max(self.screen_awake_until, now_epoch + minutes * 60)
+        if not was_awake:
+            self.log.info(
+                "SCREEN_WAKE key_code=%s minutes=%d brightness=%d",
+                key_code,
+                minutes,
+                self.screen_on_brightness,
+            )
+        self._set_brightness(self.screen_on_brightness)
 
     def _on_signal(self, signum: int, _frame: object) -> None:
         self.log.info("signal %s -> arret propre", signum)
@@ -683,6 +831,12 @@ class PowerDaemon:
             "cpu_cap_khz": self.cpu.cap_khz,
             "gpu": gpu_state,
             "backlight": backlight,
+            "screen_on": self._screen_is_awake(now.timestamp()),
+            "screen_awake_until": (
+                datetime.fromtimestamp(self.screen_awake_until, self.tz).isoformat()
+                if self.screen_awake_until > now.timestamp()
+                else None
+            ),
             "events_source": self.events_source,
             "events": [{"name": name, "at": dt.isoformat()} for name, dt in self.events[:8]],
             "hold_until": self.hold_until.isoformat() if self.hold_until else None,
@@ -712,7 +866,10 @@ class PowerDaemon:
             self.load1 = 0.0
         self.rapl.sample(now_epoch)
         self.cpu.apply(now_epoch, self.load1, self.busy_pct)
-        base = apply_base(self.cfg)
+        screen_on = self._screen_is_awake(now_epoch)
+        base = apply_base(self.cfg, brightness=self.screen_on_brightness if screen_on else None)
+        if screen_on:
+            self._set_brightness(self.screen_on_brightness)
         gpu_state = base.get("gpu")
         backlight = base.get("backlight")
         sessions = list_who_sessions()
@@ -766,14 +923,18 @@ class PowerDaemon:
         signal.signal(signal.SIGINT, self._on_signal)
         base = apply_base(self.cfg)
         self.log.info(
-            "daemon start enabled=%s sleep=%s night=%s-%s tz=%s base=%s",
+            "daemon start enabled=%s sleep=%s night=%s-%s tz=%s screen_auto_wake=%s base=%s",
             cfg_bool(self.cfg, "ENABLED"),
             cfg_bool(self.cfg, "SLEEP_ENABLED"),
             self.cfg["NIGHT_START"],
             self.cfg["NIGHT_END"],
             self.cfg["TIMEZONE"],
+            cfg_bool(self.cfg, "SCREEN_AUTO_WAKE"),
             json.dumps(base, ensure_ascii=False),
         )
+        if cfg_bool(self.cfg, "SCREEN_AUTO_WAKE"):
+            self.screen_watcher = ScreenWatcher(self.cfg, self.on_key_activity, self.log)
+            self.screen_watcher.start()
         sample = max(5, cfg_int(self.cfg, "SAMPLE_SECONDS"))
         every = max(1, cfg_int(self.cfg, "METRICS_EVERY"))
         cycle = 0
@@ -801,6 +962,8 @@ class PowerDaemon:
                 if self.stop:
                     break
                 time.sleep(1)
+        if self.screen_watcher is not None:
+            self.screen_watcher.stop()
         self.log.info("daemon stop")
         return 0
 
@@ -830,6 +993,10 @@ def _print_status(cfg: dict[str, str]) -> int:
     )
     print(f"cpu        : mode={data.get('cpu_mode')} cap_khz={data.get('cpu_cap_khz')}")
     print(f"base       : ecran={data.get('backlight')} gpu={data.get('gpu')}")
+    if data.get("screen_awake_until"):
+        print(f"ecran      : allume (touche detectee) jusqu'a {data.get('screen_awake_until')}")
+    else:
+        print("ecran      : eteint (toute touche clavier le rallume)")
     print(f"sessions   : {data.get('sessions')}  inhibit_until={data.get('inhibit_until')}")
     print(f"en attente : source={data.get('events_source')} events={data.get('events')}")
     if data.get("last_sleep"):

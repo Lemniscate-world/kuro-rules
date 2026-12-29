@@ -269,6 +269,28 @@ def test_perform_suspend_wake_too_soon(tmp_path):
     assert res["error"] in {"wake_too_soon", "suspend_unsupported", "wakealarm_failed"}
 
 
+def test_evdev_parsing_key_activity():
+    import struct as _struct
+
+    press = _struct.pack("llHHi", 0, 0, 1, 57, 1)
+    release = _struct.pack("llHHi", 0, 0, 1, 57, 0)
+    move = _struct.pack("llHHi", 0, 0, 2, 0, 5)
+    assert kp.parse_input_event(press) == (1, 57, 1)
+    assert kp.is_key_activity(kp.parse_input_event(press)) is True
+    assert kp.is_key_activity(kp.parse_input_event(release)) is False
+    assert kp.is_key_activity(kp.parse_input_event(move)) is False
+    assert kp.is_key_activity(None) is False
+    assert kp.parse_input_event(b"short") is None
+
+
+def test_find_keyboard_devices_glob(tmp_path):
+    (tmp_path / "platform-i8042-event-kbd").write_text("")
+    (tmp_path / "platform-i8042-event-mouse").write_text("")
+    found = kp.find_keyboard_devices(str(tmp_path / "*-event-kbd"))
+    assert found == [(tmp_path / "platform-i8042-event-kbd").resolve()]
+    assert kp.find_keyboard_devices(str(tmp_path / "aucun-*")) == []
+
+
 def test_apply_base_absent_sysfs_is_safe(tmp_path):
     cfg = _cfg(
         BACKLIGHT_DEVICE="device-qui-nexiste-pas",
