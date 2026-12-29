@@ -486,7 +486,7 @@ def perform_suspend(
     logger: logging.Logger | None = None,
 ) -> dict[str, object]:
     """Programme l'alarme RTC puis suspend (systemctl suspend). Bloque jusqu'au reveil."""
-    if wake_epoch - time.time() < 20:
+    if wake_epoch - time.time() < 5:
         return {"ok": False, "error": "wake_too_soon", "slept_s": 0.0}
     try:
         states = Path(cfg["POWER_STATE_PATH"]).read_text(encoding="utf-8").split()
@@ -911,7 +911,7 @@ def main(argv: list[str] | None = None) -> int:
             print("sleep-test exige root (sudo)", file=sys.stderr)
             return 2
         logger = setup_logging(cfg, to_file=False)
-        result = perform_suspend(time.time() + max(15, args.seconds), cfg, logger)
+        result = perform_suspend(time.time() + max(10, args.seconds), cfg, logger)
         print(json.dumps(result, ensure_ascii=False))
         return 0 if result.get("ok") else 1
     parser.print_help()
