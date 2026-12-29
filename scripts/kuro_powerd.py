@@ -502,7 +502,8 @@ def perform_suspend(
             datetime.fromtimestamp(wake_epoch, timezone.utc).astimezone().isoformat(),
             wake_epoch - time.time(),
         )
-    t0 = time.time()
+    wall0 = time.time()
+    mono0 = time.monotonic()
     rc = -1
     err = ""
     try:
@@ -510,7 +511,7 @@ def perform_suspend(
             ["systemctl", "suspend"],
             capture_output=True,
             text=True,
-            timeout=max(120, int(wake_epoch - t0) + 900),
+            timeout=max(120, int(wake_epoch - wall0) + 900),
         )
         rc = proc.returncode
         err = (proc.stderr or "").strip()[:300]
@@ -527,17 +528,45 @@ def perform_suspend(
         err = "systemctl_suspend_timeout"
     except FileNotFoundError:
         err = "systemctl_missing"
-    finally:
-        clear_wakealarm(cfg["WAKEALARM_PATH"])
+    # `systemctl suspend` peut rendre la main AVANT la suspension reelle (job
+    # systemd asynchrone). Sans cette attente on effacait l'alarme RTC avant
+    # le vrai dodo -> machine endormie sans reveil (incident 2026-12-29 20:48).
+    # CLOCK_MONOTONIC s'arrete pendant le suspend, CLOCK_REALTIME non :
+    # l'ecart mural - monotone mesure le temps reellement dormi.
+    suspended_for = 0.0
+    while rc == 0:
+        wall_elapsed = time.time() - wall0
+        mono_elapsed = time.monotonic() - mono0
+        suspended_for = max(0.0, wall_elapsed - mono_elapsed)
+        if suspended_for >= 2.0 or wall_elapsed > 20.0:
+            break
+        time.sleep(0.2)
+    clear_wakealarm(cfg["WAKEALARM_PATH"])
     t1 = time.time()
-    slept = t1 - t0
-    ok = rc == 0 and slept >= 5
+    slept = t1 - wall0
+    ok = rc == 0 and suspended_for >= 2.0 and slept >= 5.0
+    if not ok and not err and suspended_for < 2.0:
+        err = "suspend_not_observed"
     if logger is not None:
         if ok:
-            logger.info("SLEEP_END slept_s=%.0f rc=%d", slept, rc)
+            logger.info("SLEEP_END slept_s=%.0f suspended_s=%.0f rc=%d", slept, suspended_for, rc)
         else:
-            logger.warning("SLEEP_FAIL rc=%d slept_s=%.0f err=%s", rc, slept, err)
-    return {"ok": ok, "rc": rc, "error": err, "slept_s": slept, "t0": t0, "t1": t1}
+            logger.warning(
+                "SLEEP_FAIL rc=%d slept_s=%.0f suspended_s=%.0f err=%s",
+                rc,
+                slept,
+                suspended_for,
+                err,
+            )
+    return {
+        "ok": ok,
+        "rc": rc,
+        "error": err,
+        "slept_s": slept,
+        "suspended_s": suspended_for,
+        "t0": wall0,
+        "t1": t1,
+    }
 
 
 # --------------------------------------------------------------------------- daemon
