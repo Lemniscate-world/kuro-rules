@@ -47,6 +47,7 @@ DEFAULTS: dict[str, str] = {
     "SLEEP_ENABLED": "1",
     "SLEEP_MAX_BUSY_PCT": "60",
     "SLEEP_FAIL_BACKOFF_MIN": "5",
+    "SESSION_IDLE_BLOCK_MINUTES": "15",
     "CPU_MANAGE": "1",
     "CPU_CAP_KHZ": "1900000",
     "CPU_LOAD_UP": "2.5",
@@ -542,17 +543,66 @@ class ScreenWatcher(threading.Thread):
                     pass
 
 
-def list_who_sessions() -> list[str]:
-    """Sessions operateur reelles (utmp) : SSH interactif ou console."""
+def parse_who_idle_minutes(idle: str) -> int | None:
+    idle = idle.strip()
+    if idle == ".":
+        return 0
+    if idle == "old":
+        return 24 * 60
+    m = re.fullmatch(r"(\d+):(\d{2})", idle)
+    if not m:
+        return None
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def parse_who_u(text: str) -> list[dict[str, object]]:
+    """Parse `LC_ALL=C who -u` : user tty date heure idle pid commentaire."""
+    sessions: list[dict[str, object]] = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        m = re.match(
+            r"^\s*(\S+)\s+(\S+)\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(\S+)\s+(\d+)\s*(.*)$",
+            line,
+        )
+        if not m:
+            continue
+        user, tty, date_s, time_s, idle_s, pid_s, rest = m.groups()
+        sessions.append(
+            {
+                "user": user,
+                "tty": tty,
+                "login": f"{date_s} {time_s}",
+                "idle": idle_s,
+                "idle_minutes": parse_who_idle_minutes(idle_s),
+                "pid": int(pid_s),
+                "from": rest.strip(),
+                "raw": line.strip(),
+            }
+        )
+    return sessions
+
+
+def list_who_sessions(max_idle_minutes: int | None = None) -> list[str]:
+    """Sessions operateur bloquantes (SSH interactif ou console).
+
+    Si max_idle_minutes est fourni, une session inactive depuis au moins ce
+    nombre de minutes est ignoree : un terminal oublie ne doit pas empecher
+    la veille nocturne. None = toutes les sessions bloquent.
+    """
     try:
-        out = subprocess.run(["who"], capture_output=True, text=True, timeout=5).stdout
+        env = dict(os.environ)
+        env["LC_ALL"] = "C"
+        proc = subprocess.run(["who", "-u"], capture_output=True, text=True, timeout=5, env=env)
     except Exception:  # noqa: BLE001
         return []
-    sessions = []
-    for line in out.splitlines():
-        if re.search(r"\s(pts/\d+|tty\d+)\s", line):
-            sessions.append(line.strip())
-    return sessions
+    blocking: list[str] = []
+    for session in parse_who_u(proc.stdout):
+        idle = session.get("idle_minutes")
+        if max_idle_minutes is not None and isinstance(idle, int) and idle >= max_idle_minutes:
+            continue
+        blocking.append(str(session["raw"]))
+    return blocking
 
 
 def get_inhibit_until(cfg: dict[str, str], now: float | None = None) -> float | None:
@@ -872,7 +922,8 @@ class PowerDaemon:
             self._set_brightness(self.screen_on_brightness)
         gpu_state = base.get("gpu")
         backlight = base.get("backlight")
-        sessions = list_who_sessions()
+        idle_block = cfg_int(self.cfg, "SESSION_IDLE_BLOCK_MINUTES")
+        sessions = list_who_sessions(idle_block if idle_block > 0 else None)
         window = night_window_for(
             now, parse_hhmm(self.cfg["NIGHT_START"]), parse_hhmm(self.cfg["NIGHT_END"])
         )
@@ -1017,7 +1068,8 @@ def _print_plan(cfg: dict[str, str]) -> int:
     else:
         extra = f" hold_until={plan.hold_until.isoformat()}" if plan.hold_until else ""
         print(f"plan       : rester eveille ({plan.reason}){extra}")
-    sessions = list_who_sessions()
+    idle_block = cfg_int(cfg, "SESSION_IDLE_BLOCK_MINUTES")
+    sessions = list_who_sessions(idle_block if idle_block > 0 else None)
     print(f"sessions   : {sessions}")
     return 0
 

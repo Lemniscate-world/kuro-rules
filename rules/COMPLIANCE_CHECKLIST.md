@@ -30,6 +30,9 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R99 | ✅ DONE | Acquisition Tracker updated after each marketing action |
 | R100 | ✅ DONE | Compliance Checklist verified at session start (rules/rule_100_session_compliance.md) |
 | R127 | ✅ DONE | Un seul problème à la fois — backlog, preuve, garde-fou (rules/rule_127_one_error_at_a_time.md) |
+| R131 | ✅ DONE | Documentation propre à mise à jour progressive (rules/rule_131_docs_progressive.md) |
+| R132 | ✅ DONE | Nettoyage de dépôt structuré — protocole 7 phases (rules/rule_132_repo_cleanup.md) |
+| R133 | ✅ DONE | Serveur Kuro — sobriété énergétique permanente (rules/rule_133_server_energy.md) |
 
 ## 🔵 RÈGLES OPTIONNELLES (N-A autorisé si non applicable)
 

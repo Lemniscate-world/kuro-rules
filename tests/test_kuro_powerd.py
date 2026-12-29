@@ -269,6 +269,31 @@ def test_perform_suspend_wake_too_soon(tmp_path):
     assert res["error"] in {"wake_too_soon", "suspend_unsupported", "wakealarm_failed"}
 
 
+def test_parse_who_u_and_idle_filter(monkeypatch):
+    text = (
+        "gad      pts/0        2026-12-29 23:35 .        114162 (192.168.1.64)\n"
+        "gad      pts/1        2026-12-29 23:10 00:04    114163 (192.168.1.64)\n"
+        "gad      tty1         2026-12-29 20:39 01:54    78224\n"
+        "gad      pts/2        2026-12-29 18:00 old      99999 (192.168.1.64)\n"
+    )
+    sessions = kp.parse_who_u(text)
+    assert len(sessions) == 4
+    assert [s["idle_minutes"] for s in sessions] == [0, 4, 114, 1440]
+    assert sessions[0]["tty"] == "pts/0"
+    assert kp.parse_who_idle_minutes(".") == 0
+    assert kp.parse_who_idle_minutes("old") == 1440
+    assert kp.parse_who_idle_minutes("bad") is None
+
+    class _Proc:
+        stdout = text
+
+    monkeypatch.setattr(kp.subprocess, "run", lambda *a, **k: _Proc())
+    assert len(kp.list_who_sessions()) == 4
+    assert len(kp.list_who_sessions(15)) == 2  # pts/0 + pts/1 seulement
+    assert len(kp.list_who_sessions(5)) == 2
+    assert len(kp.list_who_sessions(4)) == 1  # pts/0 seulement
+
+
 def test_evdev_parsing_key_activity():
     import struct as _struct
 

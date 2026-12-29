@@ -204,3 +204,14 @@ overrides:
     packs: [lite, medium, heavy]
     description: "Protocole 7 phases de nettoyage de depot : inventaire, matrice, verification, rapport"
     alwaysApply: true
+
+  # Sobriete energetique du serveur Kuro (kuro-power) — always on (R133).
+  rule_133_server_energy:
+    scope: company
+    priority: 3
+    trigger: always
+    paths: []
+    globs: []
+    packs: [lite, medium, heavy]
+    description: "Serveur Kuro : kuro-power, veille nocturne, ecran clavier, dGPU off, garde-fous et preuves"
+    alwaysApply: true
