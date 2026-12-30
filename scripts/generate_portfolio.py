@@ -362,7 +362,7 @@ def topbar(prefix: str = "", show_sections: bool = False) -> str:
         f'<a class="brand" href="{prefix}">λ lambda-Section</a>'
         '<nav class="topnav">'
         f"{sections_link}"
-        f'<a href="{prefix}sections/" data-i18n="nav_worlds">Mondes</a>'
+        f'<a href="{prefix}sections/" data-i18n="nav_worlds">Sections</a>'
         f'<a href="{prefix}blog/" data-i18n="nav_blog">Blog</a>'
         '<a href="https://github.com/Lemniscate-world" target="_blank" rel="noopener">GitHub</a>'
         f"{lang_switch()}"
@@ -434,19 +434,19 @@ def ci_panel_html(ci):
     failing_total = total_wf - ok_wf
     date_txt = esc(str(ci.get("generated_at", ""))[:10])
     summary_right = (
-        f'<span>{ok_wf}/{total_wf} <span data-i18n="ci_green">checks verts</span>'
+        f'<span>{ok_wf}/{total_wf} <span data-i18n="ci_green">vérifications réussies</span>'
         + (f' · {failing_total} <span data-i18n="ci_fail">en échec</span>' if failing_total else "")
         + "</span>"
     )
     lines = []
     lines.append('<details class="ci-box">')
     lines.append(
-        f'  <summary><span data-i18n="ci_title">Intégration continue</span>{summary_right}</summary>'
+        f'  <summary><span data-i18n="ci_title">État des vérifications</span>{summary_right}</summary>'
     )
     lines.append('  <div class="ci-inner">')
     lines.append(
-        f'    <p><span data-i18n="ci_reached">Relevé du</span> {date_txt} · '
-        f'<span class="ok">{ok_wf}/{total_wf} <span data-i18n="ci_green">checks verts</span></span></p>'
+        f'    <p><span data-i18n="ci_reached">Mis à jour le</span> {date_txt} · '
+        f'<span class="ok">{ok_wf}/{total_wf} <span data-i18n="ci_green">vérifications réussies</span></span></p>'
     )
     lines.append('    <div class="ci-rows">')
     for r in repos:
@@ -477,30 +477,32 @@ def section_names(sec):
     sid = section_sid(sec["name"])
     fr_name = sec["name"].replace("&#955;", "λ").replace("&mdash;", "—")
     en_name = i18n.section_name_en(fr_name, sid).replace("&mdash;", "—")
-    theme_fr = sec.get("theme", "") or ""
-    theme_en = i18n.theme_en(theme_fr, sid) if theme_fr else ""
+    raw_theme = sec.get("theme", "") or ""
+    theme_fr = i18n.theme_fr(raw_theme, sid) if raw_theme else ""
+    theme_en = i18n.theme_en(raw_theme, sid) if raw_theme else ""
     return fr_name, en_name, theme_fr, theme_en, sid
 
 
 def project_row_html(p, sec, name_fr="") -> str:
-    status_fr = p["status"]
-    status_en = i18n.status_en(status_fr)
-    desc_fr = p.get("desc", "") or ""
+    raw_status = p["status"]
+    status_fr = i18n.status_fr(raw_status)
+    status_en = i18n.status_en(raw_status)
+    desc_fr = i18n.desc_fr(p["name"], p.get("desc", "") or "")
     desc_en = i18n.desc_en(p["name"], desc_fr)
     url = project_url(p["name"], sec["name"])
     name_cell = f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(p["name"])}</a>'
-    if status_fr.lower().startswith("archive"):
+    if raw_status.lower().startswith("archive"):
         name_cell = f'<span class="muted-link">{name_cell}</span>'
-    if p["pct"] > 0 or status_fr.lower() not in ("outil", "archive"):
+    if p["pct"] > 0 or raw_status.lower() not in ("outil", "archive"):
         bar_html = (
             f'<span class="bar"><span class="bar-fill" style="width:{p["pct"]}%"></span></span>'
             f'<span class="pct">{p["pct"]}%</span>'
         )
     else:
         bar_html = "&mdash;"
-    badge_cls = status_badge(status_fr)
+    badge_cls = status_badge(raw_status)
     searchable = " ".join(
-        [p["name"], status_fr, status_en, desc_fr, desc_en, name_fr]
+        [p["name"], raw_status, status_fr, status_en, desc_fr, desc_en, name_fr]
     ).replace('"', "&quot;")
     return (
         f'<tr data-search="{esc(searchable.lower())}">'
@@ -519,7 +521,7 @@ def table_html(sections_or_projects, sec=None) -> list[str]:
         out.append('<th data-i18n="table_project">Projet</th>')
         out.append('<th data-i18n="table_progress">Progression</th>')
         out.append('<th data-i18n="table_status">Statut</th>')
-        out.append('<th data-i18n="table_desc">Description</th>')
+        out.append('<th data-i18n="table_desc">À quoi ça sert</th>')
         out.append("</tr></thead><tbody>")
         for p in projects:
             out.append(project_row_html(p, sec))
@@ -549,13 +551,14 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     lines.append("<head>")
     lines.append('<meta charset="UTF-8">')
     lines.append('<meta name="viewport" content="width=device-width, initial-scale=1.0">')
-    lines.append("<title>λ lambda-Section — Registre des projets</title>")
+    lines.append("<title>λ lambda-Section — Portfolio de projets</title>")
     lines.append(
-        f'<meta name="description" content="Portfolio lambda-Section — {total} projects, '
-        f'{n_sections} active sections, AI / Quant / Biohacking studio. Generated from Epingle_Projets.md">'
+        f'<meta name="description" content="Portfolio lambda-Section — {total} projets, '
+        f'{n_sections} sections actives : intelligence artificielle, finance et santé. '
+        'Présentation simple de chaque projet.">'
     )
     lines.append('<meta name="theme-color" content="#ffffff">')
-    lines.append('<meta property="og:title" content="λ lambda-Section — Project registry">')
+    lines.append('<meta property="og:title" content="λ lambda-Section — Project portfolio">')
     lines.append(
         f'<meta property="og:description" content="{total} projects · {n_sections} active sections · factual auto-generated registry">'
     )
@@ -572,16 +575,16 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     )
     lines.append("</head>")
     lines.append(
-        f'<body data-title-fr="{esc("λ lambda-Section — Registre des projets")}" '
-        f'data-title-en="{esc("λ lambda-Section — Project registry")}">'
+        f'<body data-title-fr="{esc("λ lambda-Section — Portfolio de projets")}" '
+        f'data-title-en="{esc("λ lambda-Section — Project portfolio")}">'
     )
     lines.append(topbar("", show_sections=True))
     lines.append('<main class="wrap">')
     lines.append('<header class="hero">')
     lines.append(
         bi_text(
-            "Studio indépendant — AI · Quant · Biohacking",
-            "Independent studio — AI · Quant · Biohacking",
+            "Studio indépendant — intelligence artificielle, finance et santé",
+            "Independent studio — artificial intelligence, finance and health",
             tag="p",
             cls="over",
         )
@@ -589,10 +592,10 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     lines.append("<h1>λ lambda-Section</h1>")
     lines.append(
         bi_text(
-            f"Registre des projets — {total} projets en {n_sections} sections. "
-            "Chaque ligne est vérifiée contre l’activité Git réelle, pas contre des intentions.",
-            f"Project registry — {total} projects across {n_sections} sections. "
-            "Every row is checked against real Git activity, not intentions.",
+            f"Portfolio — {total} projets répartis en {n_sections} sections. "
+            "Chaque projet est expliqué simplement et son avancement s'appuie sur le travail réel effectué.",
+            f"Portfolio — {total} projects across {n_sections} sections. "
+            "Each project is explained in plain language and its progress reflects real work done.",
             tag="p",
             cls="standfirst",
         )
@@ -612,17 +615,17 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     lines.append("</div>")
     lines.append(
         '<p class="meta-line">'
-        + bi_text(f"Relevé du {updated_date}", f"Snapshot {updated_date_en}")
+        + bi_text(f"Mis à jour le {updated_date}", f"Updated on {updated_date_en}")
         + " · "
         + '<a href="https://github.com/Lemniscate-world/kuro-rules/blob/master/Epingle_Projets.md">'
-        + bi_text("source : Epingle_Projets.md", "source: Epingle_Projets.md")
+        + bi_text("source : registre des projets", "source: project registry")
         + "</a> · "
         + '<a href="https://github.com/Lemniscate-world/Lemniscate-world">'
-        + bi_text("profil GitHub", "GitHub profile")
+        + bi_text("page GitHub", "GitHub page")
         + "</a> · "
         + '<a href="blog/" data-i18n="nav_blog">Blog</a>'
         + " · "
-        + '<a href="sections/" data-i18n="nav_worlds">Mondes</a>'
+        + '<a href="sections/" data-i18n="nav_worlds">Sections</a>'
         + "</p>"
     )
     lines.extend(ci_panel_html(load_ci_status(output_path)))
@@ -642,25 +645,25 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     lines.append(
         '<div class="toolbar"><div class="filter">'
         '<input type="text" id="filter" data-i18n-placeholder="filter_placeholder" '
-        'placeholder="Filtrer par nom, statut, description..." oninput="filterProjects(this.value)">'
+        'placeholder="Rechercher un projet, un thème..." oninput="filterProjects(this.value)">'
         "</div>"
         f'<span class="colophon">{total} <span data-i18n="lines">lignes</span></span></div>'
     )
     lines.append('<div class="quickstarts">')
     lines.append(
         '  <div class="quickstart"><span class="qs-title" data-i18n="quickstart1">'
-        "NeuralDBG v1.3 — debugger causal PyTorch · PyPI</span>"
+        "NeuralDBG — comprendre pourquoi une intelligence artificielle échoue</span>"
         '    <code>pip install neuraldbg</code>'
         ' <a href="https://pypi.org/project/neuraldbg/">PyPI</a> · '
-        '<a href="https://github.com/LambdaSection/NeuralDBG" data-i18n="source_link">source</a>'
+        '<a href="https://github.com/LambdaSection/NeuralDBG" data-i18n="source_link">code source</a>'
         "</div>"
     )
     lines.append(
         '  <div class="quickstart"><span class="qs-title" data-i18n="quickstart2">'
-        "LifeTrack v0.3.2 — habit tracker desktop (Tauri)</span>"
+        "LifeTrack — suivre ses habitudes sur ordinateur</span>"
         '    <a href="https://github.com/Lemniscate-world/LifeTrack/releases" data-i18n="download">'
-        "Télécharger (Windows MSI/NSIS)</a> · "
-        '<a href="https://github.com/Lemniscate-world/LifeTrack" data-i18n="source_link">source</a>'
+        "Télécharger pour Windows</a> · "
+        '<a href="https://github.com/Lemniscate-world/LifeTrack" data-i18n="source_link">code source</a>'
         "</div>"
     )
     lines.append("</div>")
@@ -689,8 +692,8 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     lines.append('<div class="notice" id="discord">')
     lines.append(
         '  <div><strong data-i18n="community_title">Communauté Discord lambda-Section</strong>'
-        '<p data-i18n="community_text">Salons par projet, updates factuelles. '
-        "Lien d’invitation à configurer dans Epingle_Projets.md (clé : discord_invite).</p></div>"
+        '<p data-i18n="community_text">Des salons par projet et des nouvelles concrètes. '
+        "Le lien d’invitation est à ajouter dans le registre des projets.</p></div>"
     )
     lines.append("</div>")
     lines.append("")
@@ -699,7 +702,7 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
     lines.append('<footer class="footer">')
     lines.append("  <p>λ lambda-Section &copy; 2026</p>")
     lines.append(
-        '  <p><span data-i18n="footer_compiled">Compilé depuis Epingle_Projets.md</span> · '
+        '  <p><span data-i18n="footer_compiled">Mis à jour automatiquement depuis le registre des projets</span> · '
         '<a href="https://github.com/Lemniscate-world/kuro-rules">kuro-rules</a> · '
         '<a href="https://github.com/Lemniscate-world">GitHub</a></p>'
     )
@@ -750,23 +753,23 @@ def generate_section_worlds(sections, updated_date, base_dir: Path, updated_date
     idx_lines = [
         '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
-        "<title>λ lambda-Section — Mondes</title>",
+        "<title>λ lambda-Section — Sections du studio</title>",
         f"<style>{CSS}</style>",
         '<script>try{if(localStorage.getItem("kuro-lang")==="en")'
         'document.documentElement.lang="en"}catch(e){}</script>',
         "</head>",
-        f'<body data-title-fr="{esc("λ lambda-Section — Mondes")}" '
-        f'data-title-en="{esc("λ lambda-Section — Worlds")}">',
+        f'<body data-title-fr="{esc("λ lambda-Section — Sections du studio")}" '
+        f'data-title-en="{esc("λ lambda-Section — Studio sections")}">',
         topbar("../"),
         '<main class="wrap">',
-        '<p class="over" data-i18n="worlds_over">Registre des projets — Index des mondes</p>',
-        '<h1 data-i18n="worlds_title">Mondes</h1>',
+        '<p class="over" data-i18n="worlds_over">Tous les domaines du studio, en un coup d\'œil</p>',
+        '<h1 data-i18n="worlds_title">Sections du studio</h1>',
         '<p class="standfirst" data-i18n="worlds_standfirst">'
-        "Chaque section du studio, avec ses projets et son avancement réel.</p>",
+        "Chaque partie du studio, avec ses projets et leur avancement réel.</p>",
         '<hr class="rule"><hr class="rule-thin">',
         '<p class="colophon">'
-        + bi_text(f"Relevé du {updated_date}", f"Snapshot {updated_date_en}")
-        + ' · <a href="../" data-i18n="back_registry">retour au registre</a></p>',
+        + bi_text(f"Mis à jour le {updated_date}", f"Updated on {updated_date_en}")
+        + ' · <a href="../" data-i18n="back_registry">retour au portfolio</a></p>',
         '<div class="world-grid">',
     ]
     for sec in sections:
@@ -807,8 +810,8 @@ def generate_section_worlds(sections, updated_date, base_dir: Path, updated_date
         tagline_en = taglines["en"].get(sid, "")
         sec_dir = sections_dir / f"s-{sid}"
         sec_dir.mkdir(parents=True, exist_ok=True)
-        title_fr = f"{fr_name} — Monde S-{sid}"
-        title_en = f"{en_name} — World S-{sid}"
+        title_fr = f"{fr_name} — Section S-{sid}"
+        title_en = f"{en_name} — Section S-{sid}"
         slines = [
             '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
@@ -820,8 +823,8 @@ def generate_section_worlds(sections, updated_date, base_dir: Path, updated_date
             f'<body data-title-fr="{esc(title_fr)}" data-title-en="{esc(title_en)}">',
             topbar("../../"),
             '<main class="wrap">',
-            '<a class="back-link" href="../../" data-i18n="back_registry">retour au registre</a>',
-            f'<p class="over"><span data-i18n="world">Monde</span> S-{sid.upper()}</p>',
+            '<a class="back-link" href="../../" data-i18n="back_registry">retour au portfolio</a>',
+            f'<p class="over"><span data-i18n="world">Section</span> S-{sid.upper()}</p>',
             f'<h1 {bi_attr(fr_name, en_name)}>{esc(fr_name)}</h1>',
         ]
         if theme_fr:
