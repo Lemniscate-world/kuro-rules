@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -229,11 +230,14 @@ def plan_compliance(docs_dir: Path | None = None) -> dict[str, Any]:
             "actifs_sans_cap": actifs_sans_cap}
 
 
-def campaign(metrics: dict, okrs: list[dict], pipeline: dict, plans: dict | None = None) -> dict[str, str]:
+def campaign(metrics: dict, okrs: list[dict], pipeline: dict, plans: dict | None = None,
+             blockers: dict | None = None) -> dict[str, str]:
     """Section Campagne (grande strategie) : guerre / bataille / arene + gate necessite.
 
     Deterministe : chaque ligne derive d'un fait mesure. La bataille qui ne
     prepare rien et dont la necessite n'est pas demontree ne part pas.
+    Si un blocage stratégique est actif (blockers.local.json), il prime sur
+    la vélocité : c'est lui la bataille courante, jusqu'à preuve de clôture.
     """
     plans = plans or {}
     # Guerre = l'OKR le plus en retard, sinon le premier non atteint.
@@ -260,6 +264,13 @@ def campaign(metrics: dict, okrs: list[dict], pipeline: dict, plans: dict | None
             gate_n = "necessaire : velocite moyenne < 1 c/sem — debloquer un front unique"
         gate_c = ("consequences : 2h bornees, 0 breaking change cross-repo (R105), "
                   "SESSION_SUMMARY prepend (R42) — sinon la bataille coute plus qu'elle ne rapporte")
+    active = (blockers or {}).get("active") if isinstance(blockers, dict) else None
+    if isinstance(active, dict) and active.get("blocker"):
+        bataille = (f"[{active.get('id', '?')}] {active.get('project', '?')} — "
+                    f"{active.get('blocker')} (J{active.get('age_days', 0)})")
+        gate_n = f"necessaire : preuve attendue = {active.get('done_when') or 'a definir'}"
+        gate_c = ("consequences : une seule tache active, le reste = parking ; "
+                  "tache suivante promue apres preuve (kuro_strategy.py --done)")
     # Arene ignoree = ce que le code ne voit pas : signaux dehors ou pivots endormis.
     pivots = metrics.get("pivot_candidates") or [] if isinstance(metrics, dict) else []
     last_insight = (pipeline.get("last") or {}).get("insight") if isinstance(pipeline, dict) else None
@@ -332,10 +343,225 @@ DECISIONS_FILE = ROOT_DIR / "strategy_decisions.local.json"  # local, gitigné (
 RESOLVED_KEEP_DAYS = 30
 RESOLVED_SHOW_DAYS = 7
 HISTORY_FILE = ROOT_DIR / "strategy_history.local.json"  # local, gitigne (R113)
+BLOCKERS_FILE = ROOT_DIR / "blockers.local.json"  # file de blocages stratégiques (1 par projet)
+GROUP_MSG_FILE = ROOT_DIR / "group_messages.local.jsonl"  # messages startup ingérés (local)
+GROUP_SIGNALS_FILE = ROOT_DIR / "group_signals.local.json"  # signaux extraits (local)
 _env_hist = (os.environ.get("KURO_RULES_DIR") or "").strip()
 if _env_hist:  # snapshot là où Xenon lit (sinon box « pas d historique »)
     HISTORY_FILE = Path(_env_hist).expanduser() / "strategy_history.local.json"
+    BLOCKERS_FILE = Path(_env_hist).expanduser() / "blockers.local.json"
+    GROUP_MSG_FILE = Path(_env_hist).expanduser() / "group_messages.local.jsonl"
+    GROUP_SIGNALS_FILE = Path(_env_hist).expanduser() / "group_signals.local.json"
 HISTORY_KEEP_DAYS = 400
+
+
+# ---------- file des blocages stratégiques (1 par projet, séquentielle) ----------
+
+def _today_iso() -> str:
+    from datetime import date as _date
+    return _date.today().isoformat()
+
+
+def _empty_board() -> dict[str, Any]:
+    return {"version": 1, "updated_at": "", "active_id": "", "tasks": [], "history": []}
+
+
+def load_blockers(path: Path | None = None) -> dict[str, Any]:
+    """Charge la file des blocages. Absente/illisible = file vide (jamais d'exception)."""
+    try:
+        data = json.loads(Path(path or BLOCKERS_FILE).read_text(encoding="utf-8"))
+    except Exception:
+        return _empty_board()
+    if not isinstance(data, dict):
+        return _empty_board()
+    board = _empty_board()
+    board.update(data)
+    if not isinstance(board.get("tasks"), list):
+        board["tasks"] = []
+    if not isinstance(board.get("history"), list):
+        board["history"] = []
+    board["tasks"] = [t for t in board["tasks"] if isinstance(t, dict)]
+    return board
+
+
+def save_blockers(board: dict[str, Any], path: Path | None = None) -> None:
+    target = Path(path or BLOCKERS_FILE)
+    target.write_text(json.dumps(board, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def active_blocker(board: dict[str, Any]) -> dict[str, Any] | None:
+    """La tâche active (une seule à la fois). Repli sur la première 'active'."""
+    aid = str(board.get("active_id") or "")
+    if aid:
+        for task in board.get("tasks", []):
+            if task.get("id") == aid and task.get("status") == "active":
+                return task
+    for task in board.get("tasks", []):
+        if task.get("status") == "active":
+            return task
+    return None
+
+
+def promote_next(board: dict[str, Any], today: str | None = None) -> dict[str, Any] | None:
+    """Promeut la prochaine tâche 'pending' en 'active' si aucune ne l'est déjà."""
+    today = today or _today_iso()
+    cur = active_blocker(board)
+    if cur:
+        board["active_id"] = cur.get("id", "")
+        return cur
+    for task in board.get("tasks", []):
+        if task.get("status") == "pending":
+            task["status"] = "active"
+            task["started_at"] = task.get("started_at") or today
+            board["active_id"] = task.get("id", "")
+            return task
+    board["active_id"] = ""
+    return None
+
+
+def add_blocker(project: str, blocker: str, done_when: str,
+                today: str | None = None, path: Path | None = None) -> dict[str, Any]:
+    """Ajoute un blocage en fin de file (id S-NNN auto)."""
+    today = today or _today_iso()
+    board = load_blockers(path)
+    tasks = board.setdefault("tasks", [])
+    nums = [int(m.group(1)) for t in tasks
+            if (m := re.match(r"^S-(\d+)$", str(t.get("id", ""))))]
+    task = {
+        "id": f"S-{(max(nums or [0]) + 1):03d}",
+        "project": " ".join(str(project or "").split())[:80],
+        "blocker": " ".join(str(blocker or "").split())[:300],
+        "done_when": " ".join(str(done_when or "").split())[:300],
+        "status": "pending", "created_at": today, "started_at": "", "done_at": "", "proof": "",
+    }
+    tasks.append(task)
+    board["updated_at"] = today
+    promote_next(board, today)
+    save_blockers(board, path)
+    return task
+
+
+def complete_blocker(task_id: str, proof: str, today: str | None = None,
+                     path: Path | None = None) -> dict[str, Any]:
+    """Clôt la tâche active uniquement, avec preuve, puis promeut la suivante.
+
+    Retourne {"ok": bool, "done": ..., "next": ..., "error": ...}.
+    """
+    today = today or _today_iso()
+    task_id = str(task_id or "").strip()[:40]
+    proof = " ".join(str(proof or "").split()).strip()[:500]
+    if not task_id:
+        return {"ok": False, "error": "task_id requis"}
+    if len(proof) < 3:
+        return {"ok": False, "error": "preuve requise (min 3 caracteres) — pas de cloture sans preuve"}
+    board = load_blockers(path)
+    cur = active_blocker(board)
+    if not cur:
+        return {"ok": False, "error": "aucune tache active"}
+    if cur.get("id") != task_id:
+        return {"ok": False,
+                "error": f"seule la tache active peut etre cloturee (active={cur.get('id')})"}
+    cur["status"] = "done"
+    cur["done_at"] = today
+    cur["proof"] = proof
+    board.setdefault("history", []).append({
+        k: cur.get(k, "") for k in
+        ("id", "project", "blocker", "done_when", "started_at", "done_at", "proof")
+    })
+    board["updated_at"] = today
+    nxt = promote_next(board, today)
+    save_blockers(board, path)
+    return {"ok": True, "done": dict(cur), "next": dict(nxt) if nxt else None, "board": board}
+
+
+def blocker_summary(board: dict[str, Any] | None = None,
+                    today: str | None = None) -> dict[str, Any]:
+    """Vue digeste : tâche active, file pending, 1 blocage courant par projet."""
+    today = today or _today_iso()
+    board = board if board is not None else load_blockers()
+
+    def age(task: dict[str, Any]) -> int:
+        from datetime import date as _date
+        try:
+            start = str(task.get("started_at") or task.get("created_at") or today)[:10]
+            return max(0, (_date.fromisoformat(today) - _date.fromisoformat(start)).days)
+        except ValueError:
+            return 0
+
+    def row(task: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": task.get("id", ""), "project": task.get("project", ""),
+            "blocker": task.get("blocker", ""), "done_when": task.get("done_when", ""),
+            "status": task.get("status", ""), "age_days": age(task),
+            "proof": task.get("proof", ""),
+        }
+
+    tasks = [t for t in board.get("tasks", []) if isinstance(t, dict)]
+    cur = active_blocker(board)
+    pending = [row(t) for t in tasks if t.get("status") == "pending"]
+    by_project: dict[str, dict[str, Any]] = {}
+    for task in tasks:
+        if task.get("status") not in ("active", "pending"):
+            continue
+        proj = str(task.get("project") or "?")
+        if proj not in by_project:
+            by_project[proj] = {
+                "id": task.get("id", ""), "blocker": task.get("blocker", ""),
+                "done_when": task.get("done_when", ""), "status": task.get("status", ""),
+            }
+    done_count = sum(1 for t in tasks if t.get("status") == "done")
+    return {
+        "active": row(cur) if cur else None,
+        "queue": pending[:10], "queue_total": len(pending),
+        "by_project": by_project, "done_count": done_count, "total": len(tasks),
+    }
+
+
+def collect_group(days: int = 7) -> dict[str, Any]:
+    """Résumé des messages startup ingérés (kuro_group.py) pour le digest/KPI."""
+    now = datetime.now().astimezone()
+    cutoff = now - timedelta(days=days)
+    total = 0
+    recent = 0
+    last: dict[str, Any] | None = None
+    try:
+        for line in GROUP_MSG_FILE.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                msg = json.loads(line)
+            except Exception:
+                continue
+            if not isinstance(msg, dict):
+                continue
+            total += 1
+            last = msg
+            try:
+                ts = datetime.fromisoformat(str(msg.get("ts", "")).replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.astimezone()
+                if ts >= cutoff:
+                    recent += 1
+            except ValueError:
+                pass
+    except Exception:
+        pass
+    signals: list[dict[str, Any]] = []
+    last_signal = None
+    try:
+        data = json.loads(GROUP_SIGNALS_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            signals = [s for s in (data.get("signals") or []) if isinstance(s, dict)]
+            last_signal = data.get("last") if isinstance(data.get("last"), dict) else None
+    except Exception:
+        pass
+    if last_signal is None and signals:
+        last_signal = signals[-1]
+    if last_signal is None and last is not None:
+        last_signal = {"text": str(last.get("text", ""))[:200], "sender": last.get("sender", "")}
+    return {"messages_7d": recent, "total": total, "signals_total": len(signals),
+            "last_signal": last_signal}
 
 
 def _load_store() -> dict:
@@ -433,6 +659,8 @@ def snapshot_entry(payload: dict[str, Any], today: str) -> dict[str, Any]:
     ci = (ex.get("ci") or {}) if isinstance(ex, dict) else {}
     pcts = [o.get("pct") for o in okrs
             if isinstance(o, dict) and o.get("pct") is not None]
+    bl = payload.get("blockers") or {}
+    active = bl.get("active") if isinstance(bl, dict) else None
     return {
         "date": today,
         "runway_months": fin.get("runway_months") if isinstance(fin, dict) else None,
@@ -449,6 +677,8 @@ def snapshot_entry(payload: dict[str, Any], today: str) -> dict[str, Any]:
         "decisions_open": sorted({
             (d.get("key") or "") for d in (payload.get("decisions") or [])
             if isinstance(d, dict) and d.get("key")}),
+        "blocker_active": (active or {}).get("id", "") if isinstance(active, dict) else "",
+        "blocker_done": bl.get("done_count", 0) if isinstance(bl, dict) else 0,
     }
 
 
@@ -596,7 +826,9 @@ def build_payload(track: bool = True) -> dict[str, Any]:
     plans = plan_compliance()
     keyed = keyed_decisions(finance, metrics, ci, okrs, pipeline, plans)
     opened, resolved = track_decisions(keyed) if track else ([{"key": k, "text": t, "status": "OPEN", "age_days": 0} for k, t in keyed], [])
-    camp = campaign(metrics, okrs, pipeline, plans)
+    blockers = blocker_summary()
+    camp = campaign(metrics, okrs, pipeline, plans, blockers)
+    group = collect_group()
     return {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "finance": {
@@ -627,6 +859,8 @@ def build_payload(track: bool = True) -> dict[str, Any]:
         "resolved": resolved,
         "plans": plans,
         "campaign": camp,
+        "blockers": blockers,
+        "group": group,
     }
 
 
@@ -660,6 +894,33 @@ def render(payload: dict[str, Any]) -> str:
         lines.append(f"    Arene ignoree : {camp.get('arene')}")
         lines.append(f"    Gate : {camp.get('gate_necessite')}")
         lines.append(f"           {camp.get('gate_consequences')}")
+    bl = payload.get("blockers") or {}
+    if isinstance(bl, dict) and (bl.get("active") or bl.get("total")):
+        lines.append("  Tâche stratégique active :")
+        active = bl.get("active")
+        if isinstance(active, dict):
+            lines.append(f"    → [{active.get('id')}] {active.get('project')} — "
+                         f"{active.get('blocker')} (J{active.get('age_days', 0)})")
+            lines.append(f"      Preuve attendue : {active.get('done_when') or 'a definir'}")
+        else:
+            lines.append("    → aucune tache active — definir le prochain blocage")
+        queue = bl.get("queue") or []
+        if queue:
+            q = " | ".join(f"[{t.get('id')}] {t.get('project')} — {t.get('blocker')}"
+                           for t in queue[:5])
+            more = f" (+{max(0, int(bl.get('queue_total', len(queue))) - 5)})" if bl.get("queue_total", len(queue)) > 5 else ""
+            lines.append(f"    File ({bl.get('queue_total', len(queue))}) : {q}{more}")
+        by_proj = bl.get("by_project") or {}
+        if by_proj:
+            lines.append(f"    Blocages par projet ({len(by_proj)}) : "
+                         f"{bl.get('done_count', 0)}/{bl.get('total', 0)} termines")
+    grp = payload.get("group") or {}
+    if isinstance(grp, dict) and grp.get("total"):
+        sig = grp.get("last_signal") or {}
+        txt = f"  Groupe startup : {grp.get('messages_7d', 0)} message(s) 7j · {grp.get('signals_total', 0)} signal(aux)"
+        if sig.get("text"):
+            txt += f" · dernier : {str(sig.get('text'))[:120]}"
+        lines.append(txt)
     pl = payload.get("plans") or {}
     actifs_sans_plan = pl.get("sans_plan_actifs", pl.get("sans_plan") or [])
     if pl and (actifs_sans_plan or pl.get("actifs_sans_cap")):
@@ -718,6 +979,30 @@ def post_discord(text: str) -> bool:
         return False
 
 
+def render_blockers(summary: dict[str, Any]) -> str:
+    """Rendu texte du tableau des blocages stratégiques (jamais d'exception)."""
+    lines = ["BLOCAGES STRATÉGIQUES — 1 tâche active, 1 blocage par projet"]
+    active = summary.get("active")
+    if isinstance(active, dict):
+        lines.append(f"  ACTIVE : [{active.get('id')}] {active.get('project')} — "
+                     f"{active.get('blocker')} (J{active.get('age_days', 0)})")
+        lines.append(f"    Preuve attendue : {active.get('done_when') or 'a definir'}")
+    else:
+        lines.append("  ACTIVE : aucune — ajouter un blocage (--add-blocker PROJET BLOCAGE PREUVE)")
+    queue = summary.get("queue") or []
+    lines.append(f"  FILE ({summary.get('queue_total', len(queue))} en attente) :")
+    for task in queue:
+        lines.append(f"    - [{task.get('id')}] {task.get('project')} — {task.get('blocker')}")
+    by_proj = summary.get("by_project") or {}
+    if by_proj:
+        lines.append(f"  PAR PROJET ({len(by_proj)}) :")
+        for proj, task in by_proj.items():
+            mark = "ACTIVE" if task.get("status") == "active" else "en file"
+            lines.append(f"    - {proj} [{task.get('id')}/{mark}] : {task.get('blocker')}")
+    lines.append(f"  Terminés : {summary.get('done_count', 0)}/{summary.get('total', 0)}")
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Digest stratégique Kuro")
     parser.add_argument("--json", action="store_true")
@@ -727,7 +1012,48 @@ def main() -> int:
                         help="enregistre un point d historique mensuel (idempotent par jour)")
     parser.add_argument("--monthly", action="store_true",
                         help="affiche l evolution mois courant vs precedent")
+    parser.add_argument("--blockers", action="store_true",
+                        help="affiche la file des blocages stratégiques (1 par projet)")
+    parser.add_argument("--done", default="", metavar="ID",
+                        help="clôt la tâche active ID (exige --proof) et promeut la suivante")
+    parser.add_argument("--proof", default="", help="preuve de réussite pour --done")
+    parser.add_argument("--add-blocker", nargs=3, metavar=("PROJET", "BLOCAGE", "PREUVE_ATTENDUE"),
+                        help="ajoute un blocage en fin de file")
     args = parser.parse_args()
+
+    if args.blockers:
+        summary = blocker_summary()
+        print(json.dumps(summary, indent=2, ensure_ascii=False) if args.json
+              else render_blockers(summary))
+        return 0
+    if args.add_blocker:
+        project, blocker, done_when = args.add_blocker
+        task = add_blocker(project, blocker, done_when)
+        print(json.dumps(task, indent=2, ensure_ascii=False) if args.json
+              else f"[{task['id']}] ajouté : {task['project']} — {task['blocker']}")
+        return 0
+    if args.done:
+        res = complete_blocker(args.done, args.proof)
+        if not res.get("ok"):
+            print(f"ERREUR : {res.get('error')}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps({"done": res["done"], "next": res["next"]},
+                             indent=2, ensure_ascii=False))
+        else:
+            done = res["done"]
+            print(f"Tâche {done.get('id')} terminée — preuve : {done.get('proof')}")
+            nxt = res.get("next")
+            if nxt:
+                print(f"Tâche suivante : [{nxt.get('id')}] {nxt.get('project')} — "
+                      f"{nxt.get('blocker')} (preuve attendue : {nxt.get('done_when')})")
+            else:
+                print("File vide — ajouter la prochaine tâche stratégique.")
+        return 0
+
+    if args.discord and not STRATEGY_FILE.exists() and not DECISIONS_FILE.exists():
+        print("[strategy] donnees privees absentes (CI) — digest Discord saute")
+        return 0
 
     if args.snapshot:
         payload = build_payload()
