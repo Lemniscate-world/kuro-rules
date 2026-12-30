@@ -38,28 +38,28 @@
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
 | **NeuralDBG** |  72%  | Actif | Un outil qui aide à comprendre pourquoi l'entraînement d'une intelligence artificielle a mal tourné : il montre où et quand le problème est apparu, étape par étape. |
-| **NeuralDBG-Engine** |  42%  | En Pause | Le moteur interne de NeuralDBG : il analyse le fonctionnement d'un modèle pour repérer les anomalies. |
-| **Neural-Agent** |  50%  | En Pause | Un assistant qui propose et applique automatiquement des corrections quand un modèle d'intelligence artificielle s'entraîne mal. |
+| **NeuralDBG-Engine** |  32%  | En Pause | Le moteur interne de NeuralDBG : il analyse le fonctionnement d'un modèle pour repérer les anomalies. |
+| **Neural-Agent** |  40%  | En Pause | Un assistant qui propose et applique automatiquement des corrections quand un modèle d'intelligence artificielle s'entraîne mal. |
 | **Aladin** | 40% | Recherche | Projet de recherche sur les architectures modernes d'intelligence artificielle et les grands modèles de langage. |
-| **Astral** |  15%  | En Pause | Une plateforme qui donne une vue d'ensemble du code et de l'activité de plusieurs projets au même endroit. |
-| **DataLint** |  15%  | Actif | Un outil qui vérifie automatiquement la qualité des données avant de les utiliser pour entraîner une intelligence artificielle (erreurs, incohérences, valeurs anormales). |
-| **Odin** |  20%  | En Pause | Un assistant local qui exécute du code et des tâches sur l'ordinateur à partir d'instructions en langage naturel. |
+| **Astral** |  6%  | En Pause | Une plateforme qui donne une vue d'ensemble du code et de l'activité de plusieurs projets au même endroit. |
+| **DataLint** |  20%  | Actif | Un outil qui vérifie automatiquement la qualité des données avant de les utiliser pour entraîner une intelligence artificielle (erreurs, incohérences, valeurs anormales). |
+| **Odin** |  10%  | En Pause | Un assistant local qui exécute du code et des tâches sur l'ordinateur à partir d'instructions en langage naturel. |
 | **NeuroDose** |  40%  | En Pause | Une application pour suivre et visualiser les compléments alimentaires et leurs effets sur la santé cognitive. |
-| **Aquarium** |  15%  | Prototypage | Un environnement visuel pour dessiner, entraîner et suivre des réseaux de neurones sans écrire tout le code à la main. |
+| **Aquarium** |  5%  | Prototypage | Un environnement visuel pour dessiner, entraîner et suivre des réseaux de neurones sans écrire tout le code à la main. |
 | **Damon** |  10%  | Nouveau | Un projet de système d'exploitation simplifié pour ordinateur, basé sur Linux (Arch). |
-| **Metatron** |  15%  | Prototypage | Un assistant en ligne de commande qui découpe la génération de code par intelligence artificielle en trois étapes : expliquer, coder, vérifier. |
-| **TokenWise** |  15%  | Actif | Un outil pour estimer et réduire la dépense liée à l'utilisation de plusieurs modèles d'intelligence artificielle. |
+| **Metatron** |  5%  | Prototypage | Un assistant en ligne de commande qui découpe la génération de code par intelligence artificielle en trois étapes : expliquer, coder, vérifier. |
+| **TokenWise** |  20%  | Actif | Un outil pour estimer et réduire la dépense liée à l'utilisation de plusieurs modèles d'intelligence artificielle. |
 | **Prompt2Model** | 0% | Recherche | Une idée d'outil pour créer automatiquement un modèle d'intelligence artificielle à partir d'une simple description écrite. |
-| **Automatons** |  15%  | En Pause | Un cadre pour organiser et automatiser le travail de plusieurs agents et outils numériques. |
+| **Automatons** |  6%  | En Pause | Un cadre pour organiser et automatiser le travail de plusieurs agents et outils numériques. |
 | **Onlook** | 0% | Prototypage | Outil de surveillance visuelle pour suivre d'un coup d'œil l'état d'un système. |
-| **Verbose** |  10%  | En Pause | Outil de journalisation et de communication pour garder une trace claire de ce qui se passe. |
+| **Verbose** |  0%  | En Pause | Outil de journalisation et de communication pour garder une trace claire de ce qui se passe. |
 | Vault |  5%  | Outil | Une base de connaissances personnelle pour organiser ses notes et ses idées. |
 | Neural-Again |  0%  | Archive | Ancien langage de description pour réseaux de neurones, aujourd'hui remplacé par des outils plus récents. |
 | Neural-Research |  0%  | Archive | Notes et pistes de recherche sur de nouvelles façons de concevoir des réseaux de neurones. |
 | NeuralDSL | 0% | Archive | Ancien projet de langage dédié à la construction de réseaux de neurones. |
 | NeuralPaper | 0% | Archive | Recueils de brouillons et de recherches pour des articles sur les réseaux de neurones. |
 | **Metatron-clean** |  35%  | En Pause | Un outil en ligne de commande qui explique les erreurs de code en langage clair et suit les régressions. |
-| **NeuralPrune** |  10%  | En Pause | Un outil pour repérer ce qui est inutile dans un réseau de neurones et l'alléger sans le casser. |
+| **NeuralPrune** |  2%  | En Pause | Un outil pour repérer ce qui est inutile dans un réseau de neurones et l'alléger sans le casser. |
 | **github-profile** |  10%  | Outil | La page de présentation de l'organisation et sa vitrine de projets sur GitHub. |
 | **Oblivion** |  40%  | En Pause | Un éditeur de code de bureau qui reste gratuit et peut fonctionner avec plusieurs fournisseurs d'intelligence artificielle, même sans connexion. |
 | Haki | 0% | Archive | Ancien nom d'Oblivion, l'éditeur de code de bureau gratuit. |
@@ -73,7 +73,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **OpenQuant** |  74%  | Actif | Un projet de trading automatisé qui combine plusieurs modèles d'intelligence artificielle pour analyser les marchés et tester des stratégies. |
+| **OpenQuant** |  64%  | Actif | Un projet de trading automatisé qui combine plusieurs modèles d'intelligence artificielle pour analyser les marchés et tester des stratégies. |
 | Console |  15%  | Prototypage | Un espace de travail pour créer et tester des outils de trading automatisé. |
 
 **Objectif 2026 — 5 modèles/an :**
@@ -89,11 +89,11 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **EchoX** |  22%  | En Pause | Une application de révision qui programme les rappels au bon moment pour aider la mémoire à long terme. |
+| **EchoX** |  12%  | En Pause | Une application de révision qui programme les rappels au bon moment pour aider la mémoire à long terme. |
 | **Flow-Regulator** | 5% | Prototypage | Un outil pour rester concentré : minuteur de travail adapté, sons apaisants et contrôle de la lumière. |
 | Charmed |  15%  | Pivot | Projet de réveil connecté à Spotify, arrêté faute de viabilité ; recherche d'une nouvelle idée en cours. |
 | Thanatos | 0% | Prototypage | Une application mobile pour suivre ses entraînements d'arts martiaux et de musculation au poids du corps. |
-| **LifeTrack** |  58%  | En Pause | Une application d'ordinateur pour suivre ses habitudes et son humeur, avec des sauvegardes automatiques et des conseils par intelligence artificielle locale. |
+| **LifeTrack** |  48%  | En Pause | Une application d'ordinateur pour suivre ses habitudes et son humeur, avec des sauvegardes automatiques et des conseils par intelligence artificielle locale. |
 | **bodydouble** |  15%  | En Pause | Une solution gratuite pour travailler en visioconférence avec quelqu'un qui fait la même chose en même temps. |
 | LifeStack |  15%  | Prototypage | Un projet encore vide, dont le périmètre reste à définir. |
 
@@ -113,7 +113,7 @@
 | Kapok |  15%  | Prototypage | Projet d'assurance en phase d'esquisse. |
 | FCI | 0% | Prototypage | Solution de comptabilité et de gestion pour une entreprise cliente. |
 | **Epure** |  50%  | En Pause | Un cabinet d'ingénierie qui utilise l'intelligence artificielle pour accélérer la conception de projets techniques, avec des outils 3D. |
-| **Forma** |  65%  | En Pause | Un système qui aide à traiter les dossiers de sinistre d'assurance en analysant les documents et en laissant la décision finale à un humain. |
+| **Forma** |  55%  | En Pause | Un système qui aide à traiter les dossiers de sinistre d'assurance en analysant les documents et en laissant la décision finale à un humain. |
 | **DevisPro** |  10%  | En Pause | Un outil pour préparer rapidement devis et factures à destination des artisans. |
 
 ---
@@ -142,7 +142,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Helium** |  43%  | En Pause | Un projet de réseau décentralisé et de partage de puissance informatique entre plusieurs machines. |
+| **Helium** |  33%  | En Pause | Un projet de réseau décentralisé et de partage de puissance informatique entre plusieurs machines. |
 | **GALT-Flatcoin-Concept** |  15%  | Prototypage | Concept de monnaie numérique stable, accompagné de notes de conception. |
 | POFS | 0% | Prototypage | Recherche exploratoire sur les systèmes de stockage et de preuve de participation. |
 
@@ -154,7 +154,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Dissect** |  30%  | En Pause | Un outil pour visualiser et comprendre comment plusieurs agents d'intelligence artificielle travaillent ensemble. |
+| **Dissect** |  20%  | En Pause | Un outil pour visualiser et comprendre comment plusieurs agents d'intelligence artificielle travaillent ensemble. |
 | BloomDB |  15%  | Prototypage | Une base de données pensée pour gérer des informations incertaines ou probabilistes. |
 | Algoritmi | 0% | Prototypage | Un projet dérivé de Dissect pour visualiser le fonctionnement des algorithmes. |
 
@@ -196,11 +196,11 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **AEther** |  15%  | En Pause | Un outil visuel pour explorer la forme de l'espace-temps et d'autres modèles physiques. |
+| **AEther** |  5%  | En Pause | Un outil visuel pour explorer la forme de l'espace-temps et d'autres modèles physiques. |
 | Logical Calculus | 0% | Recherche | Recherche sur une nouvelle façon de formaliser le calcul mathématique à partir de la logique. |
 | Math. Theorization of Linguistics | 0% | Recherche | Recherche sur une description mathématique du langage et des probabilités des phrases. |
 | Project-Dirac |  15%  | Prototypage | Modèle informatique inspiré de la physique pour explorer de nouveaux calculs. |
-| **SOLARIS** |  15%  | En Pause | Recherche d'un système qui combine physique, raisonnement automatique et apprentissage pour vérifier des hypothèses scientifiques. |
+| **SOLARIS** |  5%  | En Pause | Recherche d'un système qui combine physique, raisonnement automatique et apprentissage pour vérifier des hypothèses scientifiques. |
 
 ---
 
@@ -248,7 +248,7 @@
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
 | **Horcruxe Labs** |  60%  | Actif | Un laboratoire de recherche personnelle ; chaque sujet a son dossier. Exemple : un système de mémoire rapide inspiré d'une toile d'araignée, déjà testé en partie. |
-| **russel-agent** |  50%  | Archive | L'agent informatique d'origine du système de mémoire « toile d'araignée » ; il sert de référence pour le laboratoire. |
+| **russel-agent** |  0%  | Archive | L'agent informatique d'origine du système de mémoire « toile d'araignée » ; il sert de référence pour le laboratoire. |
 
 ---
 
