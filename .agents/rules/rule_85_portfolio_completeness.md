@@ -86,3 +86,22 @@ Verifications obligatoires avant toute publication du portfolio :
    une note d'audit (date + dernier commit substantiel).
 5. Refaire cette audit a chaque mise a jour du portfolio ou changement de
    statut.
+
+## Mise a jour quotidienne obligatoire (R85-B, 2026-12-30)
+Le portfolio public (dashboard, sections/mondes, README de profil, sitemap,
+og:image) DOIT etre regenere au moins une fois par jour calendaire a partir de
+Epingle_Projets.md : tous les projets, toutes les sections actives, statuts
+verifies, descriptions FR/EN en langage clair.
+- Automatisation : workflow `Kuro` (cycle complet quotidien 04:23 UTC) +
+  workflow de secours `Portfolio Daily` (`portfolio-daily.yml`, 06:17 UTC) qui
+  verifie la fraicheur et ne regenere/commit QUE si le portfolio n'est pas
+  date du jour (aucune ecrasement d'un portfolio deja frais).
+- Gate obligatoire avant publication : `scripts/check_portfolio_freshness.py`
+  doit passer (date du jour, lignes = projets Epingle, blocs sections et pages
+  `sections/s-*/` presents, bloc actifs = statuts Actif verifies, marqueurs
+  FR/EN). Le gate tourne aussi dans le workflow Kuro apres generation.
+- Portfolio perime (> 24 h) ou gate en echec : STOP publication marketing,
+  reparation immediate (`workflow_dispatch` de `Portfolio Daily` ou run local
+  `generate_portfolio.py` + push), puis verification du site live.
+- Interdit : mise a jour manuelle partielle ; toujours regenerer depuis
+  Epingle_Projets.md + `scripts/portfolio_i18n.py` et verifier le site.
