@@ -20,7 +20,7 @@ def test_freshness_ok_sur_site_genere(tmp_path):
     html = outp.read_text(encoding="utf-8")
     errors = cf.check_html(html, sections, date(2026, 12, 30))
     assert errors == []
-    assert cf.check_sections_dir(tmp_path / "sections", sections) == []
+    assert cf.check_sections_dir(tmp_path / "sections", sections, base=tmp_path) == []
 
 
 def test_freshness_detecte_date_perimee(tmp_path):
