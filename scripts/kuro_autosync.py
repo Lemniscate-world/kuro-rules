@@ -54,9 +54,9 @@ LOG_TAIL_LINES = 400
 # Périmètre autosync : code, tests, tooling, CI, docs techniques.
 # Couvre aussi les artefacts générés/gouvernance (VERSIONING.md §6 : le robot
 # mange son propre dogfood, sinon les releases kuro-rules restent manuelles).
-ALLOW_DIRS = ("src/", "tests/", "scripts/", "apps/", ".github/", "docs/", "rules/", "prompts/",
-              "templates/", "dashboard/", ".agents/", ".cursor/", ".cursor-plugin/", "runbooks/",
-              "memories/")
+ALLOW_DIRS = ("src/", "tests/", "scripts/", "apps/", ".github/", "docs/", "rules/", "packs/",
+              "evals/", "prompts/", "templates/", "dashboard/", ".agents/", ".cursor/",
+              ".cursor-plugin/", "runbooks/", "memories/")
 ALLOW_FILES = ("pyproject.toml", ".pre-commit-config.yaml", ".sonarcloud.properties",
                ".gitignore", "AGENTS.md", "README.md", "VERSION", "CHANGELOG.md",
                "VERSIONING.md", "SPEC.md", "FLEET_VERSIONS.md", "CLAUDE.md", "GEMINI.md",

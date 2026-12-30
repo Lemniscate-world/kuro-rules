@@ -7,7 +7,7 @@ Pack de regles servant le sous-ensemble adapte au budget de la session (HarnessP
 - medium : mandatory + regles situationnelles (defaut)
 - heavy : toutes les regles (releases, launches, compliance totale)
 
-Cout estime : ~51670 tokens de regles ; couverture mandatory : 15/21 IDs
+Cout estime : ~52629 tokens de regles ; couverture mandatory : 16/22 IDs
 
 ## Rule Index
 
@@ -50,6 +50,7 @@ Cout estime : ~51670 tokens de regles ; couverture mandatory : 15/21 IDs
 - **rule_131_docs_progressive**: rule_131_docs_progressive
 - **rule_132_repo_cleanup**: rule_132_repo_cleanup
 - **rule_133_server_energy**: rule_133_server_energy
+- **rule_134_terminal_opentui**: rule_134_terminal_opentui
 - **rule_14_validation_and_failure**: rule_14_validation_and_failure
 - **rule_20_21_22_23_24_25_26_27_29_31_32_33_34_35_37_40**: rule_20_21_22_23_24_25_26_27_29_31_32_33_34_35_37_40
 - **rule_28_linear_review**: rule_28_linear_review

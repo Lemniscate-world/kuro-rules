@@ -3,7 +3,6 @@
 # Utilise uniquement pour reproduire la table figee dans max_axes.json.
 # Algorithme: greedy force-2 + interchange local (voir historique).
 import itertools
-from collections import Counter
 
 levels = [0, 1, 2]
 
@@ -56,9 +55,11 @@ def interchange(best):
                 if best[i][axis] == best[j][axis]:
                     continue
                 cand = list(best)
-                li = list(cand[i]); lj = list(cand[j])
+                li = list(cand[i])
+                lj = list(cand[j])
                 li[axis], lj[axis] = lj[axis], li[axis]
-                cand[i] = tuple(li); cand[j] = tuple(lj)
+                cand[i] = tuple(li)
+                cand[j] = tuple(lj)
                 if len(set(cand)) != 18:
                     continue
                 d = dev_of(cand)
@@ -86,6 +87,7 @@ if __name__ == "__main__":
             global_best = s
             if d == 0:
                 break
-    assert global_dev == 0, "no OA found"
+    if global_dev != 0:
+        raise SystemExit("no OA found")
     for i, c in enumerate(global_best):
         print(f" cfg{i:02d}: {list(c)}")

@@ -79,6 +79,21 @@ def test_classify_inclut_apps_kuro_tui():
     assert skipped == []
 
 
+def test_classify_inclut_packs_et_evals():
+    """Packs generes + evals doivent voyager (sinon drift CI / correctifs perdus)."""
+    ok, skipped = autosync.classify([
+        "packs/AGENTS_lite.md",
+        "evals/frozen_eval.lock.json",
+        "evals/harness_configs/oa_gen.py",
+    ])
+    assert ok == [
+        "packs/AGENTS_lite.md",
+        "evals/frozen_eval.lock.json",
+        "evals/harness_configs/oa_gen.py",
+    ]
+    assert skipped == []
+
+
 def test_run_gates_ignore_fichier_py_supprime(tmp_path, monkeypatch):
     """R116 : un fichier supprime (statut D) ne doit plus faire echouer ruff E902."""
     (tmp_path / "scripts").mkdir()
