@@ -18,7 +18,15 @@ $script:OWNED_ORGS = @(
 )
 
 $script:EXTERNAL_ORGS = @(
-    "github.com/Demeter-Financial-Labs/"
+    "github.com/Demeter-Financial-Labs/",
+    # Repos externes clones localement (outils, references, contributions amont).
+    "github.com/Panniantong/",
+    "github.com/DeusData/",
+    "github.com/exo-explore/",
+    "github.com/Finroko/",
+    "github.com/OpenInterpreter/",
+    "github.com/Kdevos12/",
+    "github.com/Dexter-pwn/"
 )
 
 function Get-KuroProjectOwnership {

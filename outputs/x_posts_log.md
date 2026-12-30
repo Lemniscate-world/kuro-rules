@@ -31,3 +31,5 @@
 | 2026-12-08 | hub | OpenQuant | Ce qu'on a appris sur OpenQuant : Boot degrade + adoption ex | 6b186678707fdfd845aa1ec2 |
 | 2026-12-23 | hub | KuroGuardian | KuroGuardian: R129 security gate alerts (reviewed <90d, Crit | 6b2c4292a67e7d5caa51b66b |
 | 2026-12-25 | hub | Horcruxe Labs | Ce qu'on a appris sur Horcruxe Labs : K001 compression des r | 6b2ecd341190b2fe84ba577b |
+| 2026-12-28 | hub | Horcruxe Labs | Horcruxe Labs (laboratoire de recherche personnelle) : K001  | 6b32c212fc98c371424e92bb |
+| 2026-12-29 | hub | Horcruxe Labs | Ce qu'on a appris sur Horcruxe Labs : Sync_orx – extraction  | 6b34119a816c717eb7484a4e |

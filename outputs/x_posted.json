@@ -299,6 +299,18 @@
    "projet": "Horcruxe Labs",
    "hash": "",
    "id": ""
+  },
+  {
+   "date": "2026-12-28T20:09:04+00:00",
+   "projet": "KuroGuardian",
+   "hash": "",
+   "id": ""
+  },
+  {
+   "date": "2026-12-29T20:01:26+00:00",
+   "projet": "NeuralDBG",
+   "hash": "",
+   "id": ""
   }
  ],
  "hub": [
@@ -463,6 +475,18 @@
    "projet": "Horcruxe Labs",
    "hash": "1d67fe1",
    "id": "6b2ecd341190b2fe84ba577b"
+  },
+  {
+   "date": "2026-12-28T20:09:54+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "c83d1ec",
+   "id": "6b32c212fc98c371424e92bb"
+  },
+  {
+   "date": "2026-12-29T20:01:31+00:00",
+   "projet": "Horcruxe Labs",
+   "hash": "f28a36b",
+   "id": "6b34119a816c717eb7484a4e"
   }
  ]
 }

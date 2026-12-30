@@ -134,7 +134,8 @@ def main():
     # 1. Sante (lecture seule, jamais de fix auto ici)
     fails += sh([PY, str(SCRIPTS / "kuro_doctor.py")], dry_run=a.dry_run)
     # 2. Verite factuelle locale
-    fails += sh([PY, str(SCRIPTS / "audit_truth_daily.py"), "--apply" if write else "--dry-run"],
+    fails += sh([PY, str(SCRIPTS / "audit_truth_daily.py"), "--full",
+                 "--apply" if write else "--dry-run"],
                 dry_run=a.dry_run)
     # 3. Portfolio + blog (chemins locaux par defaut)
     fails += sh([PY, str(SCRIPTS / "generate_portfolio.py")], dry_run=a.dry_run)

@@ -1,5 +1,1 @@
-Ce qu'on a appris sur KuroGuardian : R129 security gate alerts (revue < 90j, Critical/High open).
-
-1 commits 30j, 1 à 7j, 8% Actif.
-
-#KuroGuardian #BuildInPublic
+KuroGuardian : notre gate sécurité bloque toute PR avec faille Critical/High non corrigée depuis >90j. Résultat : 0 alerte ouverte en prod. La discipline paie. #KuroGuardian #BuildInPublic

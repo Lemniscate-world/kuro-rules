@@ -1,6 +1,4 @@
-Horcruxe Labs : 10 commits en 30 jours — K001 compression des regles validee (-17 a -19% tokens, pass rate 10/10).
-
-10 commits 30j, 3 à 7j, 50% Actif.
+Horcruxe Labs : compression de règles K001 validée — -17 à -19% tokens, 10/10 tests pass. 10 commits en 30j (rythme 3-7j), projet actif.
 
 https://github.com/Lemniscate-world/Horcruxe-Labs
 

@@ -1,8 +1,53 @@
 {
-  "generated_at": "2026-12-27T09:01:15.309457+00:00",
+  "generated_at": "2026-12-30T10:22:35.055760+00:00",
   "horizon_hours": 24,
   "late": [],
-  "due": [],
+  "due": [
+    {
+      "source": "github",
+      "repo": "LambdaSection/Datalint",
+      "number": "",
+      "title": "Publish to PyPI workflow run, Attempt #2 failed for main branch",
+      "url": "https://api.github.com/notifications/threads/28506420777",
+      "reason": "ci_activity",
+      "priority": "normale",
+      "updated_at": "2026-12-30T07:01:25Z",
+      "age_hours": 3.4
+    },
+    {
+      "source": "github",
+      "repo": "LambdaSection/Datalint",
+      "number": "16",
+      "title": "chore(main): release 0.3.1",
+      "url": "https://github.com/LambdaSection/Datalint/pull/16",
+      "reason": "state_change",
+      "priority": "normale",
+      "updated_at": "2026-12-30T02:19:14Z",
+      "age_hours": 8.1
+    },
+    {
+      "source": "github",
+      "repo": "LambdaSection/Datalint",
+      "number": "13",
+      "title": "docs: adopt Credibility Acceleration everywhere + challenge sourcing strategy",
+      "url": "https://github.com/LambdaSection/Datalint/pull/13",
+      "reason": "author",
+      "priority": "haute",
+      "updated_at": "2026-12-30T02:14:54Z",
+      "age_hours": 8.1
+    },
+    {
+      "source": "github",
+      "repo": "LambdaSection/Datalint",
+      "number": "10",
+      "title": "chore(main): release 0.3.0",
+      "url": "https://github.com/LambdaSection/Datalint/pull/10",
+      "reason": "state_change",
+      "priority": "normale",
+      "updated_at": "2026-12-30T01:21:23Z",
+      "age_hours": 9.0
+    }
+  ],
   "unverified": [],
   "followups": [],
   "collabs": []
