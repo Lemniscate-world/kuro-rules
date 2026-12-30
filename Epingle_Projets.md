@@ -37,33 +37,33 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **NeuralDBG** |  72%  | Actif | Debugger causal pour PyTorch. 309 tests (92.6% coverage), 10 bugs catalogués, 3 PRs upstream (BUG-002 varlen_attn, BUG-006 svdvals, BUG-008 normalize). PR Gate system déployé (6 gates). v1.3.2 sur PyPI. Engine 45 tests. Neural-Agent pipeline CPU validé. Merge rate upstream: 0% — objectif: 1ère PR mergée. |
-| **NeuralDBG-Engine** |  42%  | Actif | Moteur causal propriétaire. v1.0.0 packagé (GitHub Packages). 45 tests (API contract, gradient, activation, data, coupling, full pipeline). Drop-in upgrade pour NeuralDBG. |
-| **Neural-Agent** |  50%  | Actif | Agent auto-correcteur pour entraînement RN. 87 tests, pipeline CPU validé (tiny-gpt2 + LoRA, 5 steps). Règle MHA wired. Modèle pas encore entraîné (Kaggle notebook prêt). Boucle fermée : NeuralDBG → Diagnostic → Fix. |
-| **Aladin** | 40% | Actif | Architecture Transformer & recherche LLM. |
-| **Astral** |  15%  | En Pause | Multi-repo intelligence avec client Hindsight. Data Gravity moat implémenté, Next.js MVP. |
-| **DataLint** |  15%  | En Pause | Gouvernance kuro-rules + validation ML. 4 tests. Alignement sync-rules.ps1 avec projects.txt, workspace audit. R105 (Multi-Repo) + R87 (Ownership) déployées. 54 projets scannés. |
-| **Odin** |  20%  | En Pause | Fork/customisation d'Open Interpreter — exécution locale de code (Python, JS, Shell) via LLM. 1 test. Dernier merge upstream: PR #1686. |
-| **NeuroDose** |  40%  | Actif | Cognitive Supplement Tracker & Visualizer. Optimisation santé cognitive via modélisation pharmacocinétique. |
-| **Aquarium** |  15%  | Prototypage | IDE visuel (Tauri) pour NeuralDBG. MVP livré, dormant. Export JSON + 14 tests Aquarium. |
-| **Damon** |  10%  | Nouveau | OS Amélioré basé sur Arch Linux. |
-| **Metatron** |  15%  | Prototypage | Multi-language debugger with abductive reasoning. Motto : « Buy time ». |
-| **TokenWise** |  15%  | En Pause | Analyse et réduction du coût par tokens utilisés. Phase validation Mom Test. |
-| **Prompt2Model** | 0% | Validation | Génération automatique de modèles ML à partir de descriptions textuelles. Phase validation Mom Test. |
-| **Automatons** |  15%  | En Pause | Agent orchestration and automation framework. |
-| **Onlook** | 0% | Prototypage | Visual monitoring / observability tool. |
-| **Verbose** |  10%  | En Pause | Logging / communication tool. |
-| Vault |  5%  | Outil | Base de connaissances personnelle (Obsidian). |
-| Neural-Again |  0%  | Archive | DSL pour réseaux de neurones. Obsolète, remplacé par Keras/PyTorch + code gen. |
-| Neural-Research |  0%  | Archive | Recherches avancées sur les architectures neuronales. |
-| NeuralDSL | 0% | Archive | Domain Specific Language for neural networks. |
-| NeuralPaper | 0% | Archive | Drafts and research for neural network papers. |
-| **Metatron-clean** |  35%  | Actif | Debugger IA qui explique les erreurs en langage clair et suit les régressions. CLI npm, 13 commits 30j. |
-| **NeuralPrune** |  10%  | En Pause | Diagnostic de pruning PyTorch non-destructif (neurones morts, redondance, quantification). |
-| **github-profile** |  10%  | Outil | README de profil de l'organisation (vitrine portfolio et dashboard). |
-| **Oblivion** |  40%  | Actif | IDE Tauri + Monaco à 0 FCFA (routeur multi-providers avec fallback auto, moteur de contexte). 14 commits 30j, 6 fichiers de test. |
-| Haki | 0% | Archive | Renommé **Oblivion** le 2026-09-21 (même vision IDE 0 FCFA). Voir Oblivion. |
-| **KnowledgeOS** |  20%  | En Pause | « GitHub for the Mind » — graphe de connaissances versionné, offline-first, tuteur IA. |
+| **NeuralDBG** |  72%  | Actif | Un outil qui aide à comprendre pourquoi l'entraînement d'une intelligence artificielle a mal tourné : il montre où et quand le problème est apparu, étape par étape. |
+| **NeuralDBG-Engine** |  42%  | En Pause | Le moteur interne de NeuralDBG : il analyse le fonctionnement d'un modèle pour repérer les anomalies. |
+| **Neural-Agent** |  50%  | En Pause | Un assistant qui propose et applique automatiquement des corrections quand un modèle d'intelligence artificielle s'entraîne mal. |
+| **Aladin** | 40% | Recherche | Projet de recherche sur les architectures modernes d'intelligence artificielle et les grands modèles de langage. |
+| **Astral** |  15%  | En Pause | Une plateforme qui donne une vue d'ensemble du code et de l'activité de plusieurs projets au même endroit. |
+| **DataLint** |  15%  | Actif | Un outil qui vérifie automatiquement la qualité des données avant de les utiliser pour entraîner une intelligence artificielle (erreurs, incohérences, valeurs anormales). |
+| **Odin** |  20%  | En Pause | Un assistant local qui exécute du code et des tâches sur l'ordinateur à partir d'instructions en langage naturel. |
+| **NeuroDose** |  40%  | En Pause | Une application pour suivre et visualiser les compléments alimentaires et leurs effets sur la santé cognitive. |
+| **Aquarium** |  15%  | Prototypage | Un environnement visuel pour dessiner, entraîner et suivre des réseaux de neurones sans écrire tout le code à la main. |
+| **Damon** |  10%  | Nouveau | Un projet de système d'exploitation simplifié pour ordinateur, basé sur Linux (Arch). |
+| **Metatron** |  15%  | Prototypage | Un assistant en ligne de commande qui découpe la génération de code par intelligence artificielle en trois étapes : expliquer, coder, vérifier. |
+| **TokenWise** |  15%  | Actif | Un outil pour estimer et réduire la dépense liée à l'utilisation de plusieurs modèles d'intelligence artificielle. |
+| **Prompt2Model** | 0% | Recherche | Une idée d'outil pour créer automatiquement un modèle d'intelligence artificielle à partir d'une simple description écrite. |
+| **Automatons** |  15%  | En Pause | Un cadre pour organiser et automatiser le travail de plusieurs agents et outils numériques. |
+| **Onlook** | 0% | Prototypage | Outil de surveillance visuelle pour suivre d'un coup d'œil l'état d'un système. |
+| **Verbose** |  10%  | En Pause | Outil de journalisation et de communication pour garder une trace claire de ce qui se passe. |
+| Vault |  5%  | Outil | Une base de connaissances personnelle pour organiser ses notes et ses idées. |
+| Neural-Again |  0%  | Archive | Ancien langage de description pour réseaux de neurones, aujourd'hui remplacé par des outils plus récents. |
+| Neural-Research |  0%  | Archive | Notes et pistes de recherche sur de nouvelles façons de concevoir des réseaux de neurones. |
+| NeuralDSL | 0% | Archive | Ancien projet de langage dédié à la construction de réseaux de neurones. |
+| NeuralPaper | 0% | Archive | Recueils de brouillons et de recherches pour des articles sur les réseaux de neurones. |
+| **Metatron-clean** |  35%  | En Pause | Un outil en ligne de commande qui explique les erreurs de code en langage clair et suit les régressions. |
+| **NeuralPrune** |  10%  | En Pause | Un outil pour repérer ce qui est inutile dans un réseau de neurones et l'alléger sans le casser. |
+| **github-profile** |  10%  | Outil | La page de présentation de l'organisation et sa vitrine de projets sur GitHub. |
+| **Oblivion** |  40%  | En Pause | Un éditeur de code de bureau qui reste gratuit et peut fonctionner avec plusieurs fournisseurs d'intelligence artificielle, même sans connexion. |
+| Haki | 0% | Archive | Ancien nom d'Oblivion, l'éditeur de code de bureau gratuit. |
+| **KnowledgeOS** |  20%  | En Pause | Un espace personnel pour organiser ses idées sous forme de carte reliée et retrouver ses connaissances facilement. |
 
 ---
 
@@ -73,8 +73,8 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **OpenQuant** |  74%  | Actif | Trading quantitatif avec MiroFish (swarm LLM). 18+ fichiers de test, backtest harness + 1-year Gold validation, NewsAPI integre. v0.3.0-kuro. Phase 4 backtest complete. |
-| Console |  15%  | Prototypage | Environnement de développement d'outils de trading quantitatifs et algorithmiques. |
+| **OpenQuant** |  74%  | Actif | Un projet de trading automatisé qui combine plusieurs modèles d'intelligence artificielle pour analyser les marchés et tester des stratégies. |
+| Console |  15%  | Prototypage | Un espace de travail pour créer et tester des outils de trading automatisé. |
 
 **Objectif 2026 — 5 modèles/an :**
 1. Transformer Probabiliste pour Prédiction de Prix
@@ -89,13 +89,13 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **EchoX** |  22%  | En Pause | SRS avec forgetting curves (PyQt6). Validation L1 complète ($23.9B marché), GUI desktop opérationnelle. 6 tests. Structure Tauri initialisée. |
-| **Flow-Regulator** | 5% | Actif | Environnement de productivité premium avec Pomodoro adaptatif, binaural beats, contrôle Philips Hue et focus mode. |
-| Charmed |  15%  | Pivot | Projet réveil Spotify ARRÊTÉ (viabilité remise en cause). Phase recherche nouveau problème. |
-| Thanatos | 0% | Prototypage | Application mobile mixant entraînements arts martiaux et callisthénie. |
-| **LifeTrack** |  58%  | Actif | Desktop habit tracker (Tauri v2 + React 19 + TypeScript). 559 tests, 14 types de donnees, UI pastel. Ollama AI local (Deep Analysis), 7-location auto-backup (Dropbox/OneDrive/Google Drive), urge surfing, habit stacking, mood tracking, N=1 experiments. Multi-OS: Windows MSI + NSIS. v0.3.2. |
-| **bodydouble** |  15%  | En Pause | Body doubling libre (alternative Focusmate sans abonnement) : file d'attente + visio WebRTC P2P. MVP. |
-| LifeStack |  15%  | Prototypage | Scaffold vide — périmètre à définir. |
+| **EchoX** |  22%  | En Pause | Une application de révision qui programme les rappels au bon moment pour aider la mémoire à long terme. |
+| **Flow-Regulator** | 5% | Prototypage | Un outil pour rester concentré : minuteur de travail adapté, sons apaisants et contrôle de la lumière. |
+| Charmed |  15%  | Pivot | Projet de réveil connecté à Spotify, arrêté faute de viabilité ; recherche d'une nouvelle idée en cours. |
+| Thanatos | 0% | Prototypage | Une application mobile pour suivre ses entraînements d'arts martiaux et de musculation au poids du corps. |
+| **LifeTrack** |  58%  | En Pause | Une application d'ordinateur pour suivre ses habitudes et son humeur, avec des sauvegardes automatiques et des conseils par intelligence artificielle locale. |
+| **bodydouble** |  15%  | En Pause | Une solution gratuite pour travailler en visioconférence avec quelqu'un qui fait la même chose en même temps. |
+| LifeStack |  15%  | Prototypage | Un projet encore vide, dont le périmètre reste à définir. |
 
 > **Note** : NeuroDose est listé dans λ-Section-1 (AI). Son axe biohacking est couvert par le même projet.
 
@@ -107,14 +107,14 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Hermes** |  25%  | Validation | Outil de coordination des livraisons pour commerçants du Grand Lomé, Togo. Landing page + pipeline automation (R84). Branch: validation/landing-deploy. |
-| G&S Solutions | 6% | Actif | Fintech en phase de mindmapping. |
-| Iroko |  15%  | Prototypage | Fintech. |
-| Kapok |  15%  | Prototypage | Insurtech. |
-| FCI | 0% | Prototypage | Accounting/Business solution pour client FCI (ex-SOGEXCO). |
-| **Epure** |  50%  | Actif | Cabinet d'Ingénierie Hybride IA (Togo, West Africa). Services de conception augmentés par IA. Frontend + backend + CAD service + Electron. Stack: React, TypeScript, Python, FreeCAD. |
-| **Forma** |  65%  | Actif | Système agentique de traitement des sinistres assurance (Vision + OCR, RAG sur contrats, validation humaine). v0.12.1, 200+ fichiers de test, 25 commits 30j. |
-| **DevisPro** |  10%  | En Pause | Devis et factures en 60 secondes pour artisans (PDF, envoi WhatsApp). |
+| **Hermes** |  25%  | En Pause | Un outil pour aider les commerçants de Lomé à organiser et suivre leurs livraisons. |
+| G&S Solutions | 6% | Recherche | Projet de société financière encore au stade de la réflexion. |
+| Iroko |  15%  | Prototypage | Projet de service financier en phase d'esquisse. |
+| Kapok |  15%  | Prototypage | Projet d'assurance en phase d'esquisse. |
+| FCI | 0% | Prototypage | Solution de comptabilité et de gestion pour une entreprise cliente. |
+| **Epure** |  50%  | En Pause | Un cabinet d'ingénierie qui utilise l'intelligence artificielle pour accélérer la conception de projets techniques, avec des outils 3D. |
+| **Forma** |  65%  | En Pause | Un système qui aide à traiter les dossiers de sinistre d'assurance en analysant les documents et en laissant la décision finale à un humain. |
+| **DevisPro** |  10%  | En Pause | Un outil pour préparer rapidement devis et factures à destination des artisans. |
 
 ---
 
@@ -124,7 +124,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| Bad Bunny | 0% | Prototypage | Bibliothèque pour simulation de propulseurs de fusées en Rust. |
+| Bad Bunny | 0% | Prototypage | Un projet de bibliothèque informatique pour simuler le fonctionnement de moteurs de fusée. |
 
 ---
 
@@ -142,9 +142,9 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Helium** |  43%  | Actif | Blockchain Rust avec 4 crates (libp2p, WireGuard, Firecracker). Architecture MVP complète, POC scripts prêts. Recherches stratégiques intégrées. |
-| **GALT-Flatcoin-Concept** |  15%  | Prototypage | Concept de flatcoin DeFi (whitepaper draft, stability engine, tranches). 8 docs de conception. |
-| POFS | 0% | Prototypage | Proof of Stake / File System research. |
+| **Helium** |  43%  | En Pause | Un projet de réseau décentralisé et de partage de puissance informatique entre plusieurs machines. |
+| **GALT-Flatcoin-Concept** |  15%  | Prototypage | Concept de monnaie numérique stable, accompagné de notes de conception. |
+| POFS | 0% | Prototypage | Recherche exploratoire sur les systèmes de stockage et de preuve de participation. |
 
 ---
 
@@ -154,9 +154,9 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Dissect** |  30%  | En Pause | Outil d'audit et de visualisation de l'orchestration des agents IA. 9 tests, branch: main. |
-| BloomDB |  15%  | Prototypage | Base de données pour stockage et gestion de données probabilistes. |
-| Algoritmi | 0% | Prototypage | Dérivé de Dissect, centré sur la visualisation des algorithmes. |
+| **Dissect** |  30%  | En Pause | Un outil pour visualiser et comprendre comment plusieurs agents d'intelligence artificielle travaillent ensemble. |
+| BloomDB |  15%  | Prototypage | Une base de données pensée pour gérer des informations incertaines ou probabilistes. |
+| Algoritmi | 0% | Prototypage | Un projet dérivé de Dissect pour visualiser le fonctionnement des algorithmes. |
 
 ---
 
@@ -166,8 +166,8 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **KuroGuardian** | 8% | Actif | Daemon MVP fonctionnel (Python + watchdog + SQLite). Surveillance 24/7 SESSION_SUMMARY.md, parser auto, alertes inactivité, 21 projets indexés. Branch: master, commit récent: project health alerting. |
-| lambda-ESN | 0% | Prototypage | Réseau social d'entreprise privé, Slack personnalisé. |
+| **KuroGuardian** | 8% | Actif | Un veilleur automatique qui surveille l'activité des projets et alerte quand quelque chose semble bloqué ou en panne. |
+| lambda-ESN | 0% | Prototypage | Un projet de réseau social privé pour les échanges internes d'une entreprise. |
 
 ---
 
@@ -185,8 +185,8 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| SaasX |  10%  | Recherche | Recherches et implémentations en cours. |
-| **OpenCMO** |  0%  | Archive (2026-09-28) | Retiré : features migrées vers OpenClaw serveur (strategy-monthly, radar, prospection). Dossier conservé localement (sans remote, travail non committé) — ne pas supprimer. |
+| SaasX |  10%  | Recherche | Recherches et premiers essais pour créer des services en ligne rapidement. |
+| **OpenCMO** |  0%  | Archive (2026-09-28) | Ancien projet de marketing automatisé, dont les fonctions ont été reprises ailleurs ; le dossier est conservé comme archive. |
 
 ---
 
@@ -196,11 +196,11 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **AEther** |  15%  | En Pause | Minkowski Space-Time Visualizer, orienté exploration d'autres espaces-temps. 1 test. Branch: feat/setup-kuro-rules. |
-| Logical Calculus | 0% | Recherche | Nouveau système de calcul infinitésimal basé sur la logique et le calcul de Newton. Formalisation en cours. → labo Horcruxe 002-calcul-logique. |
-| Math. Theorization of Linguistics | 0% | Recherche | Mathématisation du langage par théorie de Shannon, espaces de probabilités linguistiques. → labo Horcruxe 003-linguistique-mathematique. |
-| Project-Dirac |  15%  | Prototypage | Physics-inspired computational model. |
-| **SOLARIS** |  15%  | En Pause | Critique physique neuro-symbolique (PDB, raisonneur symbolique, prédicteur neuronal). Phases 1-2 validées. |
+| **AEther** |  15%  | En Pause | Un outil visuel pour explorer la forme de l'espace-temps et d'autres modèles physiques. |
+| Logical Calculus | 0% | Recherche | Recherche sur une nouvelle façon de formaliser le calcul mathématique à partir de la logique. |
+| Math. Theorization of Linguistics | 0% | Recherche | Recherche sur une description mathématique du langage et des probabilités des phrases. |
+| Project-Dirac |  15%  | Prototypage | Modèle informatique inspiré de la physique pour explorer de nouveaux calculs. |
+| **SOLARIS** |  15%  | En Pause | Recherche d'un système qui combine physique, raisonnement automatique et apprentissage pour vérifier des hypothèses scientifiques. |
 
 ---
 
@@ -210,7 +210,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| Sybil |  10%  | Recherche | Exploration des failles de réseaux de neurones. |
+| Sybil |  10%  | Recherche | Exploration des points faibles des réseaux de neurones. |
 
 ---
 
@@ -220,12 +220,12 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **OpenMind** | 15% | Actif | Application de journaling Windows (WinUI 3) avec analyse IA via Ollama, exports multiples et packaging MSIX. |
-| Audio Room Visualizer | 0% | Prototypage | Visualiser la musique dans l'espace, en 3D/2D/projections. |
-| Interpoem | 0% | Prototypage | Plateforme d'immersion du lecteur dans un poème (musique, 3D, VR, art digital). |
-| Charles | 0% | Prototypage | Production musicale par code et électronique avancée (SuperCollider, plugins FL Studio). |
-| Journaux | 0% | Archive | Archive of personal journaling / log system. |
-| **driftscape** |  15%  | Prototypage | Soundscape adaptatif 100 % local (Rust + Tauri, synthèse 44,1 kHz). Code non commité. |
+| **OpenMind** | 15% | Prototypage | Une application Windows pour tenir un journal personnel et analyser ses textes avec une intelligence artificielle locale. |
+| Audio Room Visualizer | 0% | Prototypage | Un projet pour voir la musique dans l'espace, en 3D ou en projection. |
+| Interpoem | 0% | Prototypage | Une plateforme pour faire vivre un poème avec de la musique, des images et de la 3D. |
+| Charles | 0% | Prototypage | Création musicale assistée par code et outils électroniques avancés. |
+| Journaux | 0% | Archive | Archive personnelle de journaux et de notes. |
+| **driftscape** |  15%  | Prototypage | Un paysage sonore qui s'adapte à l'ambiance, fonctionnant entièrement sur l'ordinateur sans connexion. |
 
 ---
 
@@ -235,7 +235,7 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| Mori | 0% | Prototypage | Architecture biomimétique. |
+| Mori | 0% | Prototypage | Recherche sur une architecture inspirée de la nature. |
 
 > Note : Epure est suivi dans λ-Section-4 (G&S Solutions) — voir tableau principal (R80 anti-duplicat).
 
@@ -247,8 +247,8 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **Horcruxe Labs** |  60%  | Actif | Labo de recherches personnelles (une recherche = un dossier isolé). Recherche 001 SpiderCache : cache mémoire en toile d'araignée — Toiles 1-3 prouvées dans russel-agent (RAM <1ms, watchers auto-refresh, warmup 60s), Toiles 4-7 à construire (Weaver cross-domain, LRU 2.0, Mmap, cron) + papier draft-001. Onboardé Kuro le 2026-09-20 (SESSION_SUMMARY, indexé daemon). |
-| **russel-agent** |  50%  | Actif | Agent d'origine de SpiderCache (memory/spider_cache.py, memory_tools, dashboard). Réservoir de provenance pour le labo — règle : on ne le modifie jamais depuis Horcruxe Labs. |
+| **Horcruxe Labs** |  60%  | Actif | Un laboratoire de recherche personnelle ; chaque sujet a son dossier. Exemple : un système de mémoire rapide inspiré d'une toile d'araignée, déjà testé en partie. |
+| **russel-agent** |  50%  | Archive | L'agent informatique d'origine du système de mémoire « toile d'araignée » ; il sert de référence pour le laboratoire. |
 
 ---
 
@@ -256,10 +256,10 @@
 
 | Projet | Progression | Statut | Description |
 |--------|-------------|--------|-------------|
-| **DevDemeterDAO** |  25%  | Actif | Governance framework pour Demeter Labs. Sécurité hardened (EOA→multisig, VeVotingPowerCondition). |
-| **XP_Farming_System** |  25%  | Actif | Gamified contribution tracking pour Demeter Labs. |
-| **Constant_Yield** | 18% | Actif | DeFi protocol pour Demeter Labs. Audit sécurité et ModularYieldTokenizer en cours. |
-| Nwt | — | Externe | nw_wrld Modules Workspace (Third-party). |
+| **DevDemeterDAO** |  25%  | En Pause | Outil de gouvernance pour une organisation partenaire (Demeter Labs), avec des règles de vote et de sécurité. |
+| **XP_Farming_System** |  25%  | En Pause | Système de suivi et de récompense des contributions pour Demeter Labs. |
+| **Constant_Yield** | 18% | En Pause | Protocole de finance décentralisée pour Demeter Labs, avec audit de sécurité en cours. |
+| Nwt | — | Externe | Espace de travail d'un tiers, suivi de loin. |
 
 ---
 
