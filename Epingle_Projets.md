@@ -1,6 +1,6 @@
 # Épinglé Projets — Portfolio lambda-Section
 
-> **Dernière mise à jour** : 2026-09-21 (14 projets réintégrés au total : +8 sans-remote OWNED présumés — Oblivion, Haki, KnowledgeOS, DevisPro, OpenCMO, bodydouble, driftscape, LifeStack — R80/R85/R87)
+> **Dernière mise à jour** : 2026-12-30 (audit complétude R85/R87 : 0 erreur, 0 avertissement — forks et outils externes reclassés)
 > **Source** : `~/Documents/kuro-rules/Epingle_Projets.md`
 > **Méthode** : Audit live — git log + tests vérifiés (R85 + R86)
 

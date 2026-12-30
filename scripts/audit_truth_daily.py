@@ -11,7 +11,8 @@ Facts per project:
   - last 30 days commit count
 
 Usage:
-  python scripts/audit_truth_daily.py --dry-run          # just report
+  python scripts/audit_truth_daily.py --dry-run          # just report (full by default)
+  python scripts/audit_truth_daily.py --quick            # git facts only, tests/LOC = 0
   python scripts/audit_truth_daily.py --apply            # update Epingle descriptions with facts
   python scripts/audit_truth_daily.py --output TRUTH_DAILY.md
 """
@@ -26,9 +27,30 @@ HOME = Path.home()
 DOCS = Path(os.environ.get("DOCS_DIR", str(HOME / "Documents")))
 KURORULES = Path(os.environ.get("KURO_RULES_DIR", str(DOCS / "kuro-rules")))
 EPINGLE = KURORULES / "Epingle_Projets.md"
+PROJECTS_TXT = KURORULES / "projects.txt"
 TRUTH_REPORT = KURORULES / "TRUTH_DAILY.md"
 
 SKIP = {"kuro-rules", "Vault", "Lemniscate-world", "WindowsPowerShell", "vcpkg", "MATLAB", ".git", "__pycache__"}
+SKIP_WALK = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "target",
+             ".next", ".nuxt", "coverage", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+CODE_SUFFIXES = {".py", ".ts", ".tsx", ".js", ".jsx", ".rs", ".go", ".cs", ".c", ".h", ".cpp", ".hpp"}
+
+
+def _walk_files(root):
+    """Yield files under root, pruning heavy/generated directories (fast on big repos)."""
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_WALK]
+        for fn in filenames:
+            yield Path(dirpath) / fn
+
+
+def _is_test_file(path):
+    name = path.name.lower()
+    if name.endswith("_test.py") or name.startswith("test") and name.endswith(".py"):
+        return True
+    if re.match(r".*\.(test|spec)\.(ts|tsx|js|jsx)$", name):
+        return True
+    return False
 
 def run(cmd, cwd=None):
     try:
@@ -77,36 +99,55 @@ def collect_project_facts(proj_path: Path, quick=False):
         facts["test_funcs"] = 0
         facts["loc"] = 0
         return facts
-    # test files (heavy, skip if quick)
-    test_files = list(proj_path.rglob("test*.py")) + list(proj_path.rglob("*_test.py"))
-    test_files = [p for p in test_files if "venv" not in str(p) and ".git" not in str(p) and "__pycache__" not in str(p)]
+    # test files + source LOC (full mode, heavy but truthful)
+    test_files = []
+    loc = 0
+    for fp in _walk_files(proj_path):
+        if _is_test_file(fp):
+            test_files.append(fp)
+        if fp.suffix.lower() in CODE_SUFFIXES:
+            try:
+                with fp.open("r", encoding="utf-8", errors="ignore") as fh:
+                    loc += sum(1 for _ in fh)
+            except Exception:
+                pass
     facts["test_files"] = len(test_files)
     test_funcs = 0
-    for tf in test_files[:20]:  # limit to 20 files for speed
+    for tf in test_files:
         try:
             txt = tf.read_text(encoding="utf-8", errors="ignore")
             test_funcs += len(re.findall(r'^\s*def test_', txt, re.MULTILINE))
+            if tf.suffix.lower() in (".ts", ".tsx", ".js", ".jsx"):
+                test_funcs += len(re.findall(r'^\s*(?:it|test)\s*\(', txt, re.MULTILINE))
         except Exception:
             pass
     facts["test_funcs"] = test_funcs
-    # python lines (sample, not full rglob for speed)
-    facts["loc"] = 0
+    facts["loc"] = loc
     return facts
 
 def scan_all(quick=True):
     facts_list = []
-    # Prefer Epingle list if available (60 projets) for speed and truth
-    epingle_projects = set()
+    # Tracked list = Epingle (source of truth) + projects.txt (aliases like kuro).
+    # Restricting to tracked projects keeps the scan fast (skips upstream forks /
+    # third-party clones) and truthful (no unrelated repos in TRUTH_DAILY).
+    tracked = set()
     if EPINGLE.exists():
         try:
             txt = EPINGLE.read_text(encoding="utf-8")
             for m in re.finditer(r'^\|\s*\*\*([^\*]+)\*\*\s*\|', txt, re.MULTILINE):
-                epingle_projects.add(m.group(1).strip().lower())
+                tracked.add(m.group(1).strip().lower())
             for m in re.finditer(r'^\|\s*([A-Za-z0-9/_-]+)\s*\|\s*(?:\d+%|—)', txt, re.MULTILINE):
-                # capture non-bold like Console, Mori
                 name = m.group(1).strip()
                 if name.lower() not in ("projet", "section") and len(name) < 30:
-                    epingle_projects.add(name.lower())
+                    tracked.add(name.lower())
+        except Exception:
+            pass
+    if PROJECTS_TXT.exists():
+        try:
+            for line in PROJECTS_TXT.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line and not line.startswith("#"):
+                    tracked.add(line.lower())
         except Exception:
             pass
     for child in sorted(DOCS.iterdir()):
@@ -116,12 +157,8 @@ def scan_all(quick=True):
             continue
         if not (child / ".git").exists() and not (child / "AGENTS.md").exists():
             continue
-        # if Epingle list exists, only scan those projects for speed (daily truth)
-        if epingle_projects and child.name.lower() not in epingle_projects:
-            # allow a few extra like NeuralDBG etc. but skip unrelated
-            if child.name.lower() not in ("neuraldbg", "neural-agent", "lifetrack", "openquant"):
-                # keep but mark as extra
-                pass
+        if tracked and child.name.lower() not in tracked:
+            continue
         facts = collect_project_facts(child, quick=quick)
         facts_list.append(facts)
     return facts_list
@@ -200,11 +237,13 @@ def main():
     ap.add_argument("--apply", action="store_true", help="also update Epingle (currently no-op, manual)")
     ap.add_argument("--output", default=str(TRUTH_REPORT), help="path for truth report")
     ap.add_argument("--full", action="store_true",
-                    help="count tests/LOC (heavy). Without it, quick mode reports 0 tests.")
+                    help="count tests/LOC (default; kept for CI compatibility).")
+    ap.add_argument("--quick", action="store_true",
+                    help="git facts only (tests/LOC = 0), much faster.")
     args = ap.parse_args()
 
     print("=== Daily Truth Audit ===")
-    facts = scan_all(quick=not args.full)
+    facts = scan_all(quick=args.quick)
     print(f"  Scanned {len(facts)} projets")
 
     out_path = Path(args.output).expanduser()

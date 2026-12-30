@@ -3,7 +3,8 @@
 
 Chaine quotidienne (faits d'abord, publication ensuite) :
   1. doctor (lecture seule)  2. truth audit  3. portfolio+blog
-  4. strategy --discord      5. anydo --export  6. finance + investor dry-run
+  4. group --sync            5. strategy (+ snapshot) + KPI groupe
+  6. finance + investor dry-run
 Le lundi (+ --weekly) ajoute : radar + weekly_report + investor post.
 Securite + guardian : dry-run par defaut, --full pour push/rerun reels.
 
@@ -133,12 +134,16 @@ def main():
     # 1. Sante (lecture seule, jamais de fix auto ici)
     fails += sh([PY, str(SCRIPTS / "kuro_doctor.py")], dry_run=a.dry_run)
     # 2. Verite factuelle locale
-    fails += sh([PY, str(SCRIPTS / "audit_truth_daily.py"), "--apply" if write else "--dry-run"],
+    fails += sh([PY, str(SCRIPTS / "audit_truth_daily.py"), "--full",
+                 "--apply" if write else "--dry-run"],
                 dry_run=a.dry_run)
     # 3. Portfolio + blog (chemins locaux par defaut)
     fails += sh([PY, str(SCRIPTS / "generate_portfolio.py")], dry_run=a.dry_run)
     fails += sh([PY, str(SCRIPTS / "generate_blog.py"), "--apply" if write else "--dry-run"],
                 dry_run=a.dry_run)
+    # 3b. Revue espacée R126 : aligne l'état sur l'Épinglé (git au weekly).
+    fails += sh([PY, str(SCRIPTS / "kuro_review.py"), "sync", "--no-git"]
+                + (["--apply"] if write else []), dry_run=a.dry_run)
     # 4. Securite : PATCH reel seulement si write
     if write:
         fails += sh([PY, str(SCRIPTS / "kuro_security.py")], dry_run=a.dry_run)
@@ -152,11 +157,14 @@ def main():
     fails += sh(guardian, dry_run=a.dry_run)
     # 5b. Discovery R113 : poll traffic 14j quotidien (fenetre glissante, non sondee = perdue)
     fails += sh([PY, str(SCRIPTS / "discovery_poll.py")], dry_run=a.dry_run)
-    # 6. Strategie + Any.do + finance + investisseurs (jamais destructifs)
+    # 6. Groupe startup -> strategie (snapshot + KPI) -> finance -> investisseurs (jamais destructifs)
+    fails += sh([PY, str(SCRIPTS / "kuro_group.py"), "--sync"], dry_run=a.dry_run)
     fails += sh([PY, str(SCRIPTS / "kuro_strategy.py")], dry_run=a.dry_run)
+    fails += sh([PY, str(SCRIPTS / "kuro_strategy.py"), "--snapshot"], dry_run=a.dry_run)
     if write:
         fails += sh([PY, str(SCRIPTS / "kuro_strategy.py"), "--discord"], dry_run=a.dry_run)
-    fails += sh([PY, str(SCRIPTS / "kuro_anydo.py"), "--export"], dry_run=a.dry_run)
+    # KPI startup : --send respecte le planning (group_kpi.local.json), non fatal
+    fails += sh([PY, str(SCRIPTS / "kuro_kpi.py"), "--send"], dry_run=a.dry_run)
     fails += sh([PY, str(SCRIPTS / "kuro_finance.py")], dry_run=a.dry_run)
     # Rappels d'abonnements -> Discord (renouvellements a J-3 puis le jour J)
     if write:
@@ -178,6 +186,9 @@ def main():
         # 7. Resync agent : % Epingle recalculés depuis les faits git (R85).
         fails += sh([PY, str(SCRIPTS / "compute_progress.py"),
                      "--apply" if write else "--dry-run"], dry_run=a.dry_run)
+        # R126 : scan git hebdo (les commits invalident la mémoire du projet).
+        fails += sh([PY, str(SCRIPTS / "kuro_review.py"), "sync"]
+                    + (["--apply"] if write else []), dry_run=a.dry_run)
         fails += sh([PY, str(SCRIPTS / "kuro_radar.py"),
                      "--epingle", str(ROOT / "Epingle_Projets.md"),
                      "--append-truth", str(ROOT / "TRUTH_DAILY.md")], dry_run=a.dry_run)
