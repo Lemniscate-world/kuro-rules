@@ -1,0 +1,87 @@
+name: Portfolio Daily
+
+# R85-B : filet de sécurité quotidien du portfolio public.
+# Le workflow Kuro complet tourne à 04:23 UTC ; celui-ci vérifie à 06:17 UTC
+# que le portfolio est bien daté du jour, et le régénère seulement si nécessaire
+# (si Kuro a échoué ou n'a pas publié). Ne réécrit jamais un portfolio déjà frais.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: portfolio-daily
+  cancel-in-progress: false
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout kuro-rules
+        uses: actions/checkout@v4
+        with:
+          path: kuro-rules
+          ref: master
+
+      - name: Checkout Lemniscate-world
+        uses: actions/checkout@v4
+        with:
+          repository: Lemniscate-world/Lemniscate-world
+          path: lemniscate-world
+          token: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verifier si le portfolio est deja a jour aujourd'hui
+        id: fresh
+        run: |
+          if python kuro-rules/scripts/check_portfolio_freshness.py \
+              --index lemniscate-world/index.html \
+              --epingle kuro-rules/Epingle_Projets.md \
+              --sections-dir lemniscate-world/sections; then
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+            echo "Portfolio deja a jour aujourd'hui - aucune regeneration."
+          else
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+            echo "Portfolio en retard - regeneration quotidienne déclenchée."
+          fi
+
+      - name: Generer le portfolio (tous projets + sections)
+        if: steps.fresh.outputs.fresh == 'false'
+        run: |
+          python kuro-rules/scripts/generate_portfolio.py \
+            --epingle kuro-rules/Epingle_Projets.md \
+            --output lemniscate-world/index.html \
+            --readme lemniscate-world/README.md
+
+      - name: Verifier fraicheur et completude (R85-B)
+        if: steps.fresh.outputs.fresh == 'false'
+        run: |
+          python kuro-rules/scripts/check_portfolio_freshness.py \
+            --index lemniscate-world/index.html \
+            --epingle kuro-rules/Epingle_Projets.md \
+            --sections-dir lemniscate-world/sections
+
+      - name: Commit portfolio si changements
+        if: steps.fresh.outputs.fresh == 'false'
+        run: |
+          cd lemniscate-world
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html sections/ README.md sitemap.xml robots.txt assets/og.png ci-status.json design-report.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "kuro: portfolio quotidien $(date -u +%F) [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          else
+            echo "Portfolio deja a jour - rien a committer."
+          fi

@@ -169,6 +169,14 @@ jobs:
             --output lemniscate-world/index.html \
             --readme lemniscate-world/README.md
 
+      - name: Verifier fraicheur et completude portfolio (R85-B)
+        if: env.KURO_FULL == 'true'
+        run: |
+          python kuro-rules/scripts/check_portfolio_freshness.py \
+            --index lemniscate-world/index.html \
+            --epingle kuro-rules/Epingle_Projets.md \
+            --sections-dir lemniscate-world/sections
+
       - name: Blog factuel
         if: env.KURO_FULL == 'true'
         run: |
