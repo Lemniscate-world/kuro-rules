@@ -17,6 +17,8 @@ on:
       - '.github/workflows/kuro-rules-spec.yml'
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: '15 6 * * 1'  # verif hebdomadaire spec/generateur/bench
   workflow_dispatch:
 
 permissions:

@@ -129,7 +129,7 @@ jobs:
       - name: Gate Epingle completeness (R85/R116, non-bloquant)
         if: env.KURO_FULL == 'true'
         run: |
-          python kuro-rules/scripts/check_epingle_completeness.py --warn-only
+          python kuro-rules/scripts/check_epingle_completeness.py
 
       - name: Kuro Radar (veille net, lundi uniquement)
         if: env.KURO_FULL == 'true'
