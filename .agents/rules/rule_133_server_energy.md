@@ -80,3 +80,24 @@ Pendant le sommeil, SSH/WhatsApp/Telegram sont indisponibles jusqu'au réveil
 (03:55 pour *Memory Dreaming*, 06:45 pour les crons de 07:00). L'autologin
 console n'est pas activé par défaut (accès physique aux secrets + garde de
 veille). Toute exception doit être explicite, temporaire et documentée.
+
+### 6. Radar énergie quotidien (amélioration continue)
+
+Deux automatisations tournent chaque jour, sans intervention humaine :
+
+| Élément | Horaire | Rôle |
+|---|---|---|
+| `kuro-energy-audit.timer` (systemd --user, serveur) | 09:15 `Europe/Paris` | exécute `~/kuro-energy/kuro_energy_audit.py` (copie repo `scripts/kuro_energy_audit.py`) → `~/kuro-energy/radar/audit-latest.md` + `.json` |
+| cron OpenClaw `energy-radar-daily` (isolated, annonce WhatsApp compte `kuro` vers `+22870782358`) | 08:30 UTC (09:30 Paris hiver) | relit l'audit, cherche sur le web (2-3 requêtes), écrit `~/kuro-energy/radar/AAAA-MM-JJ.md`, envoie un digest WhatsApp |
+
+L'audit vérifie : daemon actif, TLP, écran, dGPU OFF, WiFi power save actif
+sur l'interface réellement up, modules bluetooth/webcam absents, aucun échec
+de veille, absence de réveils anticipés, cycles/minutes de sommeil et RAPL
+moyen/max sur 24 h. Le radar **propose** (classé impact/risque) mais ne
+modifie jamais `/etc`, ne fait jamais `sudo` et ne change pas la veille.
+
+Si l'audit ou le cron manque : redéployer `scripts/kuro_energy_audit.py`
+(tests `tests/test_kuro_energy_audit.py`) + unités `kuro-energy-audit.*` et
+recréer le cron `energy-radar-daily` (prompt dans
+`~/kuro-energy/energy_radar_prompt.txt`). Toute action issue du radar repasse
+par les invariants de la section 1 et une preuve (statut/journal/test).
