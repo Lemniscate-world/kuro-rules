@@ -9,7 +9,6 @@
 # Per R105, multi-repo ecosystems are listed below in a single block for clarity.
 
 AEther
-Agent-Reach
 Aquarium
 Astral
 Automatons
@@ -52,11 +51,12 @@ SaasX
 TokenWise
 Verbose
 bodydouble
-codebase-memory-mcp
 driftscape
 github-profile
 kuro
-pytorch-fork
 russel-agent
-transformers-fork
 Sybil
+
+# Exclus du suivi portfolio (decisions R85/R87, 2026-12-30) :
+# - forks amont OWNED hors portfolio : pytorch-fork, transformers-fork
+# - outils externes (classification EXTERNAL) : Agent-Reach, codebase-memory-mcp

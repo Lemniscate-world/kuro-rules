@@ -159,6 +159,13 @@ def parse_epingle(path):
             sections.append(external_section)
             current_section = external_section
             continue
+        # Laboratoire header (Horcruxe Labs — research section, R85 completeness)
+        m_lab = re.match(r'^##\s+(Laboratoire\b.*)', line)
+        if m_lab:
+            name = m_lab.group(1).replace("—", "&mdash;")
+            current_section = {"name": name, "theme": "", "projects": []}
+            sections.append(current_section)
+            continue
         # Skip other H2 (like Livrables, Liens, Reflexion) - reset but don't create section
         if line.startswith("## "):
             current_section = None
@@ -213,6 +220,19 @@ def parse_epingle(path):
                 })
 
     return sections
+
+def section_sid(name):
+    """Stable world id for a section: numeric S-id, 'tiers', or 'labo'."""
+    low = name.lower()
+    m = re.search(r'section-(\d+)', low)
+    if m:
+        return m.group(1)
+    if "tiers" in low:
+        return "tiers"
+    if "laboratoire" in low:
+        return "labo"
+    return "0"
+
 
 def truth_enrich(sections):
     """Enrich each project's desc with last commit事实 if local repo exists. Returns dict for footer."""
@@ -455,10 +475,8 @@ def generate(sections, output_path, updated_date):
         for _s in sections:
             if not _s["projects"]:
                 continue
-            import re as _re
-            _m = _re.search(r'section-(\d+)', _s["name"].lower())
-            _sid = _m.group(1) if _m else ("tiers" if "tiers" in _s["name"].lower() else None)
-            if _sid:
+            _sid = section_sid(_s["name"])
+            if _sid and _sid != "0":
                 _sm.append(f'<url><loc>{_base}sections/s-{_sid}/</loc></url>')
         _sm.append('</urlset>')
         output_path.parent.joinpath("sitemap.xml").write_text("\n".join(_sm), encoding="utf-8")
@@ -482,10 +500,8 @@ def generate(sections, output_path, updated_date):
         for s_ in sections:
             if not s_["projects"]:
                 continue
-            import re as _re
-            m_ = _re.search(r'section-(\d+)', s_["name"].lower())
-            sid_ = m_.group(1) if m_ else ("tiers" if "tiers" in s_["name"].lower() else None)
-            if sid_:
+            sid_ = section_sid(s_["name"])
+            if sid_ and sid_ != "0":
                 sm.append(f'<url><loc>{base}sections/s-{sid_}/</loc></url>')
         sm.append('</urlset>')
         output_path.parent.joinpath("sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
@@ -520,6 +536,7 @@ def generate_section_worlds(sections, updated_date, base_dir: Path):
         "14": "Beatmaking, art, NFTs",
         "15": "CAD, genie civil, biomimetisme",
         "tiers": "Missions externes & collaborations",
+        "labo": "Recherche personnelle publiable, isolee du code prod",
     }
     sections_dir = base_dir / "sections"
     sections_dir.mkdir(parents=True, exist_ok=True)
@@ -537,8 +554,7 @@ def generate_section_worlds(sections, updated_date, base_dir: Path):
     for sec in sections:
         if len(sec["projects"]) == 0:
             continue
-        m = re.search(r'section-(\d+)', sec["name"].lower())
-        sid = m.group(1) if m else ("tiers" if "tiers" in sec["name"].lower() else "0")
+        sid = section_sid(sec["name"])
         tagline = taglines.get(sid, "")
         # card for index
         proj_count = len(sec["projects"])
@@ -558,8 +574,7 @@ def generate_section_worlds(sections, updated_date, base_dir: Path):
     for sec in sections:
         if len(sec["projects"]) == 0:
             continue
-        m = re.search(r'section-(\d+)', sec["name"].lower())
-        sid = m.group(1) if m else ("tiers" if "tiers" in sec["name"].lower() else "0")
+        sid = section_sid(sec["name"])
         tagline = taglines.get(sid, "")
         sec_dir = sections_dir / f"s-{sid}"
         sec_dir.mkdir(parents=True, exist_ok=True)
@@ -597,15 +612,15 @@ def generate_section_worlds(sections, updated_date, base_dir: Path):
     print(f"  Mondes generes: {len([s for s in sections if len(s['projects'])>0])} sections -> sections/s-*/")
 
 
-def sync_readme(sections):
+def sync_readme(sections, readme_path=None):
     """Auto-sync README.md profile header + percentages from Epingle (R51/R80).
 
-    - Header: 31 projets / 15 sections counts
+    - Header: total projects / active sections counts
     - Architecture table: every 'Name (X%)' replaced with Epingle pct if name exists
     - Focus badges: '**[X% - Status]**' updated per project
     Preserves curation (does not add/remove projects), only updates numbers.
     """
-    readme_path = LOCAL_README
+    readme_path = Path(readme_path) if readme_path else LOCAL_README
     if not readme_path.exists():
         print(f"  README not found: {readme_path} — skipping")
         return
@@ -655,44 +670,37 @@ def sync_readme(sections):
         text
     )
 
-    # 2. Architecture table + any 'Name (X% ...)' occurrence - per-section aware for Epure duplicate
-    # Process line-by-line to keep section context
+    # 2. Architecture table 'Name (X%)' or '[Name](url) (X%)' - per-section aware.
+    # Regex handles BOTH plain names (OpenQuant (64%)) and markdown links
+    # ([NeuralDBG](https://...) (87%)) — the old word-only regex missed links.
+    pct_re = re.compile(r"(\[[^\]]+\]\([^)]+\)|[A-Za-z][A-Za-z0-9&./ _'-]*?)\s*\((\d+)%([^)]*)\)")
+
+    def _project_name(label):
+        m_link = re.match(r'^\[([^\]]+)\]', label)
+        return (m_link.group(1) if m_link else label).strip()
+
+    def _replace_pct(line, lookup):
+        def repl_arch_per(m):
+            label = m.group(1)
+            key = _project_name(label).lower()
+            entry = lookup.get(key)
+            if entry:
+                return f'{label} ({entry[0]}%{m.group(3)})'
+            return m.group(0)
+        return pct_re.sub(repl_arch_per, line)
+
     arch_lines = text.splitlines()
     new_arch_lines = []
     for line in arch_lines:
         if line.startswith("| **S-") and "(" in line and "%" in line:
             sec_id = sec_id_for_readme_line(line)
             sec_map = section_maps.get(sec_id, proj_map) if sec_id else proj_map
-            def repl_arch_per(m):
-                name = m.group(1)
-                key = name.lower()
-                # Prefer per-section map, fallback global
-                entry = sec_map.get(key) or proj_map.get(key)
-                if entry:
-                    pct, _ = entry
-                    suffix = m.group(3)
-                    return f'{name} ({pct}%{suffix})'
-                return m.group(0)
-            line = re.sub(r'([A-Za-z0-9/_-]+)\s*\((\d+)%([^)]*)\)', repl_arch_per, line)
+            # Prefer per-section map, fallback global map
+            lookup = dict(proj_map)
+            lookup.update(sec_map)
+            line = _replace_pct(line, lookup)
         new_arch_lines.append(line)
     text = "\n".join(new_arch_lines)
-    # Also handle any remaining Name (X%) outside architecture table (fallback global)
-    def repl_arch_global(m):
-        name = m.group(1)
-        key = name.lower()
-        if key in proj_map:
-            pct, _ = proj_map[key]
-            suffix = m.group(3)
-            return f'{name} ({pct}%{suffix})'
-        return m.group(0)
-    # Only for lines not already processed? Apply to whole text but per-section already handled, this is safe fallback for other occurrences
-    # We skip to avoid double-processing architecture lines, so only apply to lines not starting with | **S-
-    final_lines = []
-    for line in text.splitlines():
-        if not line.startswith("| **S-"):
-            line = re.sub(r'([A-Za-z0-9/_-]+)\s*\((\d+)%([^)]*)\)', repl_arch_global, line)
-        final_lines.append(line)
-    text = "\n".join(final_lines)
 
     # 3. Focus badges: line-by-line to avoid DOTALL cross-section bug (AEther -> OpenQuant)
     lines = text.splitlines()
@@ -740,6 +748,7 @@ def main():
     args = sys.argv[1:]
     epingle = LOCAL_EPINGLE
     output = LOCAL_OUTPUT
+    readme = None
 
     i = 0
     while i < len(args):
@@ -749,12 +758,15 @@ def main():
         elif args[i] == "--output" and i + 1 < len(args):
             output = Path(args[i + 1])
             i += 2
+        elif args[i] == "--readme" and i + 1 < len(args):
+            readme = Path(args[i + 1])
+            i += 2
         else:
             i += 1
 
     if not epingle.exists():
         print(f"ERROR: {epingle} not found")
-        print("  Usage: python generate_portfolio.py [--epingle path] [--output path]")
+        print("  Usage: python generate_portfolio.py [--epingle path] [--output path] [--readme path]")
         sys.exit(1)
 
     print(f"Parsing {epingle}...")
@@ -772,12 +784,14 @@ def main():
     generate(sections, output, today)
     print(f"  Done — {output}")
 
-    # Auto-sync profile README (R51/R80) if using default paths
-    if output == LOCAL_OUTPUT:
-        print(f"Syncing {LOCAL_README} from Epingle...")
-        sync_readme(sections)
-        n_a = inject_analytics(LOCAL_OUTPUT.parent)
-        print(f"  Analytics: {n_a} pages injectees" if n_a else "  Analytics: analytics.txt absent — skip")
+    # Auto-sync profile README (R51/R80): explicit --readme (CI) or default local path
+    if readme is not None or output == LOCAL_OUTPUT:
+        target_readme = readme if readme is not None else LOCAL_README
+        print(f"Syncing {target_readme} from Epingle...")
+        sync_readme(sections, target_readme)
+        if output == LOCAL_OUTPUT:
+            n_a = inject_analytics(LOCAL_OUTPUT.parent)
+            print(f"  Analytics: {n_a} pages injectees" if n_a else "  Analytics: analytics.txt absent — skip")
 
     if output == LOCAL_OUTPUT:
         print("\nNext: cd ~/Documents/Lemniscate-world && git add index.html README.md && git commit -m 'sync' && git push")

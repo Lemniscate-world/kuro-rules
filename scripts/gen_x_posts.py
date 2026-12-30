@@ -55,7 +55,17 @@ OWNED_MARKERS = (
     "github.com/EpureCAD/",  # λ-15 Epure
     "github.com/HeliumXChain/",  # λ-7 Helium
 )
-EXTERNAL_MARKERS = ("github.com/Demeter-Financial-Labs/",)
+EXTERNAL_MARKERS = (
+    "github.com/Demeter-Financial-Labs/",
+    # Repos externes clones localement (outils, references, contributions amont).
+    "github.com/Panniantong/",     # Agent-Reach
+    "github.com/DeusData/",        # codebase-memory-mcp
+    "github.com/exo-explore/",     # exo-fix
+    "github.com/Finroko/",         # Iroko (clone source)
+    "github.com/OpenInterpreter/", # Odin (clone source upstream)
+    "github.com/Kdevos12/",        # russel-agent (provenance Horcruxe Labs)
+    "github.com/Dexter-pwn/",      # Blasphemy-Cutter (clone source)
+)
 
 ELIGIBLE_STATUS = ("actif", "validation")
 
