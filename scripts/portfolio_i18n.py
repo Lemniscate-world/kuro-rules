@@ -272,7 +272,7 @@ PROJECT_DESC_EN = {
 
 UI = {
     "fr": {
-        "nav_sections": "Sections",
+        "nav_sections": "Projets",
         "nav_worlds": "Sections",
         "nav_blog": "Blog",
         "nav_github": "GitHub",
@@ -319,7 +319,7 @@ UI = {
         "world_prefix": "Section S-",
     },
     "en": {
-        "nav_sections": "Sections",
+        "nav_sections": "Projects",
         "nav_worlds": "Sections",
         "nav_blog": "Blog",
         "nav_github": "GitHub",

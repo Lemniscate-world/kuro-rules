@@ -355,7 +355,7 @@ def lang_switch() -> str:
 
 def topbar(prefix: str = "", show_sections: bool = False) -> str:
     sections_link = (
-        '<a href="#sections" data-i18n="nav_sections">Sections</a>' if show_sections else ""
+        '<a href="#sections" data-i18n="nav_sections">Projets</a>' if show_sections else ""
     )
     return (
         '<header class="topbar">'
@@ -1028,7 +1028,7 @@ def main():
         print(f"  Truth enriched: {truth_info['enriched']} projets avec git fact")
 
     _now = date.today()
-    today = _now.strftime("%d %B %Y").replace("January","Janvier").replace("February","Fevrier").replace("March","Mars").replace("April","Avril").replace("May","Mai").replace("June", "Juin").replace("July", "Juillet").replace("August","Aout").replace("September","Septembre").replace("October","Octobre").replace("November","Novembre").replace("December","Decembre")
+    today = _now.strftime("%d %B %Y").replace("January","Janvier").replace("February","Février").replace("March","Mars").replace("April","Avril").replace("May","Mai").replace("June", "Juin").replace("July", "Juillet").replace("August","Août").replace("September","Septembre").replace("October","Octobre").replace("November","Novembre").replace("December","Décembre")
     today_en = _now.strftime("%d %B %Y")
     print(f"Generating {output}...")
     generate(sections, output, today, today_en)
