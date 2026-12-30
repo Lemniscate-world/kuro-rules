@@ -17,14 +17,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import harness_bench  # noqa: E402
 import eval_rules  # noqa: E402
+import harness_bench  # noqa: E402
 
 CONFIGS_DIR = ROOT / "evals" / "harness_configs"
 
@@ -86,7 +84,6 @@ def test_assignment_k2():
     pairs = assign["assignments"]
     assert len(pairs) >= 10
     # anchors parmi les configs avec un vrai voisin a distance 2
-    oa = {c["id"]: c for c in load("orthogonal_18.json")["configs"]}
     anchors = {a["anchor"] for a in pairs}
     assert anchors <= {"cfg01", "cfg02", "cfg07", "cfg08", "cfg10", "cfg11", "cfg12", "cfg13"}
 

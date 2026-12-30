@@ -3,7 +3,8 @@
 
 Chaine quotidienne (faits d'abord, publication ensuite) :
   1. doctor (lecture seule)  2. truth audit  3. portfolio+blog
-  4. strategy --discord      5. anydo --export  6. finance + investor dry-run
+  4. group --sync            5. strategy (+ snapshot) + KPI groupe
+  6. finance + investor dry-run
 Le lundi (+ --weekly) ajoute : radar + weekly_report + investor post.
 Securite + guardian : dry-run par defaut, --full pour push/rerun reels.
 
@@ -155,11 +156,14 @@ def main():
     fails += sh(guardian, dry_run=a.dry_run)
     # 5b. Discovery R113 : poll traffic 14j quotidien (fenetre glissante, non sondee = perdue)
     fails += sh([PY, str(SCRIPTS / "discovery_poll.py")], dry_run=a.dry_run)
-    # 6. Strategie + Any.do + finance + investisseurs (jamais destructifs)
+    # 6. Groupe startup -> strategie (snapshot + KPI) -> finance -> investisseurs (jamais destructifs)
+    fails += sh([PY, str(SCRIPTS / "kuro_group.py"), "--sync"], dry_run=a.dry_run)
     fails += sh([PY, str(SCRIPTS / "kuro_strategy.py")], dry_run=a.dry_run)
+    fails += sh([PY, str(SCRIPTS / "kuro_strategy.py"), "--snapshot"], dry_run=a.dry_run)
     if write:
         fails += sh([PY, str(SCRIPTS / "kuro_strategy.py"), "--discord"], dry_run=a.dry_run)
-    fails += sh([PY, str(SCRIPTS / "kuro_anydo.py"), "--export"], dry_run=a.dry_run)
+    # KPI startup : --send respecte le planning (group_kpi.local.json), non fatal
+    fails += sh([PY, str(SCRIPTS / "kuro_kpi.py"), "--send"], dry_run=a.dry_run)
     fails += sh([PY, str(SCRIPTS / "kuro_finance.py")], dry_run=a.dry_run)
     # Rappels d'abonnements -> Discord (renouvellements a J-3 puis le jour J)
     if write:

@@ -215,3 +215,14 @@ overrides:
     packs: [lite, medium, heavy]
     description: "Serveur Kuro : kuro-power, veille nocturne, ecran clavier, dGPU off, garde-fous et preuves"
     alwaysApply: true
+
+  # Interfaces terminales OpenTUI par defaut — always on (R134).
+  rule_134_terminal_opentui:
+    scope: company
+    priority: 3
+    trigger: always
+    paths: []
+    globs: []
+    packs: [lite, medium, heavy]
+    description: "Interfaces terminales : OpenTUI obligatoire, lifecycle/destroy, tests createTestRenderer, legacy a migrer"
+    alwaysApply: true

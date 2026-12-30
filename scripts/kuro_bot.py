@@ -284,13 +284,25 @@ def dispatch(content: str) -> str | None:
     return f"Commande `!{cmd}` inconnue. `!aide` pour la liste."
 
 
+def is_message_allowed(channel_id: str, user_id: str,
+                       allowed_channels: set[str], allowed_users: set[str]) -> bool:
+    """Fail-closed (R111) : les deux allowlists doivent être configurées et matcher."""
+    return (str(channel_id) in allowed_channels and str(user_id) in allowed_users)
+
+
 def run_bot() -> int:
-    import discord
     token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
     if not token:
         print("DISCORD_BOT_TOKEN absent du .env — voir en-tête du script pour le setup.")
         return 1
+    # R111 : le bot donne accès aux montants et peut modifier les abonnements.
+    # Sans allowlists, il reste éteint (fail-closed) au lieu d'écouter tout le serveur.
+    if not ALLOWED_CHANNELS or not ALLOWED_USERS:
+        print("Securite R111 : ALLOWED_CHANNEL_IDS et ALLOWED_USER_IDS obligatoires — "
+              "bot refuse de demarrer (aucune ecoute ouverte).")
+        return 2
 
+    import discord
     intents = discord.Intents.default()
     intents.message_content = True
     client = discord.Client(intents=intents)
@@ -303,9 +315,8 @@ def run_bot() -> int:
     async def on_message(message):
         if message.author.bot:
             return
-        if ALLOWED_CHANNELS and str(message.channel.id) not in ALLOWED_CHANNELS:
-            return
-        if ALLOWED_USERS and str(message.author.id) not in ALLOWED_USERS:
+        if not is_message_allowed(str(message.channel.id), str(message.author.id),
+                                  ALLOWED_CHANNELS, ALLOWED_USERS):
             return
         reply = dispatch(message.content)
         if reply:

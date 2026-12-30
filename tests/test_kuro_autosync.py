@@ -18,7 +18,7 @@ import kuro_autosync as autosync
 def test_classify_garde_bot_et_autorise_code():
     ok, skipped = autosync.classify([
         "src/kuro_dashboard/tui.py", "tests/test_x.py", ".github/workflows/q.yml",
-        "TRUTH_DAILY.md", "tasks_anydo.json", "outputs/x_post_1.md",
+        "TRUTH_DAILY.md", "outputs/x_post_1.md",
         "pyproject.toml", "random.bin",
     ])
     assert "src/kuro_dashboard/tui.py" in ok
@@ -26,7 +26,6 @@ def test_classify_garde_bot_et_autorise_code():
     assert ".github/workflows/q.yml" in ok
     assert "pyproject.toml" in ok
     assert "TRUTH_DAILY.md" in skipped
-    assert "tasks_anydo.json" in skipped
     assert "outputs/x_post_1.md" in skipped
     assert "random.bin" in skipped
 
@@ -71,6 +70,48 @@ def test_subprocess_sans_fenetre_console(monkeypatch):
 def test_classify_inclut_dashboard():
     ok, _skipped = autosync.classify(["dashboard/app.js", "dashboard/styles.css"])
     assert ok == ["dashboard/app.js", "dashboard/styles.css"]
+
+
+def test_classify_inclut_apps_kuro_tui():
+    """R134 : apps/ (OpenTUI kuro-tui) doit etre synchronise comme le reste."""
+    ok, skipped = autosync.classify(["apps/kuro-tui/app.ts", "apps/kuro-tui/package.json"])
+    assert ok == ["apps/kuro-tui/app.ts", "apps/kuro-tui/package.json"]
+    assert skipped == []
+
+
+def test_run_gates_ignore_fichier_py_supprime(tmp_path, monkeypatch):
+    """R116 : un fichier supprime (statut D) ne doit plus faire echouer ruff E902."""
+    (tmp_path / "scripts").mkdir()
+    existing = tmp_path / "scripts" / "present.py"
+    existing.write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(autosync, "REPO", tmp_path)
+    calls: list[list[str]] = []
+
+    def fake_run(args, **kwargs):
+        calls.append(list(args))
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(autosync.subprocess, "run", fake_run)
+    passed, _detail = autosync.run_gates(["scripts/present.py", "scripts/supprime.py"])
+    assert passed
+    ruff_calls = [c for c in calls if "ruff" in c]
+    assert len(ruff_calls) == 1
+    assert "scripts/present.py" in ruff_calls[0]
+    assert "scripts/supprime.py" not in ruff_calls[0]
+
+
+def test_run_gates_sans_fichier_py_existant_ne_lance_pas_ruff(tmp_path, monkeypatch):
+    monkeypatch.setattr(autosync, "REPO", tmp_path)
+    calls: list[list[str]] = []
+
+    def fake_run(args, **kwargs):
+        calls.append(list(args))
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(autosync.subprocess, "run", fake_run)
+    passed, _detail = autosync.run_gates(["scripts/supprime.py"])
+    assert passed
+    assert not any("ruff" in c for c in calls)
 
 
 def test_dry_run_depot_temporaire(tmp_path, monkeypatch, capsys):

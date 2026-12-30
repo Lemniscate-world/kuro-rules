@@ -80,6 +80,27 @@ jobs:
       - name: Porte couverture tui.py >= 90 % (bloquant, anti-régression R116)
         run: python -m pytest tests/test_kuro_tui_parts.py -q --cov=kuro_dashboard.tui --cov-report=term-missing --cov-fail-under=90
 
+  kuro-tui:
+    name: Bun OpenTUI (R134)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Install deps
+        working-directory: apps/kuro-tui
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        working-directory: apps/kuro-tui
+        run: bun x tsc --noEmit
+      - name: Tests OpenTUI (createTestRenderer)
+        working-directory: apps/kuro-tui
+        run: bun test
+
   security:
     name: Bandit + pip-audit
     runs-on: ubuntu-latest

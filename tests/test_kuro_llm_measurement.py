@@ -3,9 +3,8 @@
 import json
 from datetime import date
 
-import pytest
-
 import kuro_llm
+import pytest
 
 
 def _write_usage(tmp_path, rows):

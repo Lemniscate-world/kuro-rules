@@ -1094,7 +1094,19 @@ def sec_strategy() -> list[str]:
             value = last.get(key)
             return "?" if value is None else str(value)
 
-        lines = [
+        lines = []
+        try:
+            board = json.loads((root / "blockers.local.json").read_text(encoding="utf-8"))
+            aid = str(board.get("active_id") or "")
+            tasks = {t.get("id"): t for t in (board.get("tasks") or []) if isinstance(t, dict)}
+            act = tasks.get(aid) or next((t for t in tasks.values()
+                                          if t.get("status") == "active"), None)
+            if isinstance(act, dict):
+                lines.append(f"verrou : [{act.get('id')}] {act.get('project')} — "
+                             f"{str(act.get('blocker') or '')[:70]}")
+        except Exception:
+            pass
+        lines += [
             f"runway : {_val('runway_months')} mois "
             f"({_strat_delta(last.get('runway_months'), old.get('runway_months'), ' mois')})"
             f"{age}",

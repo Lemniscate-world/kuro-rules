@@ -117,10 +117,10 @@ def test_pareto_mandatory_cover_not_substring_bug():
     all_rules = sorted(membership)
     mand_files = [n for n in all_rules
                   if gen_rule_packs.rule_numbers(n) & mand_nums]
-    assert len(mand_files) == 15
+    assert len(mand_files) == 16
     max_perf = 2 * len(mand_files) + (len(all_rules) - len(mand_files))
-    # lite contient exactement les 15 fichiers mandatory → perf = 2*15/max.
-    assert by_pack["lite"]["perf_cover"] == round(2 * 15 / max_perf, 3)
+    # lite contient exactement les 16 fichiers mandatory → perf = 2*16/max.
+    assert by_pack["lite"]["perf_cover"] == round(2 * 16 / max_perf, 3)
     # heavy couvre tout → 100%.
     assert by_pack["heavy"]["perf_cover"] == 1.0
 

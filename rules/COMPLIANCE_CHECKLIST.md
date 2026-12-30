@@ -33,6 +33,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R131 | ✅ DONE | Documentation propre à mise à jour progressive (rules/rule_131_docs_progressive.md) |
 | R132 | ✅ DONE | Nettoyage de dépôt structuré — protocole 7 phases (rules/rule_132_repo_cleanup.md) |
 | R133 | ✅ DONE | Serveur Kuro — sobriété énergétique permanente (rules/rule_133_server_energy.md) |
+| R134 | ✅ DONE | Interfaces terminales — OpenTUI par défaut (rules/rule_134_terminal_opentui.md) |
 
 ## 🔵 RÈGLES OPTIONNELLES (N-A autorisé si non applicable)
 

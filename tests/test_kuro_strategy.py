@@ -265,3 +265,122 @@ def test_decisions_plans_et_render_campagne():
         "plans": {"sans_plan": ["A"], "actifs_sans_cap": []},
     })
     assert "Campagne" in text and "Gate" in text and "sans PLAN.md" in text
+
+
+def test_add_blocker_puis_promotion_et_completion(tmp_path, monkeypatch):
+    store = tmp_path / "blockers.local.json"
+    monkeypatch.setattr(ks, "BLOCKERS_FILE", store)
+    t1 = ks.add_blocker("OpenQuant", "Pas de preuve de paiement", "1 test payant", today="2026-12-30")
+    assert t1["id"] == "S-001" and t1["status"] == "active"
+    t2 = ks.add_blocker("NeuralDBG", "0 PR mergée", "1 PR mergée", today="2026-12-30")
+    assert t2["id"] == "S-002" and t2["status"] == "pending"
+    # Sans preuve -> refusé, rien ne bouge.
+    bad = ks.complete_blocker("S-001", "", today="2026-12-31")
+    assert bad["ok"] is False and "preuve" in bad["error"]
+    # Seule la tâche active peut être clôturée.
+    bad2 = ks.complete_blocker("S-002", "preuve valide", today="2026-12-31")
+    assert bad2["ok"] is False and "active" in bad2["error"]
+    ok = ks.complete_blocker("S-001", "facture #12 payée 10$", today="2026-12-31")
+    assert ok["ok"] is True
+    assert ok["done"]["status"] == "done" and ok["done"]["done_at"] == "2026-12-31"
+    assert ok["next"]["id"] == "S-002" and ok["next"]["status"] == "active"
+    board = ks.load_blockers()
+    assert board["active_id"] == "S-002"
+    assert board["history"][0]["proof"] == "facture #12 payée 10$"
+    # Clôturer la dernière tâche vide la file proprement.
+    ok2 = ks.complete_blocker("S-002", "PR #701 mergée", today="2027-01-02")
+    assert ok2["ok"] is True and ok2["next"] is None
+    assert ks.load_blockers()["active_id"] == ""
+
+
+def test_blocker_summary_un_par_projet_et_file(tmp_path, monkeypatch):
+    store = tmp_path / "blockers.local.json"
+    monkeypatch.setattr(ks, "BLOCKERS_FILE", store)
+    ks.add_blocker("OpenQuant", "B1", "D1", today="2026-12-30")
+    ks.add_blocker("NeuralDBG", "B2", "D2", today="2026-12-30")
+    ks.add_blocker("OpenQuant", "B3", "D3", today="2026-12-30")
+    summary = ks.blocker_summary(today="2027-01-01")
+    assert summary["active"]["id"] == "S-001" and summary["active"]["age_days"] == 2
+    assert summary["queue_total"] == 2
+    assert list(summary["by_project"].keys()) == ["OpenQuant", "NeuralDBG"]
+    assert summary["by_project"]["OpenQuant"]["id"] == "S-001"
+    assert summary["by_project"]["NeuralDBG"]["id"] == "S-002"
+    assert set(summary["by_project"]["OpenQuant"]) == {"id", "blocker", "done_when", "status"}
+    text = ks.render_blockers(summary)
+    assert "S-001" in text and "OpenQuant" in text and "PAR PROJET" in text
+
+
+def test_campaign_priorite_au_blocage_actif():
+    metrics = {"averages": {"velocity_per_week": 2.0},
+               "projects": [{"name": "Top", "velocity_per_week": 9.0, "ci_failures": 0}],
+               "pivot_candidates": []}
+    okrs = [{"key": "m", "label": "MRR", "target": 100, "current": 10.0, "pct": 10, "hit": False}]
+    blockers = {"active": {"id": "S-001", "project": "OpenQuant", "blocker": "Pas de client",
+                          "done_when": "1 paiement", "age_days": 4}}
+    camp = ks.campaign(metrics, okrs, {"last": None}, {"sans_plan": []}, blockers)
+    assert "S-001" in camp["bataille"] and "OpenQuant" in camp["bataille"]
+    assert "Top" not in camp["bataille"]
+    assert "1 paiement" in camp["gate_necessite"]
+
+
+def test_tache_carried_reste_visible_et_reprend_apres_active(tmp_path, monkeypatch):
+    store = tmp_path / "blockers.local.json"
+    monkeypatch.setattr(ks, "BLOCKERS_FILE", store)
+    ks.add_blocker("OpenQuant", "B1", "D1", today="2026-12-30")
+    ks.add_blocker("Epure", "B2", "D2", today="2026-12-30")
+    board = ks.load_blockers()
+    board["tasks"][0]["status"] = "carried"
+    board["tasks"][0]["carried_at"] = "2026-12-30"
+    board["tasks"].append({
+        "id": "S-003", "project": "TokenWise", "blocker": "B3", "done_when": "D3",
+        "status": "active", "created_at": "2026-12-30", "started_at": "2026-12-30",
+        "done_at": "", "proof": "",
+    })
+    board["active_id"] = "S-003"
+    ks.save_blockers(board)
+    summary = ks.blocker_summary(today="2026-12-30")
+    assert summary["active"]["id"] == "S-003"
+    assert [t["id"] for t in summary["queue"]] == ["S-001", "S-002"]
+    assert summary["queue"][0]["status"] == "carried"
+    assert summary["carried"][0]["id"] == "S-001"
+    assert set(summary["by_project"]) == {"OpenQuant", "Epure", "TokenWise"}
+    assert "reporté" in ks.render_blockers(summary)
+    res = ks.complete_blocker("S-003", "preuve valide", today="2026-12-31")
+    assert res["ok"] is True and res["next"]["id"] == "S-001"
+    assert res["next"]["status"] == "active"
+
+
+def test_render_affiche_tache_strategique():
+    text = ks.render({
+        "generated_at": "2026-12-30T10:00:00+01:00",
+        "finance": {"cash": 0, "burn": 1, "mrr": 0, "runway_label": "x", "status": "s"},
+        "execution": {"velocity": 1, "lead_time": 2, "ci": {"total": 1, "failures": 0}},
+        "okr": [], "pipeline": {"total": 0, "interviews_7d": 0, "last_insight": None, "next_steps": []},
+        "decisions": [],
+        "blockers": {"active": {"id": "S-001", "project": "OpenQuant", "blocker": "Pas de client",
+                                "done_when": "1 paiement", "age_days": 2},
+                     "queue": [{"id": "S-002", "project": "LifeTrack", "blocker": "Friction"}],
+                     "queue_total": 1, "by_project": {"OpenQuant": {}}, "done_count": 0, "total": 2},
+        "group": {"messages_7d": 3, "total": 5, "signals_total": 1,
+                  "last_signal": {"text": "Il faut parler aux clients"}},
+    })
+    assert "Tâche stratégique active" in text and "S-001" in text
+    assert "Preuve attendue : 1 paiement" in text
+    assert "File (1)" in text and "LifeTrack" in text
+    assert "Groupe startup" in text
+
+
+def test_collect_group_lit_messages_et_signaux(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    msg_file = tmp_path / "group_messages.local.jsonl"
+    sig_file = tmp_path / "group_signals.local.json"
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    msg_file.write_text(json.dumps({"ts": now, "sender": "A", "text": "bug bloquant"}) + "\n",
+                        encoding="utf-8")
+    sig_file.write_text(json.dumps({"signals": [{"ts": now, "text": "bug bloquant", "kind": "probleme"}],
+                                    "last": {"ts": now, "text": "bug bloquant"}}), encoding="utf-8")
+    monkeypatch.setattr(ks, "GROUP_MSG_FILE", msg_file)
+    monkeypatch.setattr(ks, "GROUP_SIGNALS_FILE", sig_file)
+    out = ks.collect_group()
+    assert out["total"] == 1 and out["messages_7d"] == 1
+    assert out["last_signal"]["text"] == "bug bloquant"

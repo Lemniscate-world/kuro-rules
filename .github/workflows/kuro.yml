@@ -184,17 +184,16 @@ jobs:
           npx -y impeccable@latest detect --json lemniscate-world/index.html > lemniscate-world/design-report.json || true
           npx -y impeccable@latest detect lemniscate-world/index.html || true
 
-      - name: Digest strategique + Any.do (lundi, cycle complet)
+      - name: Digest strategique (lundi, cycle complet)
         if: env.KURO_FULL == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           if [ "$(date -u +%u)" = "1" ]; then
             python kuro-rules/scripts/kuro_strategy.py --discord || true
-            python kuro-rules/scripts/kuro_anydo.py --export --out kuro-rules/tasks_anydo.json
             python kuro-rules/scripts/kuro_proposals.py --weekly --discord || true
           else
-            echo "Pas lundi — strategie/Any.do/pilotage sautes"
+            echo "Pas lundi — strategie/pilotage sautes"
           fi
 
       - name: Rapport hebdo Discord (lundi uniquement)
@@ -222,7 +221,7 @@ jobs:
           cd kuro-rules
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add TRUTH_DAILY.md Epingle_Projets.md KURO_ACTIONS_LOG.md ci-status.json skills.json security-status.json tasks_anydo.json outputs/x_post_*.md || true
+          git add TRUTH_DAILY.md Epingle_Projets.md KURO_ACTIONS_LOG.md ci-status.json skills.json security-status.json outputs/x_post_*.md || true
           if ! git diff --cached --quiet; then
             git commit -m "kuro: audit quotidien $(date +%Y-%m-%d) [skip ci]"
             # master est protege (GH006 : enforce_admins + 6 checks requis,

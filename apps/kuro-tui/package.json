@@ -1,0 +1,16 @@
+{
+  "name": "kuro-tui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@opentui/core": "^0.9.19"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

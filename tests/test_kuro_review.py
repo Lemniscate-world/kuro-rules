@@ -9,9 +9,8 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-import pytest
-
 import kuro_review as kr
+import pytest
 
 TODAY = date(2026, 11, 20)
 

@@ -15,6 +15,10 @@ Données 100% locales (strategy.local.json / pipeline.local.json gitignorés).
 
 Usage:
     python scripts/kuro_strategy.py [--json] [--discord] [--out chemin.md]
+    python scripts/kuro_strategy.py --blockers
+    python scripts/kuro_strategy.py --done S-001 --proof "preuve verifiable"
+    python scripts/kuro_strategy.py --add-blocker Projet "Blocage" "Preuve attendue"
+    python scripts/kuro_strategy.py --snapshot | --monthly
 """
 
 from __future__ import annotations
@@ -40,7 +44,7 @@ CI_FILE = ROOT_DIR / "ci-status.json"
 DOCS_DIR = ROOT_DIR.parent
 
 # Un "signal client" = tout contact réel avec le monde, pas seulement une interview
-# Mom Test : DM, réponse, feedback, usage propre, support. Même intention (R2),
+# Credibility Acceleration : DM, réponse, feedback, usage propre, support. Même intention (R2),
 # canal plus large — sinon la métrique reste à 0 et ne mesure plus rien.
 SIGNAL_TYPES = {
     "interview", "signal", "feedback", "insight",
@@ -403,14 +407,14 @@ def active_blocker(board: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def promote_next(board: dict[str, Any], today: str | None = None) -> dict[str, Any] | None:
-    """Promeut la prochaine tâche 'pending' en 'active' si aucune ne l'est déjà."""
+    """Promeut la prochaine tâche 'pending' (ou 'carried', reportée) en 'active'."""
     today = today or _today_iso()
     cur = active_blocker(board)
     if cur:
         board["active_id"] = cur.get("id", "")
         return cur
     for task in board.get("tasks", []):
-        if task.get("status") == "pending":
+        if task.get("status") in ("pending", "carried"):
             task["status"] = "active"
             task["started_at"] = task.get("started_at") or today
             board["active_id"] = task.get("id", "")
@@ -498,10 +502,10 @@ def blocker_summary(board: dict[str, Any] | None = None,
 
     tasks = [t for t in board.get("tasks", []) if isinstance(t, dict)]
     cur = active_blocker(board)
-    pending = [row(t) for t in tasks if t.get("status") == "pending"]
+    pending = [row(t) for t in tasks if t.get("status") in ("pending", "carried")]
     by_project: dict[str, dict[str, Any]] = {}
     for task in tasks:
-        if task.get("status") not in ("active", "pending"):
+        if task.get("status") not in ("active", "pending", "carried"):
             continue
         proj = str(task.get("project") or "?")
         if proj not in by_project:
@@ -513,6 +517,7 @@ def blocker_summary(board: dict[str, Any] | None = None,
     return {
         "active": row(cur) if cur else None,
         "queue": pending[:10], "queue_total": len(pending),
+        "carried": [r for r in pending if r.get("status") == "carried"],
         "by_project": by_project, "done_count": done_count, "total": len(tasks),
     }
 
@@ -906,7 +911,8 @@ def render(payload: dict[str, Any]) -> str:
             lines.append("    → aucune tache active — definir le prochain blocage")
         queue = bl.get("queue") or []
         if queue:
-            q = " | ".join(f"[{t.get('id')}] {t.get('project')} — {t.get('blocker')}"
+            q = " | ".join(f"[{t.get('id')}]{' reporté' if t.get('status') == 'carried' else ''} "
+                           f"{t.get('project')} — {t.get('blocker')}"
                            for t in queue[:5])
             more = f" (+{max(0, int(bl.get('queue_total', len(queue))) - 5)})" if bl.get("queue_total", len(queue)) > 5 else ""
             lines.append(f"    File ({bl.get('queue_total', len(queue))}) : {q}{more}")
@@ -992,12 +998,14 @@ def render_blockers(summary: dict[str, Any]) -> str:
     queue = summary.get("queue") or []
     lines.append(f"  FILE ({summary.get('queue_total', len(queue))} en attente) :")
     for task in queue:
-        lines.append(f"    - [{task.get('id')}] {task.get('project')} — {task.get('blocker')}")
+        mark = " [reporté]" if task.get("status") == "carried" else ""
+        lines.append(f"    - [{task.get('id')}]{mark} {task.get('project')} — {task.get('blocker')}")
     by_proj = summary.get("by_project") or {}
     if by_proj:
         lines.append(f"  PAR PROJET ({len(by_proj)}) :")
+        marks = {"active": "ACTIVE", "carried": "reporté"}
         for proj, task in by_proj.items():
-            mark = "ACTIVE" if task.get("status") == "active" else "en file"
+            mark = marks.get(str(task.get("status")), "en file")
             lines.append(f"    - {proj} [{task.get('id')}/{mark}] : {task.get('blocker')}")
     lines.append(f"  Terminés : {summary.get('done_count', 0)}/{summary.get('total', 0)}")
     return "\n".join(lines)

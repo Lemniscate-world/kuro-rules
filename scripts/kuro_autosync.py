@@ -8,7 +8,7 @@ Surveille le dépôt et, à chaque passage (tâche planifiée toutes les 20 min
   - aucun secret apparent R101 n'est dans le diff ;
   - les gardes qualité passent (ruff + slice pytest TUI), sauf --no-gate.
 
-Fichiers du bot quotidien (TRUTH_DAILY.md, tasks_anydo.json, outputs/, …)
+Fichiers du bot quotidien (TRUTH_DAILY.md, outputs/, …)
 restent au workflow kuro.yml : l'autosync les ignore toujours.
 Jamais de push sur main/master sans --allow-main. Échec fermé : on journalise
 dans logs/autosync.log et on ne pousse rien de cassé.
@@ -54,15 +54,16 @@ LOG_TAIL_LINES = 400
 # Périmètre autosync : code, tests, tooling, CI, docs techniques.
 # Couvre aussi les artefacts générés/gouvernance (VERSIONING.md §6 : le robot
 # mange son propre dogfood, sinon les releases kuro-rules restent manuelles).
-ALLOW_DIRS = ("src/", "tests/", "scripts/", ".github/", "docs/", "rules/", "prompts/", "templates/",
-              "dashboard/", ".agents/", ".cursor/", ".cursor-plugin/", "runbooks/", "memories/")
+ALLOW_DIRS = ("src/", "tests/", "scripts/", "apps/", ".github/", "docs/", "rules/", "prompts/",
+              "templates/", "dashboard/", ".agents/", ".cursor/", ".cursor-plugin/", "runbooks/",
+              "memories/")
 ALLOW_FILES = ("pyproject.toml", ".pre-commit-config.yaml", ".sonarcloud.properties",
                ".gitignore", "AGENTS.md", "README.md", "VERSION", "CHANGELOG.md",
                "VERSIONING.md", "SPEC.md", "FLEET_VERSIONS.md", "CLAUDE.md", "GEMINI.md",
                "release-please-config.json", ".release-please-manifest.json")
 # Écrits par le bot kuro.yml : jamais touchés ici (conflits garantis sinon).
 BOT_OWNED = (
-    "TRUTH_DAILY.md", "tasks_anydo.json", "ci-status.json", "skills.json",
+    "TRUTH_DAILY.md", "ci-status.json", "skills.json",
     "KURO_ACTIONS_LOG.md", "outputs/", "security-status.json", "coverage.local.json",
 )
 # R76 : fichiers protégés, refus bloquant même s'ils sont déjà suivis.
@@ -147,10 +148,16 @@ def refusal_reasons(branch: str, staged: list[str], diff_text: str, allow_main: 
 
 
 def run_gates(py_files: list[str]) -> tuple[bool, str]:
-    """ruff + slice pytest TUI. True si OK."""
-    if py_files:
+    """ruff + slice pytest TUI. True si OK.
+
+    R116 : un fichier supprime fait partie du diff (statut D) mais n'existe
+    plus sur disque -> ruff E902 et autosync bloquee en boucle. On ne passe
+    a ruff que les fichiers encore presents.
+    """
+    existing = [f for f in py_files if (REPO / f).is_file()]
+    if existing:
         ruff = subprocess.run(
-            [sys.executable, "-m", "ruff", "check", *py_files],
+            [sys.executable, "-m", "ruff", "check", *existing],
             cwd=REPO, capture_output=True, text=True, timeout=180, **_NO_WINDOW,
         )
         if ruff.returncode != 0:

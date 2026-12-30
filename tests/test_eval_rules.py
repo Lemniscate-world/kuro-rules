@@ -58,7 +58,7 @@ def test_mini_repo_passes(tmp_path):
 def test_utf8_and_mojibake_detected(tmp_path):
     repo = make_repo(tmp_path)
     (repo / "rules" / "rule_02_other.md").write_bytes(
-        "# RULE 2\n\nTexte cass\xe9 : mojibake Ã© ici\n".encode("utf-8"))
+        "# RULE 2\n\nTexte cass\xe9 : mojibake Ã© ici\n".encode())
     summary = eval_rules.evaluate(repo)
     by_id = {c["id"]: c for c in summary["checks"]}
     assert not by_id["no_mojibake_rules"]["ok"]

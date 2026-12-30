@@ -130,14 +130,16 @@ def decide(age: float | None, history: list[dict]) -> tuple[str, str]:
         return "no_db", "heartbeat illisible — daemon jamais demarre ou DB absente"
     if age <= STALE_MINUTES:
         return "healthy", f"heartbeat il y a {age:.0f} min"
-    since = minutes_since_last_restart(history)
-    if since is not None and since < COOLDOWN_MINUTES:
-        return "cooldown", f"restart recent il y a {since:.0f} min — attente"
+    # Escalade prioritaire : une fois le plafond journalier atteint, on n'attend
+    # pas la fin du cooldown pour alerter (sinon l'escalade dépend de l'heure).
     if restarts_today(history) >= MAX_RESTARTS_PER_DAY:
         return "escalate", (
             f"{MAX_RESTARTS_PER_DAY} restarts aujourd'hui — daemon en boucle, "
             "intervention humaine requise"
         )
+    since = minutes_since_last_restart(history)
+    if since is not None and since < COOLDOWN_MINUTES:
+        return "cooldown", f"restart recent il y a {since:.0f} min — attente"
     return "restart", f"heartbeat stale depuis {age:.0f} min — relance"
 
 
