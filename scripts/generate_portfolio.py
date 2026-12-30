@@ -482,7 +482,7 @@ def section_names(sec):
     return fr_name, en_name, theme_fr, theme_en, sid
 
 
-def project_row_html(p, sec, name_fr="", extra_class="") -> str:
+def project_row_html(p, sec, name_fr="") -> str:
     status_fr = p["status"]
     status_en = i18n.status_en(status_fr)
     desc_fr = p.get("desc", "") or ""
