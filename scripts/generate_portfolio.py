@@ -673,7 +673,7 @@ def sync_readme(sections, readme_path=None):
     # 2. Architecture table 'Name (X%)' or '[Name](url) (X%)' - per-section aware.
     # Regex handles BOTH plain names (OpenQuant (64%)) and markdown links
     # ([NeuralDBG](https://...) (87%)) — the old word-only regex missed links.
-    pct_re = re.compile(r'(\[[^\]]+\]\([^)]+\)|[A-Za-z][A-Za-z0-9/_-]*)\s*\((\d+)%([^)]*)\)')
+    pct_re = re.compile(r"(\[[^\]]+\]\([^)]+\)|[A-Za-z][A-Za-z0-9&./ _'-]*?)\s*\((\d+)%([^)]*)\)")
 
     def _project_name(label):
         m_link = re.match(r'^\[([^\]]+)\]', label)
