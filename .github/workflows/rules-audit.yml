@@ -12,6 +12,8 @@ on:
       - docs/**
       - refactor/**
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'  # audit hebdomadaire des regles
   workflow_dispatch:
 
 permissions:

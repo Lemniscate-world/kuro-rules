@@ -9,6 +9,8 @@ on:
     branches: [main, master, develop, 'feat/*', 'fix/*', 'infra/*', 'sec/*', 'docs/*']
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: '30 5 * * *'  # audit quotidien qualite/tests/securite (R5/R6/R18/R102/R134)
   workflow_dispatch:
 
 permissions:
