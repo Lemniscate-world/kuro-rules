@@ -117,6 +117,16 @@ tbody tr:hover td { background: #fafafa; }
 .badge-actif { background: var(--ink); color: #fff; border-color: var(--ink); }
 .badge-validation { border-color: var(--ink); }
 .badge-archive { color: var(--muted); border-style: dashed; }
+.active-block { margin: 0 0 40px; }
+.active-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.active-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-decoration: none; transition: background 0.15s ease, color 0.15s ease; }
+.active-card:hover { background: var(--ink); color: #fff; }
+.active-card:hover .active-desc, .active-card:hover .active-meta, .active-card:hover .active-pct { color: #d4d4d4; }
+.active-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.active-name { font-family: var(--serif); font-weight: 700; font-size: 1.08rem; }
+.active-pct { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+.active-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; flex: 1; }
+.active-meta { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
 .notice { border: 1px solid var(--ink); padding: 18px 20px; margin: 10px 0 40px; }
 .notice strong { font-family: var(--serif); font-size: 1.05rem; }
 .notice p { color: var(--muted); font-size: 0.82rem; max-width: 62ch; margin-top: 4px; }
@@ -629,6 +639,44 @@ def generate(sections, output_path, updated_date, updated_date_en=None):
         + "</p>"
     )
     lines.extend(ci_panel_html(load_ci_status(output_path)))
+    active_items = []
+    for sec in sections:
+        for p in sec["projects"]:
+            if p["status"].strip().lower() == "actif":
+                active_items.append((p, sec))
+    active_items.sort(key=lambda item: (-item[0]["pct"], item[0]["name"].lower()))
+    if active_items:
+        lines.append('<section class="active-block" id="actifs">')
+        lines.append('<div class="sec-head">')
+        lines.append('  <h2 data-i18n="active_title">Projets actifs en ce moment</h2>')
+        lines.append(f'  <span class="sec-count">· {len(active_items)}</span>')
+        lines.append("</div>")
+        lines.append(
+            '<p class="section-theme" data-i18n="active_sub">'
+            "Vérifiés par une activité réelle au cours des 30 derniers jours.</p>"
+        )
+        lines.append('<div class="active-grid">')
+        for p, sec in active_items:
+            _, _, _, _, sid = section_names(sec)
+            url = project_url(p["name"], sec["name"])
+            desc_fr = i18n.desc_fr(p["name"], p.get("desc", "") or "")
+            desc_en = i18n.desc_en(p["name"], desc_fr)
+            lines.append(f'  <a class="active-card" href="{esc(url)}" target="_blank" rel="noopener">')
+            lines.append(
+                f'    <div class="active-top"><span class="active-name">{esc(p["name"])}</span>'
+                f'<span class="active-pct">{p["pct"]}%</span></div>'
+            )
+            lines.append(
+                f'    <div class="active-desc" {bi_attr(desc_fr, desc_en)}>{esc(desc_fr)}</div>'
+            )
+            lines.append(
+                f'    <div class="active-meta">S-{esc(sid.upper())} · '
+                '<span data-i18n="active_cta">Voir le projet</span> →</div>'
+            )
+            lines.append("  </a>")
+        lines.append("</div>")
+        lines.append("</section>")
+        lines.append("")
     lines.append('<section id="sections">')
     nav_links = []
     for sec in sections:

@@ -54,3 +54,24 @@ AI MUST:
 - [ ] Epingle_Projets.md updated
 - [ ] Date updated: 2026-MM-DD
 - [ ] Commit with message including added projects
+
+## Rigueur des projets actifs (R85-A, 2026-12-30)
+Un projet ne peut etre marque `Actif` que sur preuve factuelle :
+- au moins 1 commit substantiel dans les 30 derniers jours (hors commits
+  automatiques de sync regles/compliance/CI/housekeeping), OU travail actif
+  documente et verifie (ex. depot externe pousse sous 30 jours) ;
+- sinon statut honnete : `En Pause`, `Prototypage`, `Recherche`, `Validation`
+  ou `Archive`. Aucun statut `Actif` par habitude ou pour faire joli.
+Verifications obligatoires avant toute publication du portfolio :
+1. Auditer tous les statuts `Actif` avec `git log --since="30 days ago"` et
+   TRUTH_DAILY.md ; lister les commits substantiels.
+2. Mettre a jour Epingle_Projets.md (source de verite) ; garder le compte
+   `Actif` des stats coherent avec la liste verifiee.
+3. Le portfolio public affiche un bloc « Projets actifs en ce moment » genere
+   uniquement depuis les entrees `Actif` verifiees (pas de liste manuelle
+   cachee).
+4. Aucun pourcentage ni statut n'est gonfle sans base factuelle (formule
+   compute_progress ou preuve datee) ; traces dans le message de commit ou
+   une note d'audit (date + dernier commit substantiel).
+5. Refaire cette audit a chaque mise a jour du portfolio ou changement de
+   statut.

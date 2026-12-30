@@ -92,6 +92,16 @@ IF the auto-generator fails:
 DO NOT skip the portfolio sync. The dashboard is the user's primary visualization.
 Google Drive sync is deprecated — the GitHub Pages site replaces it.
 ## Example
+## Descriptions publiques et statuts actifs (2026-12-30)
+- Les descriptions dans Epingle_Projets.md sont en francais simple (langage
+  accessible, R72b) ; la version anglaise publique vit dans
+  `scripts/portfolio_i18n.py`. Pas de jargon, code interne, nom de fichier,
+  branche ou hash dans le texte public.
+- Un statut `Actif` respecte R85-A : preuve d'activite reelle dans les 30
+  derniers jours, sinon `En Pause` / `Prototypage` / `Recherche` / `Archive`.
+- Apres modification d'Epingle : regenerer le portfolio, verifier le bloc
+  « Projets actifs en ce moment » et basculer FR/EN sur dashboard + section.
+
 BEFORE:
 | NeuroDose | 0% | Prototypage | — |
 AFTER:
