@@ -105,7 +105,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R73 | 🔵 N-A | SESSION_SUMMARY.md read at resume |
 | R75 | ✅ DONE | 5-dimension desk research complete |
 | R77 | 🔵 N-A | L2 pipeline (bloqué en L1) |
-| R80 | ⏳ PENDING | Epingle_Projets.md update needed |
+| R80 | ✅ DONE | Epingle_Projets.md audité 2026-12-30 : 0 erreur / 0 avertissement |
 | R81 | 🔵 N-A | Scientific research |
 | R83 | 🔵 N-A | Investor-ready Discord summary |
 | R84 | 🔵 N-A | Validation pipeline automation |
@@ -124,7 +124,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 |---|---|---|
 | 🔴🔴 Mandatory ✅ DONE | 13 | 🟢 |
 | 🔴🔴 Mandatory ⏳ PENDING | 1 (R11) | 🟡 |
-| 🔵 Optionnelles ✅ DONE | 20 | 🟢 |
-| 🔵 Optionnelles ⏳ PENDING | 2 (R43, R80) | 🟡 |
+| 🔵 Optionnelles ✅ DONE | 21 | 🟢 |
+| 🔵 Optionnelles ⏳ PENDING | 1 (R43) | 🟡 |
 | 🔵 Optionnelles 🔵 N-A | ~30 | 🟢 |
 | 🔴 VIOLATED | 0 | 🟢 |
