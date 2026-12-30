@@ -8,6 +8,8 @@ on:
     branches: [main, master, develop, 'feat/*', 'fix/*', 'infra/*']
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: '45 5 * * 1'  # audit hebdomadaire eval harness (R125)
   workflow_dispatch:
 
 permissions:
