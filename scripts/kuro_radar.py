@@ -490,15 +490,20 @@ def ai_recommendations(
     return ask(prompt, system="Tu es le conseiller stratégique du studio lambda-Section.")
 
 
-def write_report(full_report: str, out_dir: str | None, stamp: str) -> Path | None:
+def write_report(full_report: str, out_dir: str | None, stamp: str,
+                 root: Path | None = None) -> Path | None:
     """Persiste le rapport radar (sinon il disparait avec TRUTH_DAILY le lendemain)."""
     if not out_dir:
         return None
     try:
-        out_path = Path(out_dir)
+        from kuro_paths import confine_arg
+
+        root = root or Path(__file__).resolve().parent.parent
+        out_path = confine_arg(out_dir, root, default="RESEARCH_MEMORY")
         out_path.mkdir(parents=True, exist_ok=True)
-        content = f"# Kuro Radar — {stamp}\n\n{full_report}\n"
-        target = out_path / f"radar-{stamp}.md"
+        safe_stamp = re.sub(r"[^0-9A-Za-z-]", "", stamp) or "latest"
+        content = f"# Kuro Radar — {safe_stamp}\n\n{full_report}\n"
+        target = out_path / f"radar-{safe_stamp}.md"
         target.write_text(content, encoding="utf-8")
         (out_path / "radar-latest.md").write_text(content, encoding="utf-8")
         print(f"RADAR report: {target}")

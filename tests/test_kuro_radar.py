@@ -19,8 +19,15 @@ def test_github_searches_contiennent_mcp_et_skills():
 
 
 def test_write_report_persistant(tmp_path):
-    target = radar.write_report("**Hacker News**\n- [x](https://x.test)", str(tmp_path), "2026-12-30")
+    target = radar.write_report("**Hacker News**\n- [x](https://x.test)", str(tmp_path), "2026-12-30",
+                                root=tmp_path)
     assert target == tmp_path / "radar-2026-12-30.md"
     content = target.read_text(encoding="utf-8")
     assert "# Kuro Radar — 2026-12-30" in content
     assert (tmp_path / "radar-latest.md").read_text(encoding="utf-8") == content
+
+
+def test_write_report_rejette_traversee(tmp_path):
+    target = radar.write_report("x", "../../outside", "2026-12-30", root=tmp_path)
+    assert target == tmp_path / "RESEARCH_MEMORY" / "radar-2026-12-30.md"
+    assert not (tmp_path.parent / "outside").exists()
