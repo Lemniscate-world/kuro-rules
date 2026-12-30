@@ -38,7 +38,7 @@ Progress = (Sum of Weight_i * Multiplier_i) - Total_Debt
 ## Baseline Weights (CEO/Product persona)
 Component | Weight | Complete when
 ----------- | -------- | --------------
-Mom Test | 10% | 5+ interviews, results + decision.md signed
+Credibility Acceleration | 10% | credibility_plan.md + 1+ public proof in credibility_results.md (challenge/benchmark/PR/report)
 Core: Data Extraction | 10% | Working, zero-overhead
 Core: Semantic Logic | 10% | Raw data -> semantic events
 Core: Reasoning Engine | 10% | Causal inference, hypothesis ranking

@@ -25,7 +25,7 @@
       "tool_interface": "B2_opencode_direct",
       "observation": "C1_json_structure",
       "context_management": "D1_index_r1first",
-      "workflow": "E0_mom_test_gate",
+      "workflow": "E0_credibility_gate",
       "seen_in_training": false,
       "held_out_from": "orthogonal_18.json",
       "eval_protocol": "Idem Claude Code. Deux harnesses externes independants = mesure de la generalisation, pas d'un seul harness."

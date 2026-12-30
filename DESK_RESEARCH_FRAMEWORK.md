@@ -9,7 +9,7 @@
 
 ## Philosophy
 
-Le Desk Research est une méthode de validation alternative au Mom Test. Il utilise des sources vérifiables (forums, GitHub, articles, études) pour prouver l'existence d'un problème réel et la volonté des utilisateurs de payer.
+Le Desk Research est une méthode de validation qui alimente le plan de crédibilité (Credibility Acceleration, R2). Il utilise des sources vérifiables (forums, GitHub, articles, études) pour prouver l'existence d'un problème réel et la volonté des utilisateurs de payer.
 
 **Principe fondamental**: Sources vérifiables > opinions. Comportement réel > intentions déclarées.
 
@@ -242,13 +242,13 @@ Voir fichiers:
 
 ---
 
-## Équivalence avec Mom Test
+## Équivalence avec le plan de credibilite
 
-| Desk Research | Équivalence Mom Test |
+| Desk Research | Équivalence preuve terrain |
 |---------------|----------------------|
-| 10+ Tier 1 sources + 3+ preuves | 2 interviews |
-| 15+ mixed sources + 5+ preuves | 3 interviews |
-| 20+ sources + 8+ preuves + landing page | 5 interviews |
+| 10+ Tier 1 sources + 3+ preuves | 1 preuve publique |
+| 15+ mixed sources + 5+ preuves | 2 preuves publiques |
+| 20+ sources + 8+ preuves + landing page | 3 preuves publiques |
 
 ---
 

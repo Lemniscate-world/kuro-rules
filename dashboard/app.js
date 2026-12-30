@@ -253,7 +253,7 @@ function renderProjects() {
 function renderKnowledge(knowledgeBase) {
   const counts = knowledgeBase.counts || {};
   document.getElementById("knowledge-counts").textContent =
-    `${counts["post-mortem"] || 0} post-mortems | ${counts["mom-test"] || 0} Mom Test docs | ${counts.note || 0} notes`;
+    `${counts["post-mortem"] || 0} post-mortems | ${counts["credibility-proof"] || 0} Credibility proof docs | ${counts.note || 0} notes`;
 
   const container = document.getElementById("knowledge-grid");
   const entries = knowledgeBase.entries || [];

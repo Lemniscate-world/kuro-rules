@@ -57,7 +57,7 @@ README_TPL = """# {name}
 {desc}
 
 ## État
-- [ ] Mom Test (R2) — 5 interviews problème
+- [ ] Credibility Acceleration (R2) — 1 preuve publique (challenge/benchmark/rapport)
 - [ ] Desk research (R75) — evidence-matrix
 - [ ] Decision-memo L0/L1 — voir `decision-memo.md` (privé, non commité)
 
@@ -67,21 +67,21 @@ README_TPL = """# {name}
 - Portfolio : `python scripts/generate_portfolio.py` après update Epingle
 
 ## Prochaine étape
-Collecter 5 signaux problème avant tout code (R115 gate L1).
+Ecrire credibility_plan.md + choisir 1 challenge avant tout code (R2).
 """
 
 SESSION_TPL = """# SESSION_SUMMARY — {name}
 
 ## Français
 ### Résumé Compact (R79, 150 mots max)
-Scaffold initial depuis idée tapée. Problème à valider : {desc} Prochaine étape : Mom Test.
+Scaffold initial depuis idée tapée. Problème à valider : {desc} Prochaine étape : Credibility Acceleration (plan + preuve publique).
 
 ## English
 ### Compact Summary (R79, 150 words max)
-Initial scaffold from typed idea. Problem to validate. Next: Mom Test interviews.
+Initial scaffold from typed idea. Problem to validate. Next: Credibility Acceleration plan + public proof.
 
 ## Investor summary (R83, Discord-ready, 3-5 phrases)
-{name} scaffold: idea registered, 0% Recherche. Next: collect 5 problem signals within 14 days. Gate: GO/ADJUST/NO-GO.
+{name} scaffold: idea registered, 0% Recherche. Next: publish 1 public credibility proof within 14 days. Gate: GO/ADJUST/NO-GO.
 """
 
 DECISION_TPL = """# Decision memo (PRIVÉ — ne jamais committer, R101)
@@ -91,7 +91,7 @@ Project: {name}
 Status: discovery (L0)
 
 ## Current decision
-- Verdict: pending Mom Test
+- Verdict: pending Credibility Acceleration proof
 - Section: {section}
 - Idea source: Discord/Epingle typed idea
 
@@ -103,12 +103,12 @@ Status: discovery (L0)
 ## Validation ladder
 1. L0 - problem hypothesis (ce fichier)
 2. L1 - desk evidence
-3. L2 - expert confirmation
+3. L2 - credibility proof (public artifact)
 4. L3 - pilot-ready offer
 5. L4 - willingness-to-pay proof
 
 ## Next actions
-1. 5 interviews Mom Test
+1. credibility_plan.md + 1 preuve publique (challenge/benchmark/rapport)
 2. research/evidence-matrix.csv
 3. GO/NO-GO L1
 """

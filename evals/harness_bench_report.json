@@ -102,7 +102,7 @@
           "D0_full_rules": 1.0
         },
         "E": {
-          "E0_mom_test_gate": 1.0,
+          "E0_credibility_gate": 1.0,
           "E2_validation_pipeline": 1.0,
           "E1_babysit_loop": 1.0
         }

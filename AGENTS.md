@@ -7,7 +7,7 @@ To read a rule, use your 'view_file' tool on the corresponding file in the maste
 
 ## Rule Index
 - **rule_01_foundation**: RULE 1: Read Rules First — MANDATORY
-- **rule_02_mom_test**: RULE 2: Mom Test Gate - Full Detail
+- **rule_02_credibility_acceleration**: RULE 2: Credibility Acceleration Gate - Full Detail
 - **rule_03_progress_and_time**: RULE 3.5: AI Time Estimation - Full Detail
 - **rule_04_36_42_43_47_50_51_52**: SESSION & TRACEABILITY RULES - Full Detail
 - **rule_05_06_18_19_38_58_59**: CODE QUALITY RULES - Full Detail
@@ -52,7 +52,7 @@ To read a rule, use your 'view_file' tool on the corresponding file in the maste
 - **rule_39_41_44_45_54_55_60_61_62_63_74_76**: SECURITY, ENCODING & POLICY RULES - Full Detail
 - **rule_46_48_49**: RULE 46: Web/GUI Debugging Protocol (Web-Debug-7)
 - **rule_56_57**: RULE 56: v0.dev Landing Page Workflow
-- **rule_64_mom_deep**: RULE 64: Negative Mom Test - Deep Verification Protocol
+- **rule_64_credibility_deep**: RULE 64: Negative Credibility Signal - Deep Verification Protocol
 - **rule_65_66_67_68_70_71_72**: BEHAVIOUR, CODE DESIGN & UI RULES - Full Detail
 - **rule_69_intelligence_harvester**: RULE 69: Intelligence Harvester — Collecte de Sources Externes
 - **rule_75_desk_research**: RULE 75: Deep Desk Research - Full Detail

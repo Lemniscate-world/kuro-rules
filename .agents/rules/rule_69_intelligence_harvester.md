@@ -57,7 +57,7 @@ comme un Tech Scout.
 4. Ajouter les résultats dans le fichier evidence approprié (evidence-matrix.csv, desk_research_report.md)
 ## Emplacement des données
 Les sources collectées sont stockées dans :
-- kuro-rules/KNOWLEDGE_BASE/mom_tests/ (si issues d'interviews)
+- kuro-rules/KNOWLEDGE_BASE/credibility_proofs/ (challenges, benchmarks, artefacts publics)
 - kuro-rules/MARKETING_MEMORY/ (si issues de desk research)
 - Le fichier research/evidence-matrix.csv du projet concerné
 - research/tech_scout.md (Tech Scout: 3+ repos recents, obligatoire avant chaque phase build si Technical HIGH)

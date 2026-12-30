@@ -32,7 +32,7 @@
           "B": {"B0_view_file": 0.0, "B1_mcp_graph": 0.0, "B2_opencode_direct": 0.0},
           "C": {"C0_markdown_brut": 0.0, "C1_json_structure": 0.0, "C2_trunc_metrics": 0.0},
           "D": {"D0_full_rules": 0.0, "D1_index_r1first": 0.0, "D2_lite_compressed": 0.0},
-          "E": {"E0_mom_test_gate": 0.0, "E1_babysit_loop": 0.0, "E2_validation_pipeline": 0.0}
+          "E": {"E0_credibility_gate": 0.0, "E1_babysit_loop": 0.0, "E2_validation_pipeline": 0.0}
         },
         "by_check": {"index_in_sync": 0.0}
       }

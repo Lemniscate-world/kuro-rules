@@ -87,7 +87,7 @@ The dashboard turns the rule repository into a control plane for:
 
 - tracked projects across repos and organizations
 - rule sync coverage and repo hygiene
-- post-mortems, Mom Test artifacts, and knowledge memory
+- post-mortems, credibility proof artifacts, and knowledge memory
 - failure visibility and workflow drift
 
 ### Launch the GUI

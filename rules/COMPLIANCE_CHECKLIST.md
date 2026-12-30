@@ -38,7 +38,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 
 | # | Statut | Note |
 |---|---|---|
-| R2 | 🔵 N-A | Mom Test — pas de client en phase de lancement |
+| R2 | ?? N-A | Credibility Acceleration gate ? preuves publiques (challenges/benchmarks/rapports) |
 | R3 | ✅ DONE | Progress tracked |
 | R5 | ✅ DONE | Test coverage: ~130 tests |
 | R6 | ✅ DONE | Security scans: bandit OK |
@@ -75,11 +75,11 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R40 | 🔵 N-A | CEO dashboard |
 | R43 | ⏳ PENDING | .docx backup |
 | R44 | 🔵 N-A | Marketing data in MARKETING_MEMORY |
-| R45 | 🔵 N-A | Mom Test data in KNOWLEDGE_BASE |
+| R45 | ?? N-A | Credibility proof data in KNOWLEDGE_BASE |
 | R46 | 🔵 N-A | Web-Debug-7 |
 | R47 | 🔵 N-A | X vlog draft |
 | R48 | ✅ DONE | Evidence Matrix and Scorecard created |
-| R49 | 🔵 N-A | Adversarial Mom Test |
+| R49 | ?? N-A | Adversarial Credibility Stress Test |
 | R50 | 🔵 N-A | Google Doc summary |
 | R51 | 🔵 N-A | GitHub profile README |
 | R52 | 🔵 N-A | Skill percentages |
@@ -93,7 +93,7 @@ Ces règles DOIVENT toujours être vérifiées. Si non applicables, le projet es
 | R61 | 🔵 N-A | No forbidden design patterns |
 | R62 | 🔵 N-A | No future plans committed publicly |
 | R63 | 🔵 N-A | moat.md |
-| R64 | 🔵 N-A | Deep verification on negative Mom Test |
+| R64 | ?? N-A | Deep verification on negative credibility signal |
 | R65 | ✅ DONE | Instructor mode |
 | R66 | 🔵 N-A | Windows .exe |
 | R68 | 🔵 N-A | Repo visibility |

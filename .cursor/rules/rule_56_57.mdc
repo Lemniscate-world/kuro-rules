@@ -13,10 +13,10 @@ Output file: docs/v0_landing_page_prompt.md
 ## Prompt Template for v0.dev
 Build a clean landing page for [PROJECT NAME].
 Hero section:
-- Headline: [ONE sentence, core value, use Mom Test language]
+- Headline: [ONE sentence, core value, plain user language (no jargon)]
 - Sub-headline: [who it is for + what pain it solves]
 - CTA: "Join waitlist" -> email form
-Problem section (3 pain points from interviews):
+Problem section (3 pain points from desk research / real challenge reports):
 1. [Pain 1]
 2. [Pain 2]
 3. [Pain 3]
@@ -30,12 +30,12 @@ Stack: Static HTML + Tailwind only. No React. No framework.
 2. Add to .gitignore until launch
 3. Deploy: npx -y surge {deploy_dir} {project_name}.surge.sh
 # RULE 57: Parallel Validation Tracks
-Trigger: at L2 validation.
+Trigger: after the Credibility Plan (R2) is written (L2 validation).
 Run ALL 3 tracks simultaneously (not sequentially).
-## Track 1: Technical Validation (1 week)
-Build smallest possible working demo.
-Goal: prove core mechanic is technically feasible.
-Output: demo URL or screen recording.
+## Track 1: Credibility Proof (1 week)
+Run the tool on one real challenge/problem (competition, public dataset, OSS issue).
+Goal: produce a reproducible public artifact with a measurable metric.
+Output: public report/notebook/PR link + credibility_results.md entry.
 ## Track 2: Market Validation (2 weeks)
 Deploy landing page (R56). Drive 50-100 targeted visitors.
 Goal: 10+ qualified email signups.

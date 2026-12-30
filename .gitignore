@@ -6,6 +6,9 @@ IDEAS.md
 LINKEDIN.md
 
 # Protected files (Rule 10 - NEVER commit)
+credibility_results.md
+credibility_plan.md
+# legacy interview artifacts (still protected)
 mom_test_results.md
 mom_test_script.md
 decision.md
@@ -165,7 +168,11 @@ strategy.local.json
 pipeline.local.json
 strategy_decisions.local.json
 strategy_history.local.json
-pull_anydo.json
+blockers.local.json
+group_kpi.local.json
+group_kpi_state.local.json
+group_messages.local.jsonl
+group_signals.local.json
 proposals.local.json
 config/posting_overrides.json
 watchdog.local.json

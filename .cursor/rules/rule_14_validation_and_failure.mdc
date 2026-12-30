@@ -39,14 +39,14 @@ DO NOT: Treat this as optional documentation
 ## Applies to: CEO/Product persona only. DevOps/MLOps: see R28.
 ## Gates by Milestone
 ### 25% - Problem-Solution Fit
-Mom Test (3+ new users, startup only): confirm problem still exists.
+Credibility Proof #1 (startup/unknown): one reproducible public proof of the core tool on a real/known problem (report + commands + dataset hash: challenge, benchmark, real dataset, or OSS PR).
 Marketing Test: landing page live, 50+ visitors, >= 5% email signup conversion.
 Pass: document "VALIDATION_PASSED - 25%" in SESSION_SUMMARY.md
 ### 50% - Solution-Market Fit
-Mom Test (5+ new users): would they pay? what is missing?
+Credibility Proof #2: independent/external proof (competition ranking/prize, merged PR, third-party usage/replication, or benchmark result) + 1 measurable adoption signal (downloads/stars/users).
 Marketing Test: 100+ visitors, 10+ qualified signups, 1+ beta tester willing.
 ### 75% - Pre-Launch Readiness
-Mom Test (different user segments - not same people as before).
+Credibility Proof #3: external traction (placement/prize in a live challenge, external contributors/users, or benchmark adopted by others).
 Marketing Test: pricing page tested, 1+ pre-order or letter of intent.
 ### 90% - Launch Readiness
 5+ users completed the full user journey.

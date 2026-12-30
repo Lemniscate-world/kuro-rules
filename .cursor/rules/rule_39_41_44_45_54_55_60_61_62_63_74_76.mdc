@@ -26,11 +26,11 @@ All marketing research -> kuro-rules/MARKETING_MEMORY/<project>-<YYYY-MM-DD>-<to
 Includes: Perplexity/Grok results, Reddit findings, competitor analysis, landing page metrics.
 Reference file path in SESSION_SUMMARY.md after saving.
 IF marketing data only in project folder: move/mirror to MARKETING_MEMORY immediately.
-# RULE 45: Centralized Mom Test Memory
-Applies only when Mom Test is required (startup projects). N/A for client/verified/personal.
-After every Mom Test session:
-COPY mom_test_results.md -> kuro-rules/KNOWLEDGE_BASE/mom_tests/<ProjectName>/
-COPY decision.md -> kuro-rules/KNOWLEDGE_BASE/mom_tests/<ProjectName>/
+# RULE 45: Centralized Credibility Proof Memory
+Applies only when Credibility Acceleration is required (startup projects). N/A for client/verified/personal.
+After every credibility proof (challenge report, benchmark, public artifact):
+COPY credibility_results.md -> kuro-rules/KNOWLEDGE_BASE/credibility_proofs/<ProjectName>/
+COPY decision.md -> kuro-rules/KNOWLEDGE_BASE/credibility_proofs/<ProjectName>/
 IF data only in project repo: mirror to KNOWLEDGE_BASE immediately.
 # RULE 54: PR Analysis Feedback
 After every PR review:
@@ -69,14 +69,14 @@ Mandatory patterns:
 *.pem | *.key | *.p12 | .env | .env.* | secrets/ | credentials.json | service_account*.json
 data/ | logs/ | *.log | *.db | *.sqlite
 dist/ | build/ | *.exe | *.dmg
-mom_test_results.md | decision.md | ideas.md | PLAN.md | ROADMAP.md | PRD.md | moat.md | concept/
+credibility_results.md | credibility_plan.md | decision.md | ideas.md | PLAN.md | ROADMAP.md | PRD.md | moat.md | concept/
 SESSION_SUMMARY.md | SESSION_SUMMARY.md.bak | acquisition_tracker.md
 bandit*.json | bandit*.txt | safety-report.json | trivy*.json | snyk*.json
 .coverage | htmlcov/ | .coverage.*
 prompts/ | research/ | infrastructure_planning/ | plans/
 docs/strategy/moat.md | docs/v0_landing_page_prompt.md
 docs/competition/competitive_analysis.md | docs/competition/desk_research.md
-docs/guides/AI_GUIDELINES.md | interview_collection_guide.md | mom_test_template.md
+docs/guides/AI_GUIDELINES.md | interview_collection_guide.md | credibility_acceleration_template.md
 PROJECTS.md | decision-memo.md | .antigravity/ | .cursor/
 .vscode/ | .idea/ | .DS_Store | Thumbs.db
 Verification:

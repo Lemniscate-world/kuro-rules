@@ -3,7 +3,7 @@
 **Project**: [Project Name]  
 **Date**: YYYY-MM-DD  
 **Researcher**: [Name/AI Agent]  
-**Method**: Desk Research / Mom Test / Hybrid  
+**Method**: Desk Research / Credibility Acceleration / Hybrid  
 **Time spent**: X hours  
 **Sources found**: X  
 **Behavioral proofs**: X  

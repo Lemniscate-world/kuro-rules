@@ -227,6 +227,8 @@ ensure_gitignore_block() {
     if ! grep -Fq "$begin" "$gitignore"; then
         cat >> "$gitignore" <<EOF
 $begin
+credibility_results.md
+credibility_plan.md
 mom_test_results.md
 mom_test_script.md
 decision.md

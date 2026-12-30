@@ -48,8 +48,8 @@
 | **Aquarium** |  2%  | Prototypage | IDE visuel (Tauri) pour NeuralDBG. MVP livré, dormant. Export JSON + 14 tests Aquarium. |
 | **Damon** |  0%  | Nouveau | OS Amélioré basé sur Arch Linux. |
 | **Metatron** |  2%  | Prototypage | Multi-language debugger with abductive reasoning. Motto : « Buy time ». |
-| **TokenWise** |  1%  | En Pause | Analyse et réduction du coût par tokens utilisés. Phase validation Mom Test. |
-| **Prompt2Model** | 0% | Validation | Génération automatique de modèles ML à partir de descriptions textuelles. Phase validation Mom Test. |
+| **TokenWise** |  1%  | En Pause | Analyse et réduction du coût par tokens utilisés. Phase validation Credibility Acceleration. |
+| **Prompt2Model** | 0% | Validation | Génération automatique de modèles ML à partir de descriptions textuelles. Phase validation Credibility Acceleration. |
 | **Automatons** |  5%  | En Pause | Agent orchestration and automation framework. |
 | **Onlook** | 0% | Prototypage | Visual monitoring / observability tool. |
 | **Verbose** |  0%  | En Pause | Logging / communication tool. |

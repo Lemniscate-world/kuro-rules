@@ -46,7 +46,7 @@ Le robot Kuro regarde nos repos ; le Radar regardera dehors.
   - propositions de **nouveaux repos** (idées validées contre les règles R2/R64)
   - solutions candidates aux blockers ouverts dans les issues `ci-guardian` / SESSION_SUMMARY
 - **Cadence** : hebdo, rapport dans TRUTH_DAILY.md + Discord webhook
-- **Garde-fou** : toute proposition passe le Mom Test avant d'ouvrir un repo
+- **Garde-fou** : toute proposition passe le gate Credibility Acceleration (R2) avant d'ouvrir un repo
 
 ## Règles anti-redondance (leçons 2026-08-21)
 

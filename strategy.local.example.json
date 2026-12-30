@@ -2,7 +2,7 @@
   "objectives": [
     {
       "key": "interviews",
-      "label": "Interviews Mom Test / semaine",
+      "label": "Preuves de credibilite publiques / semaine",
       "target": 3,
       "metric": "pipeline.interviews_7d"
     },

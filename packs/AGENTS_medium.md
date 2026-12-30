@@ -7,12 +7,12 @@ Pack de regles servant le sous-ensemble adapte au budget de la session (HarnessP
 - medium : mandatory + regles situationnelles (defaut)
 - heavy : toutes les regles (releases, launches, compliance totale)
 
-Cout estime : ~44720 tokens de regles ; couverture mandatory : 12/18 IDs
+Cout estime : ~48883 tokens de regles ; couverture mandatory : 15/21 IDs
 
 ## Rule Index
 
 - **rule_01_foundation**: rule_01_foundation
-- **rule_02_mom_test**: rule_02_mom_test
+- **rule_02_credibility_acceleration**: rule_02_credibility_acceleration
 - **rule_03_progress_and_time**: rule_03_progress_and_time
 - **rule_04_36_42_43_47_50_51_52**: rule_04_36_42_43_47_50_51_52
 - **rule_05_06_18_19_38_58_59**: rule_05_06_18_19_38_58_59
@@ -43,6 +43,9 @@ Cout estime : ~44720 tokens de regles ; couverture mandatory : 12/18 IDs
 - **rule_126_ebbinghaus_review**: rule_126_ebbinghaus_review
 - **rule_127_one_error_at_a_time**: rule_127_one_error_at_a_time
 - **rule_129_security_gate**: rule_129_security_gate
+- **rule_131_docs_progressive**: rule_131_docs_progressive
+- **rule_132_repo_cleanup**: rule_132_repo_cleanup
+- **rule_133_server_energy**: rule_133_server_energy
 - **rule_14_validation_and_failure**: rule_14_validation_and_failure
 - **rule_20_21_22_23_24_25_26_27_29_31_32_33_34_35_37_40**: rule_20_21_22_23_24_25_26_27_29_31_32_33_34_35_37_40
 - **rule_28_linear_review**: rule_28_linear_review
@@ -50,7 +53,7 @@ Cout estime : ~44720 tokens de regles ; couverture mandatory : 12/18 IDs
 - **rule_39_41_44_45_54_55_60_61_62_63_74_76**: rule_39_41_44_45_54_55_60_61_62_63_74_76
 - **rule_46_48_49**: rule_46_48_49
 - **rule_56_57**: rule_56_57
-- **rule_64_mom_deep**: rule_64_mom_deep
+- **rule_64_credibility_deep**: rule_64_credibility_deep
 - **rule_65_66_67_68_70_71_72**: rule_65_66_67_68_70_71_72
 - **rule_69_intelligence_harvester**: rule_69_intelligence_harvester
 - **rule_75_desk_research**: rule_75_desk_research

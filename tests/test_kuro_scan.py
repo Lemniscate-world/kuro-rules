@@ -23,12 +23,12 @@ def _rules_tree(tmp_path: Path) -> Path:
     root = tmp_path / "kuro-rules"
     (root / "dashboard").mkdir(parents=True)
     (root / "KNOWLEDGE_BASE" / "post_mortem").mkdir(parents=True)
-    (root / "KNOWLEDGE_BASE" / "mom_tests").mkdir(parents=True)
+    (root / "KNOWLEDGE_BASE" / "credibility_proofs").mkdir(parents=True)
     (root / "KNOWLEDGE_BASE" / "notes").mkdir(parents=True)
     (root / "KNOWLEDGE_BASE" / "post_mortem" / "pm1.md").write_text(
         "# Crash X\nRetour d'experience detaille.\n", encoding="utf-8")
-    (root / "KNOWLEDGE_BASE" / "mom_tests" / "m1.md").write_text(
-        "# Mom test\nQuestion posee.\n", encoding="utf-8")
+    (root / "KNOWLEDGE_BASE" / "credibility_proofs" / "m1.md").write_text(
+        "# Credibility proof\nChallenge result.\n", encoding="utf-8")
     (root / "KNOWLEDGE_BASE" / "notes" / "n1.md").write_text(
         "Simple note sans titre.\nDeuxieme ligne.\n", encoding="utf-8")
     (root / "AGENTS.md").write_text(
@@ -108,7 +108,7 @@ def test_first_lines_et_kind(tmp_path):
     assert "V" in sc.first_heading_or_line(vide)
     assert sc.first_summary_line(vide) == "No summary yet."
     assert sc.detect_kind(Path("x/post_mortem/a.md")) == "post-mortem"
-    assert sc.detect_kind(Path("x/mom_tests/a.md")) == "mom-test"
+    assert sc.detect_kind(Path("x/credibility_proofs/a.md")) == "credibility-proof"
     assert sc.detect_kind(Path("x/notes/a.md")) == "note"
 
 
@@ -118,7 +118,7 @@ def test_collect_knowledge_et_rules(tmp_path, monkeypatch):
     entries = sc.collect_knowledge_entries()
     assert len(entries) == 3
     kinds = {e["kind"] for e in entries}
-    assert {"post-mortem", "mom-test", "note"} <= kinds
+    assert {"post-mortem", "credibility-proof", "note"} <= kinds
     rules = sc.collect_rule_highlights()
     numbers = {r["number"] for r in rules}
     assert 14 in numbers and 10 in numbers and 99 not in numbers

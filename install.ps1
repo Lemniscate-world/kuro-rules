@@ -45,6 +45,8 @@ $SCAFFOLD_FILES = @(
 $PRIVATE_IGNORE_BEGIN = "# --- kuro-rules private research ---"
 $PRIVATE_IGNORE_END = "# --- end kuro-rules private research ---"
 $PRIVATE_IGNORE_LINES = @(
+    "credibility_results.md",
+    "credibility_plan.md",
     "mom_test_results.md",
     "mom_test_script.md",
     "decision.md",

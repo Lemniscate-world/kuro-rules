@@ -175,8 +175,8 @@ def detect_kind(path: Path) -> str:
     lower = path.as_posix().lower()
     if "post_mortem" in lower or "postmortem" in lower:
         return "post-mortem"
-    if "mom_tests" in lower:
-        return "mom-test"
+    if "credibility_proofs" in lower or "mom_tests" in lower:
+        return "credibility-proof"
     return "note"
 
 
@@ -667,7 +667,7 @@ def build_payload(use_cache: bool = True) -> dict[str, Any]:
             "untrackedRepositories": len(untracked_repositories),
             "knowledgeEntries": len(knowledge_entries),
             "postMortems": knowledge_counts.get("post-mortem", 0),
-            "momTests": knowledge_counts.get("mom-test", 0),
+            "credibilityProofs": knowledge_counts.get("credibility-proof", 0),
         },
         "alerts": alerts,
         "trackedProjects": tracked_projects,

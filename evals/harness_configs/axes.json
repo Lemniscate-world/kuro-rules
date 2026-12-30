@@ -111,10 +111,10 @@
       "label": "Procedure d'execution",
       "levels": {
         "0": {
-          "id": "E0_mom_test_gate",
-          "label": "Mom Test gate first (Rule 2)",
-          "file": "rules/rule_02_mom_test.md",
-          "desc": "Gate de validation avant toute action : peut-on expliquer ca a maman en 30s ? — bloque avant implementation."
+          "id": "E0_credibility_gate",
+          "label": "Credibility Acceleration gate first (Rule 2)",
+          "file": "rules/rule_02_credibility_acceleration.md",
+          "desc": "Gate de validation par preuve publique : challenges, benchmarks, artefacts reproductibles (R2)."
         },
         "1": {
           "id": "E1_babysit_loop",
