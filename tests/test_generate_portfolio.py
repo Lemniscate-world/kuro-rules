@@ -41,17 +41,21 @@ def test_sync_readme_explicit_path(tmp_path):
     readme = tmp_path / "README.md"
     readme.write_text(
         "> **10 projets · 3 sections · Auto-généré depuis Epingle_Projets.md**\n\n"
-        "| **S-1 Foo** | AI | [Alpha](https://github.com/LambdaSection/Alpha) (5%) |\n\n"
+        "| **S-1 Foo** | AI | [Alpha](https://github.com/LambdaSection/Alpha) (5%), G&S Solutions (1%) |\n\n"
         "- **[Alpha](https://github.com/LambdaSection/Alpha)** (AI) **[5% - Actif]**\n",
         encoding="utf-8",
     )
     sections = [{
         "name": "&#955;-Section-1 &mdash; Foo",
         "theme": "",
-        "projects": [{"name": "Alpha", "pct": 42, "status": "Actif", "desc": ""}],
+        "projects": [
+            {"name": "Alpha", "pct": 42, "status": "Actif", "desc": ""},
+            {"name": "G&S Solutions", "pct": 6, "status": "Actif", "desc": ""},
+        ],
     }]
     gp.sync_readme(sections, readme)
     text = readme.read_text(encoding="utf-8")
-    assert "1 projets · 1 sections" in text
+    assert "2 projets · 1 sections" in text
     assert "Alpha) (42%)" in text
+    assert "G&S Solutions (6%)" in text
     assert "[42% - Actif]" in text
