@@ -13,6 +13,7 @@ Defaults (local workstation):
 On CI (GitHub Actions), paths are relative to checkout directories.
 """
 
+import html as _html
 import json
 import os
 import re
@@ -20,6 +21,8 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+
+import portfolio_i18n as i18n
 
 # Epingle vit DANS ce repo (kuro-rules) : on la resout relativement au script
 # (racine du repo) plutot que ~/Documents/kuro-rules — meme comportement en local,
@@ -31,90 +34,122 @@ LOCAL_README = Path.home() / "Documents" / "Lemniscate-world" / "README.md"
 TRUTH_ENRICH = True
 
 CSS = """\
-  :root {
-    --paper: #faf9f6; --surface: #ffffff; --ink: #141312; --muted: #57534e; --subtle: #78716c;
-    --hair: #e5e3dc; --zebra: #f6f5f0; --hover: #eeece5;
-    --serif: Georgia, 'Times New Roman', serif;
-    --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, Menlo, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;
-    /* R108 rampe typographique : planchere anti-slop (>=11px fonctionnel, >=12px meta) */
-    --fs-micro: 0.8125rem; /* 13px - titres de micro-blocs, labels */
-    --fs-meta: 0.75rem;    /* 12px - colophon, footer, meta, badges */
-    --fs-body: 0.875rem;   /* 14px - corps secondaire */
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  /* R108 : plancher de lisibilite applique aux tokens fonctionnels. */
-  .badge, th, .stat-label, .ci-head, .qs-title, .footer { line-height: 1.35; }
-
-  body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; padding: 2.5rem 1.25rem 4.5rem; max-width: 1060px; margin: 0 auto; -webkit-font-smoothing: antialiased; }
-  .over { font-family: var(--mono); font-size: var(--fs-meta); letter-spacing: 0.04em; color: var(--muted); }
-  h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.01em; line-height: 1.05; margin: 0.35rem 0 0.4rem; }
-  .standfirst { color: var(--muted); font-size: 0.95rem; max-width: 60ch; }
-  .rule { border: 0; border-top: 2px solid var(--ink); margin: 1.2rem 0 0; }
-  .rule-thin { border: 0; border-top: 1px solid var(--ink); margin-top: 3px; margin-bottom: 1.4rem; }
-  .index-nav { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 1.6rem; line-height: 2.1; }
-  .index-nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
-  .index-nav a:hover { border-bottom-color: var(--ink); }
-  .index-nav .sep { color: var(--hair); margin: 0 0.45em; }
-  .toolbar { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 0.8rem; }
-  .colophon { font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); }
-  .colophon a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
-  .colophon a:hover { border-bottom-color: var(--ink); }
-  .filter input { width: min(340px, 100%); padding: 0.5rem 0.75rem; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); font-family: var(--mono); font-size: 0.8rem; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.02); transition: border-color 150ms ease; }
-  .filter input:focus { outline: none; border-color: var(--ink); }
-  .filter input::placeholder { color: var(--subtle); }
-  .stats { display: flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 0.6rem 0; margin-bottom: 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-  .stat { padding: 0.4rem 1.4rem; border-right: 1px solid var(--hair); }
-  .stat:last-child { border-right: 0; }
-  .stat-val { font-family: var(--mono); font-size: 1.4rem; font-weight: 500; line-height: 1.15; color: var(--ink); }
-  .stat-label { font-family: var(--mono); font-size: var(--fs-meta); letter-spacing: 0.1em; color: var(--muted); }
-  .ci-box { background: var(--surface); border: 1px solid rgba(20,19,18,0.07); border-radius: 6px; padding: 1rem 1.3rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-  .ci-head { font-family: var(--mono); font-size: var(--fs-meta); font-weight: 600; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.4rem; }
-  .ci-box p { font-family: var(--mono); font-size: var(--fs-body); color: var(--muted); margin: 0.2rem 0; }
-  .ci-box a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
-  .ci-box a:hover { border-bottom-color: var(--ink); }
-  .ci-box .ok { color: #047857; font-weight: 600; }
-  .ci-box .fail { color: #b91c1c; font-weight: 600; }
-  h2 { font-family: var(--serif); font-size: 1.35rem; letter-spacing: -0.01em; margin: 2.6rem 0 0.15rem; display: flex; align-items: baseline; gap: 0.6rem; }
-  h2 .no { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; }
-  h2 .count { font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); font-weight: 400; }
-  .section-theme { font-style: italic; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.7rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--surface); border: 1px solid rgba(20,19,18,0.08); border-radius: 6px; overflow: hidden; }
-  th { font-family: var(--mono); font-weight: 600; text-align: left; font-size: var(--fs-meta); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--hair); background: var(--surface); }
-  td { padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--hair); vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  tr:nth-child(even) td { background: var(--zebra); }
-  tr:hover td { background: var(--hover); }
-  .proj-name { white-space: nowrap; font-weight: 600; }
-  .proj-name a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
-  .proj-name a:hover { border-bottom-color: var(--ink); }
-  .proj-desc { color: var(--muted); font-size: var(--fs-body); max-width: 440px; }
-  .badge { display: inline-block; font-family: var(--mono); font-size: var(--fs-meta); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--hair); border-radius: 4px; padding: 0.1rem 0.45rem; white-space: nowrap; background: var(--surface); color: var(--ink); }
-  .badge-actif { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
-  .badge-validation { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
-  .badge-proto { background: #fefce8; color: #854d0e; border-color: #fde047; }
-  .badge-recherche { background: #faf5ff; color: #6b21a8; border-color: #e9d5ff; }
-  .badge-nouveau { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
-  .badge-archive { background: #f3f4f6; color: #4b5563; border-color: #d1d5db; }
-  .badge-outil { background: #f5f5f4; color: #57534e; border-color: #d6d3d1; }
-  .bar { display: inline-block; vertical-align: middle; height: 7px; width: 84px; border-radius: 4px; background: #e5e3dc; overflow: hidden; position: relative; }
-  .bar-fill { position: absolute; top: 0; left: 0; bottom: 0; background: var(--ink); border-radius: 4px; }
-  .pct { font-family: var(--mono); font-size: var(--fs-meta); margin-left: 0.5rem; color: var(--muted); display: inline-block; min-width: 2.4rem; }
-  .notice { background: var(--surface); border: 1px solid rgba(20,19,18,0.07); border-radius: 6px; padding: 1.1rem 1.3rem; margin-top: 3rem; display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: baseline; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-  .notice strong { font-family: var(--serif); font-size: 1.02rem; }
-  .notice p { color: var(--muted); font-size: 0.82rem; max-width: 52ch; }
-  .notice a { color: var(--ink); font-family: var(--mono); font-size: 0.78rem; border-bottom: 1px solid var(--ink); text-decoration: none; white-space: nowrap; }
-  .footer { margin-top: 3.5rem; padding-top: 0.8rem; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); }
-  .footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
-  .footer a:hover { border-bottom-color: var(--ink); }
-  a { color: inherit; }
-  .quickstarts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.75rem; margin: 0.8rem 0 1.5rem; }
-  .quickstart { background: var(--surface); border: 1px solid rgba(20,19,18,0.07); border-radius: 6px; padding: 0.8rem 1rem; font-family: var(--mono); font-size: 0.78rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-  .quickstart .qs-title { display: block; color: var(--muted); font-size: var(--fs-meta); letter-spacing: 0.04em; margin-bottom: 0.35rem; font-weight: 600; }
-  .quickstart code { background: var(--zebra); padding: 0.15rem 0.4rem; border-radius: 4px; border: 1px solid var(--hair); font-size: var(--fs-body); }
-  .quickstart a { color: var(--ink); border-bottom: 1px solid var(--hair); }
-  .quickstart a:hover { border-bottom-color: var(--ink); }
-  @media (max-width: 700px) { .proj-desc { display: none; } td { padding: 0.5rem 0.4rem; } }
+:root {
+  --bg: #ffffff; --ink: #0b0b0b; --muted: #525252; --subtle: #737373;
+  --line: #e4e4e4; --line-2: #b8b8b8; --panel: #fafafa;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;
+  --fs-meta: 0.72rem; --fs-body: 0.875rem;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 56px; }
+.topbar { max-width: 1120px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--ink); flex-wrap: wrap; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; text-decoration: none; }
+.topnav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 0.78rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.topnav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid transparent; padding-bottom: 2px; }
+.topnav a:hover { color: var(--ink); border-color: var(--ink); }
+.lang-switch { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--ink); padding: 2px 4px; }
+.lang-switch button { border: 0; background: transparent; color: var(--muted); font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; padding: 3px 7px; cursor: pointer; }
+.lang-switch button.active { background: var(--ink); color: #fff; }
+.lang-switch button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hero { padding: 58px 0 10px; }
+.over, .colophon { font-family: var(--mono); font-size: var(--fs-meta); letter-spacing: 0.07em; color: var(--muted); }
+h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.4rem, 6.6vw, 4.25rem); letter-spacing: -0.025em; line-height: 0.98; margin: 14px 0 18px; }
+.standfirst { color: var(--muted); font-size: 1rem; max-width: 64ch; }
+.rule { border: 0; border-top: 2px solid var(--ink); margin: 34px 0 0; }
+.rule-thin { border: 0; border-top: 1px solid var(--ink); margin: 3px 0 26px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); margin: 0 0 18px; }
+.stat { padding: 16px 14px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat-val { font-family: var(--serif); font-size: 2.15rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.stat-label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.meta-line { margin: 0 0 26px; font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); }
+.meta-line a { text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.meta-line a:hover { border-color: var(--ink); }
+.ci-box { border: 1px solid var(--line); background: var(--panel); margin: 0 0 26px; }
+.ci-box summary { cursor: pointer; list-style: none; padding: 12px 16px; font-family: var(--mono); font-size: var(--fs-meta); letter-spacing: 0.04em; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.ci-box summary::-webkit-details-marker { display: none; }
+.ci-box summary:after { content: "+"; font-size: 1rem; color: var(--ink); }
+.ci-box[open] summary:after { content: "−"; }
+.ci-inner { padding: 0 16px 14px; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.ci-inner p { margin: 0.2rem 0; }
+.ci-inner .ok { color: var(--ink); }
+.ci-inner .fail { color: var(--ink); text-decoration: underline; }
+.ci-inner a { text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.ci-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; margin-top: 8px; }
+.toolbar { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 16px; }
+.filter { flex: 1; min-width: 220px; max-width: 420px; }
+.filter input { width: 100%; padding: 11px 13px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-family: var(--mono); font-size: 0.78rem; }
+.filter input::placeholder { color: var(--subtle); }
+.filter input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.index-nav { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin: 0 0 22px; line-height: 2.15; display: flex; flex-wrap: wrap; gap: 0 6px; }
+.index-nav a { text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line-2); padding-bottom: 1px; }
+.index-nav a:hover { border-color: var(--ink); }
+.index-nav .sep { color: var(--line-2); }
+.quickstarts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); border: 1px solid var(--line); margin: 0 0 34px; }
+.quickstart { padding: 14px 16px; font-family: var(--mono); font-size: 0.74rem; border-right: 1px solid var(--line); }
+.quickstart:last-child { border-right: 0; }
+.quickstart .qs-title { display: block; color: var(--muted); font-size: 0.68rem; letter-spacing: 0.04em; margin-bottom: 6px; text-transform: uppercase; }
+.quickstart code { background: var(--panel); padding: 4px 7px; border: 1px solid var(--line); font-size: 0.75rem; }
+.quickstart a { text-decoration: none; border-bottom: 1px solid var(--line-2); margin-left: 6px; }
+.section-block { margin: 0 0 46px; scroll-margin-top: 22px; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 2px solid var(--ink); padding-top: 16px; margin-bottom: 4px; }
+.sec-no { font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); letter-spacing: 0.08em; }
+h2 { font-family: var(--serif); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.01em; }
+.sec-count { font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); margin-left: auto; }
+.section-theme { font-style: italic; color: var(--muted); font-size: 0.84rem; margin: 0 0 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+thead th { font-family: var(--mono); font-weight: 500; text-align: left; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--subtle); padding: 8px 10px; border-bottom: 1px solid var(--ink); }
+thead th:nth-child(1) { width: 25%; } thead th:nth-child(2) { width: 15%; } thead th:nth-child(3) { width: 13%; }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:hover td { background: #fafafa; }
+.proj-name { font-weight: 600; line-height: 1.35; }
+.proj-name a { text-decoration: none; border-bottom: 1px solid transparent; }
+.proj-name a:hover { border-color: var(--ink); }
+.proj-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.55; max-width: 520px; }
+.bar { display: inline-block; vertical-align: middle; height: 5px; width: 76px; background: var(--line); overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--ink); }
+.pct { font-family: var(--mono); font-size: 0.69rem; color: var(--muted); margin-left: 7px; display: inline-block; min-width: 2.3rem; }
+.badge { display: inline-block; font-family: var(--mono); font-size: 0.63rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--line-2); color: var(--ink); background: #fff; white-space: nowrap; }
+.badge-actif { background: var(--ink); color: #fff; border-color: var(--ink); }
+.badge-validation { border-color: var(--ink); }
+.badge-archive { color: var(--muted); border-style: dashed; }
+.notice { border: 1px solid var(--ink); padding: 18px 20px; margin: 10px 0 40px; }
+.notice strong { font-family: var(--serif); font-size: 1.05rem; }
+.notice p { color: var(--muted); font-size: 0.82rem; max-width: 62ch; margin-top: 4px; }
+.world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); border-top: 2px solid var(--ink); border-left: 1px solid var(--line); }
+.world-card { display: block; text-decoration: none; padding: 22px 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background 0.15s ease, color 0.15s ease; }
+.world-card:hover { background: var(--ink); color: #fff; }
+.world-card:hover .world-tagline, .world-card:hover .world-meta { color: #d4d4d4; }
+.world-id { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--muted); }
+.world-title { font-family: var(--serif); font-size: 1.22rem; font-weight: 700; line-height: 1.2; margin: 8px 0; }
+.world-tagline { color: var(--muted); font-size: 0.8rem; font-style: italic; line-height: 1.5; }
+.world-meta { font-family: var(--mono); font-size: 0.67rem; color: var(--ink); margin-top: 12px; }
+.footer { margin-top: 48px; padding: 18px 0 0; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: var(--fs-meta); color: var(--muted); }
+.footer a { text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.back-link { display: inline-block; font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; border-bottom: 1px solid var(--line-2); margin-bottom: 28px; }
+.back-link:hover { border-color: var(--ink); }
+.note-inline { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px 44px; } .topbar { padding: 14px 16px; }
+  .hero { padding-top: 38px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  td { border: 0; padding: 2px 0; }
+  td.proj-name { font-size: 1rem; margin-bottom: 5px; }
+  td.proj-desc { max-width: none; margin-top: 5px; }
+  .quickstart { border-right: 0; border-bottom: 1px solid var(--line); }
+  .quickstart:last-child { border-bottom: 0; }
+  .sec-count { margin-left: 0; }
+  .footer { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print { .topbar, .toolbar, .index-nav, .quickstarts, .notice, .lang-switch { display: none; } body { font-size: 11pt; } }
 """
 
 
@@ -295,21 +330,125 @@ def load_ci_status(output_path):
         return None
 
 
+def esc(value) -> str:
+    return _html.escape(str(value or ""), quote=True)
+
+
+def bi_attr(fr: str, en: str) -> str:
+    return f'data-fr="{esc(fr)}" data-en="{esc(en)}"'
+
+
+def bi_text(fr: str, en: str, tag: str = "span", cls: str = "", attrs: str = "") -> str:
+    cls_attr = f' class="{cls}"' if cls else ""
+    extra = f" {attrs}" if attrs else ""
+    return f'<{tag}{cls_attr}{extra} {bi_attr(fr, en)}>{esc(fr)}</{tag}>'
+
+
+def lang_switch() -> str:
+    return (
+        '<div class="lang-switch" role="group" aria-label="Langue / Language">'
+        '<button type="button" data-lang-btn="fr" class="active" aria-pressed="true">FR</button>'
+        '<button type="button" data-lang-btn="en" aria-pressed="false">EN</button>'
+        "</div>"
+    )
+
+
+def topbar(prefix: str = "", show_sections: bool = False) -> str:
+    sections_link = (
+        '<a href="#sections" data-i18n="nav_sections">Sections</a>' if show_sections else ""
+    )
+    return (
+        '<header class="topbar">'
+        f'<a class="brand" href="{prefix}">λ lambda-Section</a>'
+        '<nav class="topnav">'
+        f"{sections_link}"
+        f'<a href="{prefix}sections/" data-i18n="nav_worlds">Mondes</a>'
+        f'<a href="{prefix}blog/" data-i18n="nav_blog">Blog</a>'
+        '<a href="https://github.com/Lemniscate-world" target="_blank" rel="noopener">GitHub</a>'
+        f"{lang_switch()}"
+        "</nav></header>"
+    )
+
+
+SCRIPT_JS = """<script>
+const KURO_UI = __UI__;
+(function () {
+  let lang = 'fr';
+  try { lang = localStorage.getItem('kuro-lang') || 'fr'; } catch (e) {}
+  function applyLang(l) {
+    lang = l === 'en' ? 'en' : 'fr';
+    const t = KURO_UI[lang] || KURO_UI.fr;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const k = el.getAttribute('data-i18n');
+      if (Object.prototype.hasOwnProperty.call(t, k)) el.textContent = t[k];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (Object.prototype.hasOwnProperty.call(t, k)) el.setAttribute('placeholder', t[k]);
+    });
+    document.querySelectorAll('[data-fr][data-en]').forEach(function (el) {
+      const v = el.getAttribute('data-' + lang);
+      if (v !== null) el.textContent = v;
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      const on = b.getAttribute('data-lang-btn') === lang;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (document.body && document.body.dataset.titleFr) {
+      document.title = lang === 'en' && document.body.dataset.titleEn
+        ? document.body.dataset.titleEn : document.body.dataset.titleFr;
+    }
+    try { localStorage.setItem('kuro-lang', lang); } catch (e) {}
+  }
+  window.kuroSetLang = applyLang;
+  window.filterProjects = function (q) {
+    q = (q || '').toLowerCase();
+    document.querySelectorAll('tr[data-search]').forEach(function (r) {
+      r.style.display = r.getAttribute('data-search').indexOf(q) > -1 ? '' : 'none';
+    });
+  };
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-lang-btn]');
+    if (b) applyLang(b.getAttribute('data-lang-btn'));
+  });
+  applyLang(lang);
+})();
+</script>"""
+
+
+def script_html() -> str:
+    return SCRIPT_JS.replace("__UI__", i18n.script_json())
+
+
 def ci_panel_html(ci):
-    """Render the CI status panel from ci-status.json — neutral naming, ledger style."""
+    """Render the CI status panel from ci-status.json — neutre, monochrome, repliable."""
     if not ci:
         return []
-    overall = ci.get("overall", "green")
     repos = [r for r in ci.get("repos", []) if r.get("health") != "no_ci"]
     if not repos:
         return []
     total_wf = sum(len(r["workflows"]) for r in repos)
     ok_wf = sum(1 for r in repos for w in r["workflows"] if w["conclusion"] == "success")
-    state = "tous les checks passent" if overall == "green" else f"{total_wf - ok_wf} check(s) en échec"
+    failing_total = total_wf - ok_wf
+    date_txt = esc(str(ci.get("generated_at", ""))[:10])
+    summary_right = (
+        f'<span>{ok_wf}/{total_wf} <span data-i18n="ci_green">checks verts</span>'
+        + (f' · {failing_total} <span data-i18n="ci_fail">en échec</span>' if failing_total else "")
+        + "</span>"
+    )
     lines = []
-    lines.append('<div class="ci-box">')
-    lines.append('  <p class="ci-head">Intégration continue</p>')
-    lines.append(f'  <p>Relevé du {ci.get("generated_at", "")[:10]} · <span class="ok">{ok_wf}/{total_wf} checks verts</span> · {state}</p>')
+    lines.append('<details class="ci-box">')
+    lines.append(
+        f'  <summary><span data-i18n="ci_title">Intégration continue</span>{summary_right}</summary>'
+    )
+    lines.append('  <div class="ci-inner">')
+    lines.append(
+        f'    <p><span data-i18n="ci_reached">Relevé du</span> {date_txt} · '
+        f'<span class="ok">{ok_wf}/{total_wf} <span data-i18n="ci_green">checks verts</span></span></p>'
+    )
+    lines.append('    <div class="ci-rows">')
     for r in repos:
         failing = [w["name"] for w in r["workflows"] if w["conclusion"] == "failure"]
         mark = "✓" if r["health"] == "green" else "✕"
@@ -317,197 +456,279 @@ def ci_panel_html(ci):
         detail = ", ".join(failing) if failing else f"{len(r['workflows'])} checks"
         actions_url = f"https://github.com/{r['name']}/actions"
         lines.append(
-            f'  <p><span class="{cls}">{mark}</span> <a href="{actions_url}" target="_blank" rel="noopener">{r["name"]}</a> — {detail}</p>'
+            f'      <p><span class="{cls}">{mark}</span> '
+            f'<a href="{esc(actions_url)}" target="_blank" rel="noopener">{esc(r["name"])}</a>'
+            f" — {esc(detail)}</p>"
         )
+    lines.append("    </div>")
     no_ci = ci.get("no_ci", [])
     if no_ci:
-        lines.append(f'  <p>{len(no_ci)} repo(s) sans CI (forks, archives)</p>')
-    lines.append('</div>')
-    lines.append('')
+        lines.append(
+            f'    <p>{len(no_ci)} <span data-i18n="no_ci">repo(s) sans CI (forks, archives)</span></p>'
+        )
+    lines.append("  </div>")
+    lines.append("</details>")
+    lines.append("")
     return lines
 
 
-def generate(sections, output_path, updated_date):
-    """Generate the portfolio HTML."""
-    # Compute stats
+def section_names(sec):
+    """Retourne (nom_fr, nom_en, theme_fr, theme_en, sid) pour une section."""
+    sid = section_sid(sec["name"])
+    fr_name = sec["name"].replace("&#955;", "λ").replace("&mdash;", "—")
+    en_name = i18n.section_name_en(fr_name, sid).replace("&mdash;", "—")
+    theme_fr = sec.get("theme", "") or ""
+    theme_en = i18n.theme_en(theme_fr, sid) if theme_fr else ""
+    return fr_name, en_name, theme_fr, theme_en, sid
+
+
+def project_row_html(p, sec, name_fr="", extra_class="") -> str:
+    status_fr = p["status"]
+    status_en = i18n.status_en(status_fr)
+    desc_fr = p.get("desc", "") or ""
+    desc_en = i18n.desc_en(p["name"], desc_fr)
+    url = project_url(p["name"], sec["name"])
+    name_cell = f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(p["name"])}</a>'
+    if status_fr.lower().startswith("archive"):
+        name_cell = f'<span class="muted-link">{name_cell}</span>'
+    if p["pct"] > 0 or status_fr.lower() not in ("outil", "archive"):
+        bar_html = (
+            f'<span class="bar"><span class="bar-fill" style="width:{p["pct"]}%"></span></span>'
+            f'<span class="pct">{p["pct"]}%</span>'
+        )
+    else:
+        bar_html = "&mdash;"
+    badge_cls = status_badge(status_fr)
+    searchable = " ".join(
+        [p["name"], status_fr, status_en, desc_fr, desc_en, name_fr]
+    ).replace('"', "&quot;")
+    return (
+        f'<tr data-search="{esc(searchable.lower())}">'
+        f'<td class="proj-name">{name_cell}</td>'
+        f"<td>{bar_html}</td>"
+        f'<td><span class="badge {badge_cls}" {bi_attr(status_fr, status_en)}>{esc(status_fr)}</span></td>'
+        f'<td class="proj-desc" {bi_attr(desc_fr, desc_en)}>{esc(desc_fr)}</td>'
+        f"</tr>"
+    )
+
+
+def table_html(sections_or_projects, sec=None) -> list[str]:
+    if sec is not None:
+        projects = sections_or_projects
+        out = ['<table>', '<thead><tr>']
+        out.append('<th data-i18n="table_project">Projet</th>')
+        out.append('<th data-i18n="table_progress">Progression</th>')
+        out.append('<th data-i18n="table_status">Statut</th>')
+        out.append('<th data-i18n="table_desc">Description</th>')
+        out.append("</tr></thead><tbody>")
+        for p in projects:
+            out.append(project_row_html(p, sec))
+        out.append("</tbody></table>")
+        return out
+    return []
+
+
+def generate(sections, output_path, updated_date, updated_date_en=None):
+    """Generate the portfolio HTML (FR/EN, monochrome)."""
+    updated_date_en = updated_date_en or updated_date
     total = sum(len(s["projects"]) for s in sections)
     active = sum(1 for s in sections for p in s["projects"] if "actif" in p["status"].lower())
     validation = sum(1 for s in sections for p in s["projects"] if "validation" in p["status"].lower())
     proto = sum(1 for s in sections for p in s["projects"] if "proto" in p["status"].lower())
     archive = sum(1 for s in sections for p in s["projects"] if "archive" in p["status"].lower())
     nouveau = sum(1 for s in sections for p in s["projects"] if "nouveau" in p["status"].lower())
-    recherche = sum(1 for s in sections for p in s["projects"] if "recherche" in p["status"].lower() or "pivot" in p["status"].lower())
-    # Autres = total - counted (externe/outil etc.)
+    recherche = sum(
+        1 for s in sections for p in s["projects"]
+        if "recherche" in p["status"].lower() or "pivot" in p["status"].lower()
+    )
     autres = total - (active + validation + proto + archive + nouveau + recherche)
     n_sections = len([s for s in sections if len(s["projects"]) > 0])
     lines = []
-    lines.append('<!DOCTYPE html>')
+    lines.append("<!DOCTYPE html>")
     lines.append('<html lang="fr">')
-    lines.append('<head>')
+    lines.append("<head>")
     lines.append('<meta charset="UTF-8">')
     lines.append('<meta name="viewport" content="width=device-width, initial-scale=1.0">')
-    lines.append('<title>&#955; lambda-Section — Registre des projets</title>')
-    lines.append(f'<meta name="description" content="Portfolio lambda-Section — {total} projets, {n_sections} sections actives, studio AI / Quant / Biohacking. Registre auto-genere depuis Epingle_Projets.md">')
-    lines.append('<meta name="theme-color" content="#faf9f5">')
-    lines.append('<meta property="og:title" content="λ lambda-Section — Registre des projets">')
-    lines.append(f'<meta property="og:description" content="{total} projets · {n_sections} sections actives · Registre factuel auto-genere">')
+    lines.append("<title>λ lambda-Section — Registre des projets</title>")
+    lines.append(
+        f'<meta name="description" content="Portfolio lambda-Section — {total} projects, '
+        f'{n_sections} active sections, AI / Quant / Biohacking studio. Generated from Epingle_Projets.md">'
+    )
+    lines.append('<meta name="theme-color" content="#ffffff">')
+    lines.append('<meta property="og:title" content="λ lambda-Section — Project registry">')
+    lines.append(
+        f'<meta property="og:description" content="{total} projects · {n_sections} active sections · factual auto-generated registry">'
+    )
     lines.append('<meta property="og:type" content="website">')
     lines.append('<meta property="og:url" content="https://lemniscate-world.github.io/Lemniscate-world/">')
     lines.append('<meta property="og:image" content="https://lemniscate-world.github.io/Lemniscate-world/assets/og.png">')
     lines.append('<meta property="og:image:width" content="1200">')
     lines.append('<meta property="og:image:height" content="630">')
     lines.append('<meta name="twitter:card" content="summary_large_image">')
-    lines.append('<meta property="og:image" content="https://lemniscate-world.github.io/Lemniscate-world/assets/og.png">')
-    lines.append('<meta property="og:image:width" content="1200">')
-    lines.append('<meta property="og:image:height" content="630">')
-    lines.append('<meta name="twitter:card" content="summary_large_image">')
-    lines.append(f'<style>{CSS}</style>')
-    lines.append('</head>')
-    lines.append('<body>')
-    lines.append('')
-    lines.append('<p class="over">Studio indépendant — AI · Quant · Biohacking</p>')
-    lines.append('<h1>&#955; lambda-Section</h1>')
-    lines.append(f'<p class="standfirst">Registre des projets — {total} projets en {n_sections} sections. Chaque ligne est vérifiée contre l&rsquo;activité Git réelle, pas contre des intentions.</p>')
-    lines.append('')
-    lines.append('<hr class="rule">')
-    lines.append('<hr class="rule-thin">')
-    lines.append('')
+    lines.append(f"<style>{CSS}</style>")
+    lines.append(
+        '<script>try{if(localStorage.getItem("kuro-lang")==="en")'
+        'document.documentElement.lang="en"}catch(e){}</script>'
+    )
+    lines.append("</head>")
+    lines.append(
+        f'<body data-title-fr="{esc("λ lambda-Section — Registre des projets")}" '
+        f'data-title-en="{esc("λ lambda-Section — Project registry")}">'
+    )
+    lines.append(topbar("", show_sections=True))
+    lines.append('<main class="wrap">')
+    lines.append('<header class="hero">')
+    lines.append(
+        bi_text(
+            "Studio indépendant — AI · Quant · Biohacking",
+            "Independent studio — AI · Quant · Biohacking",
+            tag="p",
+            cls="over",
+        )
+    )
+    lines.append("<h1>λ lambda-Section</h1>")
+    lines.append(
+        bi_text(
+            f"Registre des projets — {total} projets en {n_sections} sections. "
+            "Chaque ligne est vérifiée contre l’activité Git réelle, pas contre des intentions.",
+            f"Project registry — {total} projects across {n_sections} sections. "
+            "Every row is checked against real Git activity, not intentions.",
+            tag="p",
+            cls="standfirst",
+        )
+    )
     lines.append('<div class="stats">')
-    lines.append(f'  <div class="stat"><div class="stat-val">{active}</div><div class="stat-label">Actifs</div></div>')
-    lines.append(f'  <div class="stat"><div class="stat-val">{validation}</div><div class="stat-label">Validation</div></div>')
-    lines.append(f'  <div class="stat"><div class="stat-val">{proto}</div><div class="stat-label">Prototypage</div></div>')
-    lines.append(f'  <div class="stat"><div class="stat-val">{recherche}</div><div class="stat-label">Recherche</div></div>')
-    lines.append(f'  <div class="stat"><div class="stat-val">{nouveau}</div><div class="stat-label">Nouveau</div></div>')
-    lines.append(f'  <div class="stat"><div class="stat-val">{archive}</div><div class="stat-label">Archives</div></div>')
+    stat_rows = [
+        ("active", active), ("validation", validation), ("prototype", proto),
+        ("research", recherche), ("new", nouveau), ("archives", archive),
+    ]
     if autres > 0:
-        lines.append(f'  <div class="stat"><div class="stat-val">{autres}</div><div class="stat-label">Autres</div></div>')
-    lines.append('</div>')
-    lines.append(f'<p class="colophon" style="margin:0.7rem 0 1.6rem;">Relevé du {updated_date} · <a href="https://github.com/Lemniscate-world/kuro-rules/blob/master/Epingle_Projets.md">source : Epingle_Projets.md</a> · <a href="https://github.com/Lemniscate-world/Lemniscate-world">profil GitHub</a> · <a href="blog/">blog</a> · <a href="sections/">mondes</a></p>')
-    lines.append('')
+        stat_rows.append(("others", autres))
+    for key, val in stat_rows:
+        lines.append(
+            f'  <div class="stat"><div class="stat-val">{val}</div>'
+            f'<div class="stat-label" data-i18n="{key}">{esc(i18n.UI["fr"][key])}</div></div>'
+        )
+    lines.append("</div>")
+    lines.append(
+        '<p class="meta-line">'
+        + bi_text(f"Relevé du {updated_date}", f"Snapshot {updated_date_en}")
+        + " · "
+        + '<a href="https://github.com/Lemniscate-world/kuro-rules/blob/master/Epingle_Projets.md">'
+        + bi_text("source : Epingle_Projets.md", "source: Epingle_Projets.md")
+        + "</a> · "
+        + '<a href="https://github.com/Lemniscate-world/Lemniscate-world">'
+        + bi_text("profil GitHub", "GitHub profile")
+        + "</a> · "
+        + '<a href="blog/" data-i18n="nav_blog">Blog</a>'
+        + " · "
+        + '<a href="sections/" data-i18n="nav_worlds">Mondes</a>'
+        + "</p>"
+    )
     lines.extend(ci_panel_html(load_ci_status(output_path)))
-    # Filter + nav
-    # Build nav anchors
+    lines.append('<section id="sections">')
     nav_links = []
     for sec in sections:
-        if len(sec["projects"]) == 0:
+        if not sec["projects"]:
             continue
-        # anchor id from section name
-        anchor = re.sub(r'[^a-zA-Z0-9]+', '-', sec["name"]).strip('-').lower().replace('955-', 'lambda-')
-        # Keep original but add id
+        fr_name, en_name, _, _, sid = section_names(sec)
+        anchor = "bloc-" + (sid if sid != "0" else re.sub(r"[^a-z0-9]+", "-", sec["name"].lower()))
         sec["anchor"] = anchor
-        nav_links.append(f'<a href="#{anchor}">{sec["name"].replace("&#955;", "λ").replace("&mdash;", "—")}</a>')
+        nav_links.append(
+            f'<a href="#{anchor}"><span {bi_attr(fr_name, en_name)}>{esc(fr_name)}</span></a>'
+        )
     if nav_links:
-        lines.append('<nav class="index-nav">' + '<span class="sep">/</span>'.join(nav_links) + '</nav>')
-        lines.append('')
-    lines.append('<div class="toolbar"><div class="filter"><input type="text" id="filter" placeholder="Filtrer par nom, statut, description..." oninput="filterProjects(this.value)"></div><span class="colophon">' + str(total) + ' lignes</span></div>')
-    # Utilite immediate (DESIGN.md: Quoi, prouve comment, je l'essaie comment ?)
+        lines.append('<nav class="index-nav">' + '<span class="sep">/</span>'.join(nav_links) + "</nav>")
+    lines.append(
+        '<div class="toolbar"><div class="filter">'
+        '<input type="text" id="filter" data-i18n-placeholder="filter_placeholder" '
+        'placeholder="Filtrer par nom, statut, description..." oninput="filterProjects(this.value)">'
+        "</div>"
+        f'<span class="colophon">{total} <span data-i18n="lines">lignes</span></span></div>'
+    )
     lines.append('<div class="quickstarts">')
-    lines.append('  <div class="quickstart"><span class="qs-title">NeuralDBG v1.3 — debugger causal PyTorch · PyPI</span>')
-    lines.append('    <code>pip install neuraldbg</code> &nbsp; <a href="https://pypi.org/project/neuraldbg/">PyPI</a> · <a href="https://github.com/LambdaSection/NeuralDBG">source</a>')
-    lines.append('  </div>')
-    lines.append('  <div class="quickstart"><span class="qs-title">LifeTrack v0.3.2 — habit tracker desktop (Tauri)</span>')
-    lines.append('    <a href="https://github.com/Lemniscate-world/LifeTrack/releases">Telecharger (Windows MSI/NSIS)</a> · <a href="https://github.com/Lemniscate-world/LifeTrack">source</a>')
-    lines.append('  </div>')
-    lines.append('</div>')
-    lines.append('')
+    lines.append(
+        '  <div class="quickstart"><span class="qs-title" data-i18n="quickstart1">'
+        "NeuralDBG v1.3 — debugger causal PyTorch · PyPI</span>"
+        '    <code>pip install neuraldbg</code>'
+        ' <a href="https://pypi.org/project/neuraldbg/">PyPI</a> · '
+        '<a href="https://github.com/LambdaSection/NeuralDBG" data-i18n="source_link">source</a>'
+        "</div>"
+    )
+    lines.append(
+        '  <div class="quickstart"><span class="qs-title" data-i18n="quickstart2">'
+        "LifeTrack v0.3.2 — habit tracker desktop (Tauri)</span>"
+        '    <a href="https://github.com/Lemniscate-world/LifeTrack/releases" data-i18n="download">'
+        "Télécharger (Windows MSI/NSIS)</a> · "
+        '<a href="https://github.com/Lemniscate-world/LifeTrack" data-i18n="source_link">source</a>'
+        "</div>"
+    )
+    lines.append("</div>")
+    lines.append("")
 
     sec_no = 0
     for sec in sections:
-        if len(sec["projects"]) == 0:
+        if not sec["projects"]:
             continue
         sec_no += 1
-        anchor = sec.get("anchor", re.sub(r'[^a-zA-Z0-9]+', '-', sec["name"]).strip('-').lower())
-        clean_sec_name = sec["name"].replace("&#955;", "λ").replace("&mdash;", "—")
+        fr_name, en_name, theme_fr, theme_en, sid = section_names(sec)
+        anchor = sec.get("anchor", "bloc-" + sid)
         lines.append(f'<!-- {sec["name"]} -->')
-        lines.append(f'<h2 id="{anchor}"><span class="no">{sec_no:02d}</span>{clean_sec_name}<span class="count">· {len(sec["projects"])}</span></h2>')
-        if sec["theme"]:
-            lines.append(f'<p class="section-theme">{sec["theme"]}</p>')
-        lines.append('<table>')
-        lines.append('<tr><th>Projet</th><th>Progression</th><th>Statut</th><th>Description</th></tr>')
-        for p in sec["projects"]:
-            badge_cls = status_badge(p["status"])
-            url = project_url(p["name"], sec["name"])
-            name_cell = f'<a href="{url}" target="_blank" rel="noopener">{p["name"]}</a>'
-            if p["status"].lower().startswith("archive"):
-                name_cell = f'<span style="color:var(--muted)"><a href="{url}" target="_blank" rel="noopener" style="color:var(--muted)">{p["name"]}</a></span>'
-            bar_html = ""
-            if p["pct"] > 0 or p["status"].lower() not in ("outil", "archive"):
-                bar_html = f'<span class="bar"><span class="bar-fill" style="width:{p["pct"]}%"></span></span><span class="pct">{p["pct"]}%</span>'
-            else:
-                bar_html = "&mdash;"
-            # Row searchable text
-            searchable = f'{p["name"]} {p["status"]} {p["desc"]}'.replace('"', '&quot;')
-            lines.append(
-                f'<tr data-search="{searchable.lower()}">'
-                f'<td class="proj-name">{name_cell}</td>'
-                f'<td>{bar_html}</td>'
-                f'<td><span class="badge {badge_cls}">{p["status"]}</span></td>'
-                f'<td class="proj-desc">{p["desc"]}</td>'
-                f'</tr>'
-            )
-        lines.append('</table>')
-        lines.append('')
+        lines.append(f'<section class="section-block" id="{anchor}">')
+        lines.append('<div class="sec-head">')
+        lines.append(f'  <span class="sec-no">{sec_no:02d}</span>')
+        lines.append(f'  <h2><span {bi_attr(fr_name, en_name)}>{esc(fr_name)}</span></h2>')
+        lines.append(f'  <span class="sec-count">· {len(sec["projects"])}</span>')
+        lines.append("</div>")
+        if theme_fr:
+            lines.append(bi_text(theme_fr, theme_en, tag="p", cls="section-theme"))
+        lines.extend(table_html(sec["projects"], sec))
+        lines.append("</section>")
+        lines.append("")
 
-    # Discord community block (lien réel requis — pas de placeholder)
     lines.append('<div class="notice" id="discord">')
-    lines.append('  <div><strong>Communauté Discord lambda-Section</strong><br><p style="color:var(--muted);font-size:0.82rem;max-width:52ch;">Salons par projet, updates factuelles. Lien d&rsquo;invitation à configurer dans Epingle_Projets.md (clé&nbsp;: discord_invite).</p></div>')
-    lines.append('</div>')
-    lines.append('')
-    # Filter JS
-    lines.append('<script>function filterProjects(q){q=q.toLowerCase();document.querySelectorAll("tr[data-search]").forEach(function(r){r.style.display=r.getAttribute("data-search").indexOf(q)>-1?"":"none";});} </script>')
-    lines.append('')
-    lines.append('<div class="footer">')
-    lines.append('  <p>&#955; lambda-Section &copy; 2026</p>')
-    lines.append('  <p>Compilé depuis Epingle_Projets.md · <a href="https://github.com/Lemniscate-world/kuro-rules">kuro-rules</a> · <a href="https://github.com/Lemniscate-world">GitHub</a></p>')
-    lines.append('</div>')
-    lines.append('')
-    lines.append('</body>')
-    lines.append('</html>')
+    lines.append(
+        '  <div><strong data-i18n="community_title">Communauté Discord lambda-Section</strong>'
+        '<p data-i18n="community_text">Salons par projet, updates factuelles. '
+        "Lien d’invitation à configurer dans Epingle_Projets.md (clé : discord_invite).</p></div>"
+    )
+    lines.append("</div>")
+    lines.append("")
+    lines.append("</section>")
+    lines.append("")
+    lines.append('<footer class="footer">')
+    lines.append("  <p>λ lambda-Section &copy; 2026</p>")
+    lines.append(
+        '  <p><span data-i18n="footer_compiled">Compilé depuis Epingle_Projets.md</span> · '
+        '<a href="https://github.com/Lemniscate-world/kuro-rules">kuro-rules</a> · '
+        '<a href="https://github.com/Lemniscate-world">GitHub</a></p>'
+    )
+    lines.append("</footer>")
+    lines.append("</main>")
+    lines.append(script_html())
+    lines.append("</body>")
+    lines.append("</html>")
 
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    # SEO S1: sitemap + robots + og:image
-    try:
-        _base = "https://lemniscate-world.github.io/Lemniscate-world/"
-        _sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-        _sm.append(f'<url><loc>{_base}</loc></url>')
-        _sm.append(f'<url><loc>{_base}sections/</loc></url>')
-        _sm.append(f'<url><loc>{_base}blog/</loc></url>')
-        for _s in sections:
-            if not _s["projects"]:
-                continue
-            _sid = section_sid(_s["name"])
-            if _sid and _sid != "0":
-                _sm.append(f'<url><loc>{_base}sections/s-{_sid}/</loc></url>')
-        _sm.append('</urlset>')
-        output_path.parent.joinpath("sitemap.xml").write_text("\n".join(_sm), encoding="utf-8")
-        output_path.parent.joinpath("robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: " + _base + "sitemap.xml\n", encoding="utf-8")
-        try:
-            import subprocess as _sp
-            _g = Path(__file__).resolve().parent / "gen_og_image.py"
-            _sp.run(["python", str(_g), "--out", str(output_path.parent / "assets" / "og.png")], timeout=60)
-        except Exception:
-            pass
-    except Exception:
-        pass
 
-    # SEO: sitemap + robots (S1)
+    # SEO: sitemap + robots + og:image
     try:
         base = "https://lemniscate-world.github.io/Lemniscate-world/"
         sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-        sm.append(f'<url><loc>{base}</loc></url>')
-        sm.append(f'<url><loc>{base}sections/</loc></url>')
-        sm.append(f'<url><loc>{base}blog/</loc></url>')
+        sm.append(f"<url><loc>{base}</loc></url>")
+        sm.append(f"<url><loc>{base}sections/</loc></url>")
+        sm.append(f"<url><loc>{base}blog/</loc></url>")
         for s_ in sections:
             if not s_["projects"]:
                 continue
             sid_ = section_sid(s_["name"])
             if sid_ and sid_ != "0":
-                sm.append(f'<url><loc>{base}sections/s-{sid_}/</loc></url>')
-        sm.append('</urlset>')
+                sm.append(f"<url><loc>{base}sections/s-{sid_}/</loc></url>")
+        sm.append("</urlset>")
         output_path.parent.joinpath("sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
         output_path.parent.joinpath("robots.txt").write_text(
-            "User-agent: *\nAllow: /\nSitemap: " + base + "sitemap.xml\n", encoding="utf-8")
-        # og:image (Pillow optionnel)
+            "User-agent: *\nAllow: /\nSitemap: " + base + "sitemap.xml\n", encoding="utf-8"
+        )
         try:
             import subprocess as _sp
             g = Path(__file__).resolve().parent / "gen_og_image.py"
@@ -517,97 +738,121 @@ def generate(sections, output_path, updated_date):
     except Exception:
         pass
 
-    # Generate per-section worlds (distinct design per S-*)
-    generate_section_worlds(sections, updated_date, output_path.parent)
+    generate_section_worlds(sections, updated_date, output_path.parent, updated_date_en)
 
 
-def generate_section_worlds(sections, updated_date, base_dir: Path):
-    """Genere un monde par section: sections/s-1/index.html etc. — registre monochrome."""
-    taglines = {
-        "1": "Reseaux de neurones, causalite, debugging",
-        "2": "Trading quantitatif, modeles proba & Markov",
-        "3": "Biohacking, focus, corps & esprit",
-        "4": "Fintech Afrique, coordination terrain",
-        "5": "Aerospatiale, propulsion, Rust",
-        "7": "Blockchain Rust, libp2p, DeFi",
-        "8": "Algorithmes, structures, visualisation",
-        "9": "DevOps, MLOps, automatisation",
-        "12": "Physique, Minkowski, maths pures",
-        "14": "Beatmaking, art, NFTs",
-        "15": "CAD, genie civil, biomimetisme",
-        "tiers": "Missions externes & collaborations",
-        "labo": "Recherche personnelle publiable, isolee du code prod",
-    }
+def generate_section_worlds(sections, updated_date, base_dir: Path, updated_date_en=None):
+    """Genere un monde par section: sections/s-1/index.html etc. — monochrome, FR/EN."""
+    updated_date_en = updated_date_en or updated_date
+    taglines = i18n.TAGLINES
     sections_dir = base_dir / "sections"
     sections_dir.mkdir(parents=True, exist_ok=True)
-    # Index des mondes
-    idx_lines = ['<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">']
-    idx_lines.append('<title>lambda-Section — Mondes</title>')
-    idx_lines.append(f'<style>{CSS} .world-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0;border-top:2px solid var(--ink)}} .world-card{{display:block;text-decoration:none;padding:1.1rem 1rem;border-bottom:1px solid var(--hair);border-right:1px solid var(--hair)}}</style>')
-    idx_lines.append('</head><body>')
-    idx_lines.append('<p class="over">Registre des projets — Index des mondes</p>')
-    idx_lines.append('<h1>Mondes</h1>')
-    idx_lines.append('<p class="standfirst">Chaque section du studio, avec ses projets et son avancement reel.</p>')
-    idx_lines.append('<hr class="rule"><hr class="rule-thin">')
-    idx_lines.append(f'<p class="colophon" style="margin-bottom:1.4rem;">Relevé du {updated_date} · <a href="../">retour au registre</a></p>')
-    idx_lines.append('<div class="world-grid">')
+    idx_lines = [
+        '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+        "<title>λ lambda-Section — Mondes</title>",
+        f"<style>{CSS}</style>",
+        '<script>try{if(localStorage.getItem("kuro-lang")==="en")'
+        'document.documentElement.lang="en"}catch(e){}</script>',
+        "</head>",
+        f'<body data-title-fr="{esc("λ lambda-Section — Mondes")}" '
+        f'data-title-en="{esc("λ lambda-Section — Worlds")}">',
+        topbar("../"),
+        '<main class="wrap">',
+        '<p class="over" data-i18n="worlds_over">Registre des projets — Index des mondes</p>',
+        '<h1 data-i18n="worlds_title">Mondes</h1>',
+        '<p class="standfirst" data-i18n="worlds_standfirst">'
+        "Chaque section du studio, avec ses projets et son avancement réel.</p>",
+        '<hr class="rule"><hr class="rule-thin">',
+        '<p class="colophon">'
+        + bi_text(f"Relevé du {updated_date}", f"Snapshot {updated_date_en}")
+        + ' · <a href="../" data-i18n="back_registry">retour au registre</a></p>',
+        '<div class="world-grid">',
+    ]
     for sec in sections:
-        if len(sec["projects"]) == 0:
+        if not sec["projects"]:
             continue
-        sid = section_sid(sec["name"])
-        tagline = taglines.get(sid, "")
-        # card for index
+        fr_name, en_name, _, _, sid = section_names(sec)
+        tagline_fr = taglines["fr"].get(sid, "")
+        tagline_en = taglines["en"].get(sid, "")
         proj_count = len(sec["projects"])
         avg = sum(p["pct"] for p in sec["projects"]) // proj_count if proj_count else 0
-        clean_name = sec["name"].replace("&#955;", "λ").replace("&mdash;", "—")
         idx_lines.append(f'<a class="world-card" href="s-{sid}/">')
-        idx_lines.append(f'  <div style="font-family:var(--mono);font-size:var(--fs-meta);color:var(--muted);letter-spacing:0.12em;">S-{sid.upper()}</div>')
-        idx_lines.append(f'  <div style="font-family:var(--serif);font-size:1.15rem;font-weight:700;margin:0.2rem 0 0.3rem;">{clean_name}</div>')
-        if tagline:
-            idx_lines.append(f'  <div style="color:var(--muted);font-size:var(--fs-body);font-style:italic;">{tagline}</div>')
-        idx_lines.append(f'  <div style="margin-top:0.55rem;font-family:var(--mono);font-size:0.72rem;color:var(--ink);">{proj_count} projets · {avg}% moyen</div>')
-        idx_lines.append('</a>')
-    idx_lines.append('</div>')
-    idx_lines.append('<div class="footer"><p>λ lambda-Section &copy; 2026</p><p><a href="../">Registre</a></p></div></body></html>')
+        idx_lines.append(f'  <div class="world-id">S-{sid.upper()}</div>')
+        idx_lines.append(f'  <div class="world-title" {bi_attr(fr_name, en_name)}>{esc(fr_name)}</div>')
+        if tagline_fr:
+            idx_lines.append(
+                f'  <div class="world-tagline" {bi_attr(tagline_fr, tagline_en)}>{esc(tagline_fr)}</div>'
+            )
+        idx_lines.append(
+            f'  <div class="world-meta">{proj_count} <span data-i18n="projects">projets</span>'
+            f' · {avg}% <span data-i18n="avg">moyen</span></div>'
+        )
+        idx_lines.append("</a>")
+    idx_lines.append("</div>")
+    idx_lines.append(
+        '<footer class="footer"><p>λ lambda-Section &copy; 2026</p>'
+        '<p><a href="../" data-i18n="back">Registre</a></p></footer>'
+    )
+    idx_lines.append("</main>")
+    idx_lines.append(script_html())
+    idx_lines.append("</body></html>")
     (sections_dir / "index.html").write_text("\n".join(idx_lines), encoding="utf-8")
 
     for sec in sections:
-        if len(sec["projects"]) == 0:
+        if not sec["projects"]:
             continue
-        sid = section_sid(sec["name"])
-        tagline = taglines.get(sid, "")
+        fr_name, en_name, theme_fr, theme_en, sid = section_names(sec)
+        tagline_fr = taglines["fr"].get(sid, "")
+        tagline_en = taglines["en"].get(sid, "")
         sec_dir = sections_dir / f"s-{sid}"
         sec_dir.mkdir(parents=True, exist_ok=True)
-        # Build per-section page
-        clean_name = sec["name"].replace("&#955;", "λ").replace("&mdash;", "—")
-        slines = []
-        slines.append('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">')
-        slines.append(f'<title>{clean_name} — Monde S-{sid}</title>')
-        slines.append(f'<style>{CSS}</style>')
-        slines.append('</head><body>')
-        slines.append(f'<p class="over">Monde S-{sid.upper()}</p>')
-        slines.append(f'<h1>{clean_name}</h1>')
-        if sec["theme"]:
-            slines.append(f'<p class="section-theme">{sec["theme"]}</p>')
-        if tagline:
-            slines.append(f'<p class="standfirst">{tagline}</p>')
+        title_fr = f"{fr_name} — Monde S-{sid}"
+        title_en = f"{en_name} — World S-{sid}"
+        slines = [
+            '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+            f"<title>{esc(title_fr)}</title>",
+            f"<style>{CSS}</style>",
+            '<script>try{if(localStorage.getItem("kuro-lang")==="en")'
+            'document.documentElement.lang="en"}catch(e){}</script>',
+            "</head>",
+            f'<body data-title-fr="{esc(title_fr)}" data-title-en="{esc(title_en)}">',
+            topbar("../../"),
+            '<main class="wrap">',
+            '<a class="back-link" href="../../" data-i18n="back_registry">retour au registre</a>',
+            f'<p class="over"><span data-i18n="world">Monde</span> S-{sid.upper()}</p>',
+            f'<h1 {bi_attr(fr_name, en_name)}>{esc(fr_name)}</h1>',
+        ]
+        if theme_fr:
+            slines.append(bi_text(theme_fr, theme_en, tag="p", cls="section-theme"))
+        if tagline_fr:
+            slines.append(bi_text(tagline_fr, tagline_en, tag="p", cls="standfirst"))
         slines.append('<hr class="rule"><hr class="rule-thin">')
-        # Stats for this section
-        avg = sum(p["pct"] for p in sec["projects"]) // len(sec["projects"]) if sec["projects"] else 0
-        slines.append(f'<div class="stats"><div class="stat"><div class="stat-val">{len(sec["projects"])}</div><div class="stat-label">Projets</div></div>')
-        slines.append(f'<div class="stat"><div class="stat-val">{avg}%</div><div class="stat-label">Moyen</div></div>')
-        slines.append(f'<div class="stat"><div class="stat-val">{sum(1 for p in sec["projects"] if p["pct"]>=70)}</div><div class="stat-label">70%+</div></div></div>')
-        slines.append('<table><tr><th>Projet</th><th>Progression</th><th>Statut</th><th>Description</th></tr>')
-        for p in sec["projects"]:
-            badge_cls = status_badge(p["status"])
-            url = project_url(p["name"], sec["name"])
-            name_cell = f'<a href="{url}" target="_blank" rel="noopener">{p["name"]}</a>'
-            bar_html = f'<span class="bar"><span class="bar-fill" style="width:{p["pct"]}%"></span></span><span class="pct">{p["pct"]}%</span>'
-            searchable = f'{p["name"]} {p["status"]} {p["desc"]}'.replace('"', '&quot;')
-            slines.append(f'<tr data-search="{searchable.lower()}"><td class="proj-name">{name_cell}</td><td>{bar_html}</td><td><span class="badge {badge_cls}">{p["status"]}</span></td><td class="proj-desc">{p["desc"]}</td></tr>')
-        slines.append('</table>')
-        slines.append(f'<p class="colophon" style="margin-top:1.6rem;">Relevé du {updated_date} · <a href="../../">registre complet</a> · <a href="../">mondes</a></p>')
-        slines.append('<div class="footer"><p>λ lambda-Section &copy; 2026</p><p>Monde S-' + sid + '</p></div></body></html>')
+        avg = sum(p["pct"] for p in sec["projects"]) // len(sec["projects"])
+        slines.append(
+            '<div class="stats">'
+            f'<div class="stat"><div class="stat-val">{len(sec["projects"])}</div>'
+            '<div class="stat-label" data-i18n="projects">projets</div></div>'
+            f'<div class="stat"><div class="stat-val">{avg}%</div>'
+            '<div class="stat-label" data-i18n="avg">Moyen</div></div>'
+            f'<div class="stat"><div class="stat-val">{sum(1 for p in sec["projects"] if p["pct"] >= 70)}</div>'
+            '<div class="stat-label" data-i18n="over70">70%+</div></div></div>'
+        )
+        slines.extend(table_html(sec["projects"], sec))
+        slines.append(
+            '<p class="colophon" style="margin-top:24px;">'
+            + bi_text(f"Relevé du {updated_date}", f"Snapshot {updated_date_en}")
+            + ' · <a href="../../" data-i18n="full_registry">registre complet</a>'
+            + ' · <a href="../" data-i18n="nav_worlds">mondes</a></p>'
+        )
+        slines.append(
+            '<footer class="footer"><p>λ lambda-Section &copy; 2026</p>'
+            f'<p><span data-i18n="world">Monde</span> S-{sid}</p></footer>'
+        )
+        slines.append("</main>")
+        slines.append(script_html())
+        slines.append("</body></html>")
         (sec_dir / "index.html").write_text("\n".join(slines), encoding="utf-8")
     print(f"  Mondes generes: {len([s for s in sections if len(s['projects'])>0])} sections -> sections/s-*/")
 
@@ -779,9 +1024,11 @@ def main():
     if truth_info:
         print(f"  Truth enriched: {truth_info['enriched']} projets avec git fact")
 
-    today = date.today().strftime("%d %B %Y").replace("January","Janvier").replace("February","Fevrier").replace("March","Mars").replace("April","Avril").replace("May","Mai").replace("June", "Juin").replace("July", "Juillet").replace("August","Aout").replace("September","Septembre").replace("October","Octobre").replace("November","Novembre").replace("December","Decembre")
+    _now = date.today()
+    today = _now.strftime("%d %B %Y").replace("January","Janvier").replace("February","Fevrier").replace("March","Mars").replace("April","Avril").replace("May","Mai").replace("June", "Juin").replace("July", "Juillet").replace("August","Aout").replace("September","Septembre").replace("October","Octobre").replace("November","Novembre").replace("December","Decembre")
+    today_en = _now.strftime("%d %B %Y")
     print(f"Generating {output}...")
-    generate(sections, output, today)
+    generate(sections, output, today, today_en)
     print(f"  Done — {output}")
 
     # Auto-sync profile README (R51/R80): explicit --readme (CI) or default local path

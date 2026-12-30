@@ -132,7 +132,7 @@ jobs:
           python kuro-rules/scripts/check_epingle_completeness.py --warn-only
 
       - name: Kuro Radar (veille net, lundi uniquement)
-        if: github.event_name == 'schedule'
+        if: env.KURO_FULL == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           GH_TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}
@@ -226,7 +226,7 @@ jobs:
           cd kuro-rules
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add TRUTH_DAILY.md Epingle_Projets.md KURO_ACTIONS_LOG.md ci-status.json skills.json security-status.json outputs/x_post_*.md || true
+          git add TRUTH_DAILY.md Epingle_Projets.md KURO_ACTIONS_LOG.md ci-status.json skills.json security-status.json outputs/x_post_*.md RESEARCH_MEMORY/radar-*.md || true
           if ! git diff --cached --quiet; then
             git commit -m "kuro: audit quotidien $(date +%Y-%m-%d) [skip ci]"
             # master est protege (GH006 : enforce_admins + 6 checks requis,
