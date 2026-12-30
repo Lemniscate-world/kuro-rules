@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -39,9 +40,16 @@ MIN_HN_POINTS = 60
 MIN_REDDIT_SCORE = 30
 MIN_GH_STARS = 120
 
-HN_QUERIES = ["LLM", "quantitative trading", "biohacking"]
+HN_QUERIES = ["LLM", "quantitative trading", "biohacking", "MCP server", "agent skills"]
+EXA_QUERIES = ["LLM", "quantitative trading", "MCP server", "agent skills"]
 REDDIT_SUBS = ["MachineLearning", "algotrading", "Biohackers"]
 ARXIV_QUERY = 'cat:cs.AI AND submittedDate:[{start} TO {end}]'
+# (titre de section, requête GitHub, étoiles minimum, limite)
+GITHUB_SEARCHES = [
+    ("GitHub — nouveaux repos qui montent", "created:>{since} stars:>={min_stars}", 120, 6),
+    ("MCP & Skills — nouveaux outils", "mcp created:>{since} stars:>={min_stars}", 20, 6),
+    ("Skills & agents — frameworks", "agent skills created:>{since} stars:>={min_stars}", 20, 6),
+]
 
 
 def fetch_json(url: str, headers: dict | None = None) -> dict | list | None:
@@ -100,14 +108,56 @@ def fetch_reddit(sub: str) -> list[dict]:
     return posts
 
 
-def fetch_github(token: str | None) -> list[dict]:
-    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
-    q = urllib.parse.quote(f"created:>{since} stars:>={MIN_GH_STARS}")
-    url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page=8"
+def _github_token() -> str | None:
+    """Token GitHub : env GH_TOKEN/GITHUB_TOKEN puis gh CLI authentifie."""
+    tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if tok:
+        return tok.strip()
+    try:
+        completed = subprocess.run(
+            ["gh", "auth", "token"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+            check=False,
+        )
+        if completed.returncode == 0 and completed.stdout.strip():
+            return completed.stdout.strip()
+    except Exception:
+        pass
+    return None
+
+
+def fetch_github(token: str | None, query: str, since: str,
+                 min_stars: int, limit: int = 6) -> list[dict]:
+    q_raw = query.format(since=since, min_stars=min_stars)
+    q = urllib.parse.quote(q_raw)
+    url = (
+        f"https://api.github.com/search/repositories?q={q}"
+        f"&sort=stars&order=desc&per_page={limit}"
+    )
     headers = {"Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     data = fetch_json(url, headers)
+    if not isinstance(data, dict) or "items" not in data:
+        # Repli gh CLI (auth keyring locale) quand l'API anonyme est limitee (403).
+        try:
+            completed = subprocess.run(
+                ["gh", "api", f"search/repositories?q={q}&sort=stars&order=desc&per_page={limit}"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=30,
+                check=False,
+            )
+            if completed.returncode == 0:
+                data = json.loads(completed.stdout)
+        except Exception:
+            pass
     items = data.get("items", []) if isinstance(data, dict) else []
     return [
         {
@@ -116,7 +166,7 @@ def fetch_github(token: str | None) -> list[dict]:
             "score": i.get("stargazers_count", 0),
             "desc": (i.get("description") or "")[:110],
         }
-        for i in items[:6]
+        for i in items[:limit]
     ]
 
 
@@ -154,6 +204,8 @@ def fetch_exa(query: str) -> list[dict]:
             f'mcporter call exa.web_search_exa "query={query} 2026" numResults=3 --timeout 60000',
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=90,
             check=False,
             shell=True,
@@ -184,6 +236,8 @@ def fetch_competitors() -> list[dict]:
                 ["gh", "api", f"repos/{repo}"],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=30,
                 check=False,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -222,12 +276,19 @@ def collect(token: str | None) -> list[tuple[str, list[dict]]]:
     reddit_items.sort(key=lambda x: x["score"], reverse=True)
     sections.append(("Reddit", reddit_items[:5]))
 
-    sections.append(("GitHub — nouveaux repos qui montent", fetch_github(token)))
+    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    seen_gh: set[str] = set()
+    for title, query, min_stars, limit in GITHUB_SEARCHES:
+        items = [i for i in fetch_github(token, query, since, min_stars, limit)
+                 if i.get("url") not in seen_gh]
+        seen_gh.update(i.get("url") for i in items)
+        if items:
+            sections.append((title, items))
     sections.append(("arXiv cs.AI", fetch_arxiv()))
 
     exa_items: list[dict] = []
     seen_urls: set[str] = set()
-    for q in HN_QUERIES:
+    for q in EXA_QUERIES:
         for item in fetch_exa(q):
             if item["url"] not in seen_urls:
                 seen_urls.add(item["url"])
@@ -259,18 +320,19 @@ STOPWORDS = {
 SECTION_LEXICON = {
     "1": {"llm", "model", "neural", "training", "inference", "agent", "agents",
           "rag", "debug", "dataset", "transformer", "embedding", "prompt",
-          "network", "learning", "machine"},
+          "network", "learning", "machine", "mcp", "skill", "skills"},
     "2": {"trading", "quant", "backtest", "market", "strategy", "markov",
           "portfolio", "alpha", "stock", "crypto"},
     "3": {"bio", "health", "sleep", "longevity", "nutrition", "wearable",
           "hrv", "fitness", "supplement"},
     "9": {"devops", "pipeline", "deploy", "monitoring", "docker", "mlops",
-          "automation", "observability", "infrastructure"},
+          "automation", "observability", "infrastructure", "mcp", "skill", "skills"},
 }
 
 STRONG = {
     "llm", "agent", "agents", "model", "models", "training", "inference",
     "prompt", "embedding", "benchmark", "claude", "gpt", "openai", "anthropic",
+    "mcp", "skill", "skills", "plugin", "plugins", "sandbox", "workflow",
     "quant", "trading", "backtest", "market", "portfolio", "crypto",
     "health", "longevity", "sleep", "nutrition", "wearable",
     "devops", "mlops", "monitoring", "deploy", "pipeline", "automation",
@@ -428,17 +490,43 @@ def ai_recommendations(
     return ask(prompt, system="Tu es le conseiller stratégique du studio lambda-Section.")
 
 
+def write_report(full_report: str, out_dir: str | None, stamp: str,
+                 root: Path | None = None) -> Path | None:
+    """Persiste le rapport radar (sinon il disparait avec TRUTH_DAILY le lendemain)."""
+    if not out_dir:
+        return None
+    try:
+        from kuro_paths import confine_arg
+
+        root = root or Path(__file__).resolve().parent.parent
+        out_path = confine_arg(out_dir, root, default="RESEARCH_MEMORY")
+        out_path.mkdir(parents=True, exist_ok=True)
+        safe_stamp = re.sub(r"[^0-9A-Za-z-]", "", stamp) or "latest"
+        content = f"# Kuro Radar — {safe_stamp}\n\n{full_report}\n"
+        target = out_path / f"radar-{safe_stamp}.md"
+        target.write_text(content, encoding="utf-8")
+        (out_path / "radar-latest.md").write_text(content, encoding="utf-8")
+        print(f"RADAR report: {target}")
+        return target
+    except Exception as exc:
+        print(f"RADAR report erreur: {exc}")
+        return None
+
+
 def post_discord(webhook: str, blocks: list[tuple[str, str]], max_chars: int) -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     ok = 0
+    dead_webhook = False
     for title, body in blocks:
+        if dead_webhook:
+            break
         while body:
             chunk, body = body[:max_chars], body[max_chars:]
             payload = {
                 "username": "Kuro",
                 "embeds": [
                     {
-                        "title": f"{title} — {stamp}" if len(blocks) > 1 else f"{title} — {stamp}",
+                        "title": f"{title} — {stamp}",
                         "description": chunk,
                         "color": 3066993,
                     }
@@ -458,6 +546,13 @@ def post_discord(webhook: str, blocks: list[tuple[str, str]], max_chars: int) ->
                     ok += 1
                     if resp.status != 204:
                         print(f"Discord: HTTP {resp.status}")
+            except urllib.error.HTTPError as exc:
+                if exc.code in (404, 401, 403):
+                    dead_webhook = True
+                    print(f"Discord: webhook invalide/supprime (HTTP {exc.code}) — rapport conserve dans RESEARCH_MEMORY")
+                else:
+                    print(f"Discord erreur: {exc}")
+                break
             except Exception as exc:
                 print(f"Discord erreur: {exc}")
                 break
@@ -469,9 +564,12 @@ def main() -> int:
     parser.add_argument("--append-truth", default=None, help="TRUTH_DAILY.md à enrichir")
     parser.add_argument("--epingle", default=None, help="Epingle_Projets.md pour l'advisor")
     parser.add_argument("--max-chars", type=int, default=1900)
+    parser.add_argument("--out-dir", default=str(Path(__file__).resolve().parent.parent / "RESEARCH_MEMORY"),
+                        help="dossier du rapport radar persistant (defaut RESEARCH_MEMORY)")
+    parser.add_argument("--no-report", action="store_true", help="ne pas ecrire de fichier rapport")
     args = parser.parse_args()
 
-    token = os.environ.get("GH_TOKEN")
+    token = _github_token()
 
     sections = collect(token)
     blocks: list[tuple[str, str]] = [
@@ -495,8 +593,11 @@ def main() -> int:
     else:
         print("DISCORD_WEBHOOK_URL absent - signaux non postes")
 
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if not args.no_report:
+        write_report(full_report, args.out_dir, stamp)
+
     if args.append_truth and os.path.exists(args.append_truth):
-        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         with open(args.append_truth, "a", encoding="utf-8") as fh:
             fh.write(f"\n## Signaux Radar + recommandations (semaine du {stamp})\n\n{full_report}\n")
         print(f"TRUTH_DAILY enriched: {args.append_truth}")
