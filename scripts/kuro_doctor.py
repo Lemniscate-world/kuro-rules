@@ -287,7 +287,7 @@ HIDDEN_TASKS = ("KuroAutoSync", "KuroDataSync", "KuroDaily", "KuroWeekly",
                 # NOTE 24/10 : KuroWatchdogWin surveille le serveur Linux (15 min)
                 # mais sa tâche avait DISPARU — log figé au 02/10, serveur down
                 # sans aucune alerte. Recréée et placée sous la garde R125.
-                "KuroWatchdogWin", "KuroResearchRadar")
+                "KuroWatchdogWin", "KuroResearchRadar", "KuroDocsSync")
 
 
 def task_xml_is_hidden(xml):

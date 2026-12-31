@@ -312,7 +312,9 @@ def test_hidden_tasks_health_tout_vert():
     assert "OpenQuantWatchdog" in doctor.HIDDEN_TASKS
     assert "OpenQuantDiscovery" in doctor.HIDDEN_TASKS
     assert "KuroWatchdogWin" in doctor.HIDDEN_TASKS
-    assert len(doctor.HIDDEN_TASKS) == 15
+    assert "KuroResearchRadar" in doctor.HIDDEN_TASKS
+    assert "KuroDocsSync" in doctor.HIDDEN_TASKS
+    assert len(doctor.HIDDEN_TASKS) == 17
 
 
 def test_hidden_tasks_health_fenetre_visible_signalee():

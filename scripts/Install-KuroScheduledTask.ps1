@@ -126,6 +126,7 @@ $Replica = Join-Path $Root "scripts\kuro_replica_push.py"
 $Replies = Join-Path $Root "scripts\kuro_replies.py"
 $Review = Join-Path $Root "scripts\kuro_review.py"
 $ResearchRadar = Join-Path $Root "scripts\product_research_radar.py"
+$DocsSync = Join-Path $Root "scripts\docs_autosync.py"
 $Watchdog = Join-Path $Root "scripts\kuro_watchdog_win.ps1"
 $ReplicaLog = Join-Path $env:USERPROFILE ".kuro\replica-push.log"
 
@@ -133,6 +134,7 @@ $ReplicaLog = Join-Path $env:USERPROFILE ".kuro\replica-push.log"
 # avant toute suppression → plus jamais 8 taches effacees pour 1 recreee).
 $Defs = @(
   @{ N = "KuroDaily"; TR = (Write-PyLauncher "KuroDaily" $Automate "--daily" (Join-Path $Logs "kuro-daily.log")); SC = "DAILY"; At = "06:00" },
+  @{ N = "KuroDocsSync"; TR = (Write-PyLauncher "KuroDocsSync" $DocsSync "--apply --commit --push" (Join-Path $Logs "docs-autosync.log")); SC = "DAILY"; At = "06:15" },
   @{ N = "KuroWeekly"; TR = (Write-PyLauncher "KuroWeekly" $Automate "--daily --weekly --full" (Join-Path $Logs "kuro-weekly.log")); SC = "WEEKLY"; At = "07:00"; Day = "MON" },
   @{ N = "KuroSyncRepos"; TR = (Write-PsLauncher "KuroSyncRepos" $SyncScript (Join-Path $Logs "sync-repos.log")); SC = "WEEKLY"; At = "04:00"; Day = "SUN" },
   @{ N = "KuroFleetSync"; TR = (Write-PsLauncher "KuroFleetSync" $FleetScript (Join-Path $Logs "fleet-sync.log")); SC = "WEEKLY"; At = "05:00"; Day = "SAT" },
@@ -173,7 +175,7 @@ foreach ($d in $Defs) {
   Set-TaskRobustness -Name $d.N
 }
 
-Write-Host "Installe (fenetres cachees) : KuroDaily 06:00, KuroWeekly lun 07:00, KuroSyncRepos dim 04:00,"
+Write-Host "Installe (fenetres cachees) : KuroDaily 06:00, KuroDocsSync 06:15, KuroWeekly lun 07:00, KuroSyncRepos dim 04:00,"
 Write-Host "KuroFleetSync sam 05:00, KuroXDaily 20:00 (X unifie hub+Helium), KuroDbBackup 12:00,"
 Write-Host "KuroOracle 08:00, KuroReplies 09:00, KuroReview 07:30 (R126), KuroResearchRadar mer 08:30 (R135), KuroReplicaPush /5min, KuroWatchdogWin /15min."
 Write-Host "HeliumMarketing supprime (merge dans KuroXDaily). Robustesse : rattrapage creneaux + batterie."

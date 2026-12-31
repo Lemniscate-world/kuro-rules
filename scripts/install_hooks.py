@@ -2,8 +2,11 @@
 """install_hooks.py — Install unbypassable git hooks across all projects.
 
 Deploys kuro-rules/templates/git-hooks/* into .git/hooks/ of every repo
-under ~/Documents (pre-push: tests/branch, commit-msg: conventional
-commits for release-please). Git-level hooks run even with --no-verify.
+under ~/Documents:
+  - pre-push: tests/branch
+  - commit-msg: conventional commits for release-please
+  - post-commit: auto-sync README/docs/CHANGELOG into the commit (R131/R137)
+Git-level hooks run even with --no-verify.
 
 Modes:
   (default)  install only where the hook is missing
@@ -20,7 +23,7 @@ from pathlib import Path
 
 DOCS = Path.home() / "Documents"
 TEMPLATES = DOCS / "kuro-rules" / "templates" / "git-hooks"
-HOOKS = ("pre-push", "commit-msg")
+HOOKS = ("pre-push", "commit-msg", "post-commit")
 MARKER = "Source de verite: kuro-rules/templates"
 
 
