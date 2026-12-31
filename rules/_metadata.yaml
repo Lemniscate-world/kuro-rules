@@ -226,3 +226,14 @@ overrides:
     packs: [lite, medium, heavy]
     description: "Interfaces terminales : OpenTUI obligatoire, lifecycle/destroy, tests createTestRenderer, legacy a migrer"
     alwaysApply: true
+
+  # Product Research Radar — papiers avant les features (R135).
+  rule_135_product_research_radar:
+    scope: company
+    priority: 3
+    trigger: always
+    paths: []
+    globs: []
+    packs: [lite, medium, heavy]
+    description: "Recherche produit continue : radar hebdo de papiers scientifiques, preuve et DOI avant feature comportementale"
+    alwaysApply: true

@@ -1,0 +1,53 @@
+{
+  "LifeTrack": {
+    "themes": [
+      {
+        "name": "Habit formation & self-monitoring",
+        "queries": [
+          "habit formation self-monitoring goal tracking behavior change"
+        ]
+      },
+      {
+        "name": "Implementation intentions & mental contrasting",
+        "queries": [
+          "implementation intentions mental contrasting goal attainment behavior change"
+        ]
+      },
+      {
+        "name": "Success predictors, N-of-1 & JITAI",
+        "queries": [
+          "just-in-time adaptive intervention digital health behavior",
+          "N-of-1 trial single-case experimental design behavior change"
+        ]
+      },
+      {
+        "name": "Problematic pornography & compulsive sexual behavior",
+        "queries": [
+          "problematic pornography use treatment",
+          "compulsive sexual behavior disorder intervention"
+        ]
+      },
+      {
+        "name": "Phone, sleep & bedtime procrastination",
+        "queries": [
+          "smartphone bedtime procrastination sleep",
+          "screen use before bed sleep quality"
+        ]
+      },
+      {
+        "name": "Emotion regulation, affect labeling & expressive writing",
+        "queries": [
+          "affect labeling emotion regulation",
+          "expressive writing emotion regulation health"
+        ]
+      },
+      {
+        "name": "Motivation, gamification & self-compassion",
+        "queries": [
+          "gamification behavior change motivation self-determination",
+          "self-compassion behavior change procrastination"
+        ]
+      }
+    ]
+  }
+}

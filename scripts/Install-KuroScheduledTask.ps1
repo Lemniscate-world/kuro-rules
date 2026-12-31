@@ -125,6 +125,7 @@ $CoworkPick = Join-Path $Root "run-cowork-pick.ps1"
 $Replica = Join-Path $Root "scripts\kuro_replica_push.py"
 $Replies = Join-Path $Root "scripts\kuro_replies.py"
 $Review = Join-Path $Root "scripts\kuro_review.py"
+$ResearchRadar = Join-Path $Root "scripts\product_research_radar.py"
 $Watchdog = Join-Path $Root "scripts\kuro_watchdog_win.ps1"
 $ReplicaLog = Join-Path $env:USERPROFILE ".kuro\replica-push.log"
 
@@ -140,6 +141,7 @@ $Defs = @(
   @{ N = "KuroOracle"; TR = (Write-PsLauncher "KuroOracle" $CoworkPick ""); SC = "DAILY"; At = "08:00" },
   @{ N = "KuroReplies"; TR = (Write-PyLauncher "KuroReplies" $Replies "--gh --x --write" (Join-Path $Logs "kuro-replies.log")); SC = "DAILY"; At = "09:00" },
   @{ N = "KuroReview"; TR = (Write-PyLauncher "KuroReview" $Review "digest --post" (Join-Path $Logs "kuro-review.log")); SC = "DAILY"; At = "07:30" },
+  @{ N = "KuroResearchRadar"; TR = (Write-PyLauncher "KuroResearchRadar" $ResearchRadar "" (Join-Path $Logs "kuro-research-radar.log")); SC = "WEEKLY"; At = "08:30"; Day = "WED" },
   @{ N = "KuroReplicaPush"; TR = (Write-PyLauncher "KuroReplicaPush" $Replica "" $ReplicaLog); SC = "MINUTE"; At = "00:00"; Mo = "5" },
   # NOTE 24/10 : la tache du watchdog reseau avait DISPARU (log fige au 02/10,
   # serveur 192.168.1.84 down sans aucune alerte). Elle appartient au perimetre
@@ -173,5 +175,5 @@ foreach ($d in $Defs) {
 
 Write-Host "Installe (fenetres cachees) : KuroDaily 06:00, KuroWeekly lun 07:00, KuroSyncRepos dim 04:00,"
 Write-Host "KuroFleetSync sam 05:00, KuroXDaily 20:00 (X unifie hub+Helium), KuroDbBackup 12:00,"
-Write-Host "KuroOracle 08:00, KuroReplies 09:00, KuroReview 07:30 (R126), KuroReplicaPush /5min, KuroWatchdogWin /15min."
+Write-Host "KuroOracle 08:00, KuroReplies 09:00, KuroReview 07:30 (R126), KuroResearchRadar mer 08:30 (R135), KuroReplicaPush /5min, KuroWatchdogWin /15min."
 Write-Host "HeliumMarketing supprime (merge dans KuroXDaily). Robustesse : rattrapage creneaux + batterie."
