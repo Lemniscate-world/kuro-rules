@@ -73,6 +73,19 @@ def test_detect_active_ignore_trop_ancien(tmp_path):
     assert kb.detect_active({"Ancient": repo}, now) == []
 
 
+def test_main_out_ecrit_utf8_sans_mojibake(tmp_path, monkeypatch):
+    out = tmp_path / "brief.md"
+    fake = {"generated_at": "2026-12-31 09:00", "cwd": "C:/x", "current": None,
+            "active": [], "epingle": {},
+            "db": {"projects": {}, "alerts": [], "missing_summary": 0}}
+    monkeypatch.setattr(kb, "build_brief", lambda cwd, max_active=5: fake)
+    monkeypatch.setattr(kb, "render_brief", lambda data: "Projet — « mémoire » …")
+    monkeypatch.setattr("sys.argv", ["kuro_brief.py", "--cwd", str(tmp_path), "--out", str(out)])
+    assert kb.main() == 0
+    text = out.read_text(encoding="utf-8")
+    assert "Projet — « mémoire » …" in text
+
+
 def test_render_brief_contient_projet_courant_et_actifs():
     data = {
         "generated_at": "2026-12-31 09:00",

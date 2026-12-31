@@ -357,12 +357,16 @@ def main() -> int:
     ap.add_argument("--cwd", default=os.getcwd(), help="dossier de travail courant")
     ap.add_argument("--max-active", type=int, default=5)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--out", help="ecrit la sortie dans ce fichier UTF-8 (au lieu de stdout)")
     args = ap.parse_args()
     data = build_brief(args.cwd, max_active=max(1, args.max_active))
-    if args.json:
-        print(json.dumps(data, ensure_ascii=False, default=str, indent=2))
+    text = (json.dumps(data, ensure_ascii=False, default=str, indent=2)
+            if args.json else render_brief(data))
+    if args.out:
+        out = Path(args.out)
+        out.write_text(text + "\n", encoding="utf-8", newline="\n")
     else:
-        print(render_brief(data))
+        print(text)
     return 0
 
 

@@ -201,3 +201,4 @@ graph.omni
 .agents/local/*
 !.agents/local/.gitkeep
 evals/report.json
+kuro_brief.local.md
