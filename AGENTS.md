@@ -47,6 +47,7 @@ To read a rule, use your 'view_file' tool on the corresponding file in the maste
 - **rule_133_server_energy**: RULE 133: Serveur Kuro — sobriété énergétique permanente (kuro-power) — MANDATORY
 - **rule_134_terminal_opentui**: RULE 134: Interfaces terminales — OpenTUI par défaut — MANDATORY
 - **rule_135_product_research_radar**: RULE 135: Product Research Radar — des papiers avant les features — MANDATORY
+- **rule_136_kuro_cofounder**: RULE 136: Kuro co-fondateur automatique — toujours actif
 - **rule_14_validation_and_failure**: RULE 14.5: 5-Risk Failure Mode Table - Full Detail
 - **rule_20_21_22_23_24_25_26_27_29_31_32_33_34_35_37_40**: LINEAR, TEAM & PROJECT MANAGEMENT RULES - Full Detail
 - **rule_28_linear_review**: RULE 28: Linear Automation and DevOps Review - Full Detail

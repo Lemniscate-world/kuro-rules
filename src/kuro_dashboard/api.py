@@ -355,13 +355,30 @@ def _compute_status(exc: Exception) -> int:
     return 502
 
 
+def _auto_brief() -> str:
+    """Brief de contexte Kuro (projet courant + projets actifs), tolerant aux erreurs."""
+    try:
+        scripts = _rules_dir() / "scripts"
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        from kuro_brief import build_brief, render_brief
+
+        return render_brief(build_brief(Path.cwd()))
+    except Exception:
+        return ""
+
+
 def answer_question(question: str) -> dict:
     from kuro_llm import ask
 
     context = build_summary()
+    brief = _auto_brief()
+    if brief:
+        context = f"{context}\n\n{brief}"
     answer = ask(
         f"Contexte de l'entreprise lambda-Section:\n{context}\n\nQuestion: {question}",
-        system="Tu es le chef de projet IA de lambda-Section. Réponds court et factuel, en français.",
+        system="Tu es Kuro, co-fondateur de lambda-Section (R136). Réponds court, "
+               "factuel, en français ; décide et propose la prochaine action utile.",
     )
     if answer is None:
         return {"answer": None, "engine": None, "context": context}

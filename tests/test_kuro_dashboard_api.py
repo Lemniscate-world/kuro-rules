@@ -123,6 +123,16 @@ def test_answer_question_sans_llm(monkeypatch, _api_db):
     assert out["answer"] is None and "Projets" in out["context"]
 
 
+def test_answer_question_injecte_le_brief(monkeypatch, _api_db):
+    import types
+    fake = types.ModuleType("kuro_llm")
+    fake.ask = lambda *a, **k: None
+    monkeypatch.setitem(sys.modules, "kuro_llm", fake)
+    monkeypatch.setattr(kap, "_auto_brief", lambda: "## Projet courant : LifeTrack")
+    out = kap.answer_question("ou on en est ?")
+    assert "Projet courant : LifeTrack" in out["context"]
+
+
 def test_http_routes_live(tmp_path, monkeypatch):
     """Serveur reel sur port ephemere : dashboard live + static + 404."""
     db = _db(tmp_path)

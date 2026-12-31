@@ -234,6 +234,17 @@ overrides:
     trigger: always
     paths: []
     globs: []
-    packs: [lite, medium, heavy]
+    packs: [medium, heavy]
     description: "Recherche produit continue : radar hebdo de papiers scientifiques, preuve et DOI avant feature comportementale"
+    alwaysApply: true
+
+  # Kuro co-fondateur automatique — always on, medium+heavy (R136).
+  rule_136_kuro_cofounder:
+    scope: company
+    priority: 3
+    trigger: always
+    paths: []
+    globs: []
+    packs: [medium, heavy]
+    description: "Kuro co-fondateur automatique : brief de contexte, projets actifs detectes, decide/execute/verifie"
     alwaysApply: true
