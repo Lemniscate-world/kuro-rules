@@ -61,7 +61,7 @@
 | **Metatron-clean** |  35%  | En Pause | Un outil en ligne de commande qui explique les erreurs de code en langage clair et suit les régressions. |
 | **NeuralPrune** |  10%  | En Pause | Un outil pour repérer ce qui est inutile dans un réseau de neurones et l'alléger sans le casser. |
 | **github-profile** |  10%  | Outil | La page de présentation de l'organisation et sa vitrine de projets sur GitHub. |
-| **Oblivion** |  55%  | Actif | Un éditeur de code anti-ADHD : un seul problème à la fois, les autres idées sont mises de côté, un concept après la clôture, et le temps passé est suivi (WakaTime auto). |
+| **Oblivion** |  62%  | Actif | Un éditeur de code anti-ADHD : l'IA détecte elle-même le problème en cours, met les autres idées de côté, un concept après la clôture, temps suivi (WakaTime auto), en français ou en anglais. |
 | Haki | 0% | Archive | Ancien nom d'Oblivion, l'éditeur de code de bureau gratuit. |
 | **KnowledgeOS** |  20%  | En Pause | Un espace personnel pour organiser ses idées sous forme de carte reliée et retrouver ses connaissances facilement. |
 
